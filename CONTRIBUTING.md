@@ -230,8 +230,9 @@ Este repositorio usa **Dependabot solo para alertas**:
 
 ### Estado actual
 
-- El workflow `deploy-ecr.yml` construye y publica imágenes en ECR al pushear a `main`.
-- El despliegue en AWS se está migrando a Terraform + ECS Fargate + RDS (ver `RUNBOOK.md`).
+- `deploy-staging.yml` construye y publica imágenes de staging en ECR al pushear a `develop`.
+- `deploy-prod.yml` construye y publica imágenes de prod en ECR al pushear a `main`.
+- El despliegue en ECS se implementa en la siguiente fase (ver `RUNBOOK.md`).
 
 ### Flujo objetivo
 

@@ -121,8 +121,8 @@ El deploy automático se implementa en la Fase 4.
 | Staging | mergear un PR a `develop` | build + push a ECR staging + deploy ECS staging |
 | Prod | mergear `develop → main` con aprobación | build + push a ECR prod + deploy ECS prod |
 
-Mientras la Fase 4 no esté lista, el workflow `deploy-ecr.yml` solo publica imágenes en ECR al
-pushear a `main`; no actualiza ECS.
+Por ahora `deploy-staging.yml` y `deploy-prod.yml` solo construyen y publican imágenes en ECR
+(`develop` → staging, `main` → prod); todavía no actualizan ECS.
 
 ### 2.5 Destruir entornos
 
