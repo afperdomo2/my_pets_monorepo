@@ -14,7 +14,11 @@ my_pets_monorepo/
 │   │   ├── internal/        # Config, dominios, middleware, server
 │   │   └── docs/            # Swagger generado
 │   └── web/                 # Frontend — Vue 3 + Vite 7 + TS
-├── .github/workflows/       # CI y deploy a ECR
+├── .github/workflows/       # CI, branch guard y deploy a ECR
+├── .github/ISSUE_TEMPLATE/  # Plantillas de bug y propuesta
+├── .github/dependabot.yml   # Actualizaciones automáticas
+├── CONTRIBUTING.md          # Guía de contribución
+├── RUNBOOK.md               # Operación, deploy e incidentes
 ├── docs/
 │   ├── api/                 # Comandos, convenciones y testing backend
 │   ├── web/                 # Comandos, convenciones y pitfalls frontend
@@ -266,18 +270,43 @@ Guía completa en [`docs/api/testing.md`](docs/api/testing.md).
 
 ---
 
+## 🌿 Flujo de ramas y PRs
+
+`develop` es la rama de integración y la rama por defecto del repositorio. `main` es producción.
+Ambas están protegidas: **solo reciben cambios por Pull Request**.
+
+```
+feature/* ──PR (squash)──► develop ──merge──► deploy staging
+develop  ──PR (merge commit)──► main ──merge + aprobación──► deploy production
+```
+
+| Rama | Recibe cambios | Checks obligatorios |
+|---|---|---|
+| `develop` | Solo PR | `backend`, `frontend` |
+| `main` | Solo PR desde `develop` | `backend`, `frontend`, `only-from-develop` |
+
+- Ramas de trabajo: `feat/`, `fix/`, `docs/`, `test/`, `chore/`, `refactor/`, `infra/`, `hotfix/`.
+- `feature → develop`: squash merge. `develop → main`: merge commit.
+- Un push directo a `develop` o `main` es rechazado por GitHub.
+- Tras mergear a `main`, sincronizá `develop` con `git merge main`.
+
+Guía completa: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## 🤖 CI — GitHub Actions
 
 | Workflow | Trigger | Se ejecuta si cambia |
 |---|---|---|
-| [`backend.yml`](.github/workflows/backend.yml) | Push/PR a `main` o `develop` | `apps/api/**` |
-| [`frontend.yml`](.github/workflows/frontend.yml) | Push/PR a `main` o `develop` | `apps/web/**` |
+| [`backend.yml`](.github/workflows/backend.yml) | Push/PR a `develop` o `main` | push: `apps/api/**`; PR: siempre |
+| [`frontend.yml`](.github/workflows/frontend.yml) | Push/PR a `develop` o `main` | push: `apps/web/**` y lockfiles; PR: siempre |
+| [`branch-guard.yml`](.github/workflows/branch-guard.yml) | PR a `main` | siempre |
 | [`deploy-ecr.yml`](.github/workflows/deploy-ecr.yml) | Push a `main` o manual | `apps/api/**`, `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` |
 
-- Backend: `go vet` + `go test` (handler + unit, sin Docker)
-- Frontend: `pnpm install` → `lint` → `type-check` → `build`
-- Deploy: build y push de ambas imágenes a ECR (solo en push a `main` o manual)
-- Los repo tests con Docker solo se ejecutan localmente bajo pedido
+- Backend: `go vet` + `go test` (handler + unit, sin Docker).
+- Frontend: `pnpm install` → `lint` → `type-check` → `build`.
+- Branch guard: un PR a `main` solo puede venir de `develop`.
+- Deploy: por ahora solo build y push de imágenes a ECR; el despliegue en AWS se implementa en las
+  siguientes fases (Terraform + ECS + RDS).
+- Los repo tests con Docker solo se ejecutan localmente bajo pedido.
 
 ---
 
@@ -308,6 +337,8 @@ Config: [`lefthook.yml`](lefthook.yml)
 | [`docs/web/conventions.md`](docs/web/conventions.md) | Convenciones Vue/TS |
 | [`docs/web/pitfalls.md`](docs/web/pitfalls.md) | Pitfalls del frontend |
 | [`docs/architecture.md`](docs/architecture.md) | Arquitectura detallada |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Ramas, commits, tests y checklist de PR |
+| [`RUNBOOK.md`](RUNBOOK.md) | Deploy, rollback, incidentes y backups |
 | [`docs/rules.md`](docs/rules.md) | Reglas del proyecto |
 | [`docs/library-vetting.md`](docs/library-vetting.md) | Checklist para nuevas librerías |
 | [`AGENTS.md`](AGENTS.md) | Guía para agentes IA |
