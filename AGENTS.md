@@ -89,6 +89,7 @@ Atajos desde la raíz (Makefile): `make dev-web`, `make build-web`, `make lint-w
 ## Reglas
 
 - **No commits automáticos** — solo cuando el usuario lo pida
+- **Ramas**: `develop` es la rama por defecto; los PR de trabajo van a `develop`. `main` solo recibe PR desde `develop`; no hacer push directo a ninguna de las dos.
 - **Documentación en español** — comentarios, docstrings, commits
 - **Type-check obligatorio** tras cambios en `.ts`/`.vue` (no confiar solo en linter)
 - **Swagger**: `make swag` tras crear/modificar/eliminar endpoints
