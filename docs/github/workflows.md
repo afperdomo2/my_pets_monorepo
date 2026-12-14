@@ -7,7 +7,7 @@ repositorio. La guía para contribuir paso a paso está en [`../../CONTRIBUTING.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../diagrams/gitflow-dark.png">
-  <img src="../diagrams/gitflow.png" alt="Flujo de ramas: feature/* se integra a develop con PR squash; develop pasa a main con PR y only-from-develop; cada merge dispara el deploy de staging o production.">
+  <img src="../diagrams/gitflow.png" alt="Flujo de ramas: feature/* se integra a develop con PR squash; develop pasa a main con PR y only-from-develop; cada merge dispara el deploy de staging o prod.">
 </picture>
 
 *Fuente editable: [`../diagrams/gitflow.html`](../diagrams/gitflow.html).*

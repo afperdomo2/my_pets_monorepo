@@ -1,0 +1,6 @@
+aws_region     = "us-east-2"
+aws_account_id = "123456789012" # reemplazar por el account ID real
+project_name   = "my-pets"
+environment    = "staging"
+owner          = "afperdomo2"
+repository     = "afperdomo2/my_pets_monorepo"

@@ -1,5 +1,23 @@
 # 🐾 My Pets Monorepo
 
+![Go](https://img.shields.io/badge/Go-1.25-00ADD8?style=flat-square&logo=go&logoColor=white)
+![Gin](https://img.shields.io/badge/Gin-008ECF?style=flat-square&logo=gin&logoColor=white)
+![GORM](https://img.shields.io/badge/GORM-00ADD8?style=flat-square)
+![Vue](https://img.shields.io/badge/Vue-3-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-7-646CFF?style=flat-square&logo=vite&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+
+![pnpm](https://img.shields.io/badge/pnpm-10-F69220?style=flat-square&logo=pnpm&logoColor=white)
+![Turborepo](https://img.shields.io/badge/Turborepo-2-EF4444?style=flat-square&logo=turborepo&logoColor=white)
+![TanStack Query](https://img.shields.io/badge/TanStack_Query-5-FF4154?style=flat-square&logo=tanstack&logoColor=white)
+![Pinia](https://img.shields.io/badge/Pinia-3-FFD859?style=flat-square&logo=pinia&logoColor=black)
+![Zod](https://img.shields.io/badge/Zod-3-3E67B1?style=flat-square&logo=zod&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-1.10-7B42BC?style=flat-square&logo=terraform&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-FF9900?style=flat-square)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
+
 > Gestión de mascotas — API REST con Go + Gin y frontend Vue 3 + TypeScript.
 
 ---
@@ -27,6 +45,7 @@ my_pets_monorepo/
 │   ├── architecture.md      # Arquitectura detallada
 │   ├── library-vetting.md   # Checklist para nuevas librerías
 │   └── rules.md             # Reglas del proyecto
+├── infra/terraform/         # Terraform: staging y prod
 ├── scripts/                 # build-and-push.sh
 ├── AGENTS.md                # Guía para agentes IA
 ├── docker-compose.prod.yml  # Producción local (build multi-stage)
@@ -48,6 +67,8 @@ my_pets_monorepo/
 | Node.js | 22+ |
 | pnpm | 10+ |
 | Docker + Compose | Cualquier versión reciente (stack local, tests de integración y producción) |
+| Terraform | 1.10+ (infraestructura AWS) |
+| AWS CLI | v2 (credenciales e infraestructura) |
 
 ---
 
@@ -55,12 +76,14 @@ my_pets_monorepo/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.png">
-  <img src="docs/diagrams/architecture.png" alt="Arquitectura: usuario → nginx/Vue 3 → API Go/Gin → PostgreSQL dentro de Docker Compose; Google OAuth y Swagger como integraciones.">
+  <img src="docs/diagrams/architecture.png" alt="Arquitectura de producción: usuario → CloudFront → ALB → ECS Fargate (web y api) → RDS PostgreSQL; GitHub Actions publica imágenes en ECR.">
 </picture>
 
-En desarrollo, Vite sirve el frontend en `:3000` y hace proxy de `/api/*` a la API en `:8080`. En producción, nginx sirve la SPA y hace proxy de `/api/` al servicio `api:8080`; PostgreSQL queda en la red interna de Docker Compose.
+En **prod**, CloudFront entrega HTTPS sin dominio propio y reenvía al ALB; el ALB enruta `/` a ECS web y `/api/*` a ECS api. La API habla con RDS PostgreSQL en subred privada. GitHub Actions publica las imágenes en ECR.
 
-El HTML autocontenido en [`docs/diagrams/architecture.html`](docs/diagrams/architecture.html) es la fuente editable del diagrama.
+En **local** con `pnpm dev`, Vite sirve la SPA en `:3000` y hace proxy de `/api/*` a la API en `:8080`; con `make docker-dev`, el stack completo se levanta en Docker Compose. En **staging** se usa la misma topología que prod pero con ALB HTTP, sin CloudFront.
+
+Los diagramas de los tres entornos están en [`docs/architecture.md`](docs/architecture.md). La fuente editable de prod es [`docs/diagrams/architecture.html`](docs/diagrams/architecture.html).
 
 ---
 
@@ -98,8 +121,8 @@ cp .env.example .env
 
 | Variable | Descripción | Ejemplo |
 |---|---|---|
-| `POSTGRES_PASSWORD` | Contraseña de PostgreSQL | `change-this-password-in-production` |
-| `JWT_SECRET` | Secreto para firmar tokens JWT | `change-this-to-a-random-secret-in-production` |
+| `POSTGRES_PASSWORD` | Contraseña de PostgreSQL | `change-this-password-in-prod` |
+| `JWT_SECRET` | Secreto para firmar tokens JWT | `change-this-to-a-random-secret-in-prod` |
 | `APP_URL` | URL pública de la API (usada por OAuth) | `http://localhost:8080` |
 | `FRONTEND_URL` | URL pública del frontend | `http://localhost:3000` |
 
@@ -118,6 +141,11 @@ docker compose -f docker-compose.prod.yml down
 ---
 
 ## ☁️ AWS EC2 con ECR
+
+> **Nota:** esta sección describe el despliegue anterior en EC2. El proyecto está migrando a
+> **Terraform + ECS Fargate + RDS**; la infraestructura nueva vive en
+> [`infra/terraform/`](infra/terraform/) y se implementa por fases. La sección queda como referencia
+> del flujo manual anterior hasta completar la Fase 4.
 
 Deploy en un EC2 usando imágenes pre-construidas desde Amazon ECR.
 **No se compila en el servidor** — se evita el OOM por RAM limitada (t3.micro).
@@ -229,6 +257,23 @@ Ver detalle en [`docs/api/commands.md`](docs/api/commands.md).
 Se puede usar otro compose con `COMPOSE_FILE`, por ejemplo:
 `make docker-dev COMPOSE_FILE=docker-compose.aws.yml`.
 
+### ☁️ Terraform (desde la raíz)
+
+| Comando | Descripción |
+|---|---|
+| `make tf-fmt` | Formatear todos los archivos Terraform |
+| `make tf-validate` | `init -backend=false` + `validate` de bootstrap, staging y prod |
+| `make tf-bootstrap-plan` | Plan del bucket de state (una vez) |
+| `make tf-bootstrap-apply` | Aplicar el bucket de state (una vez) |
+| `make tf-plan-staging` | Plan de staging (requiere credenciales AWS) |
+| `make tf-apply-staging` | Aplicar el `tfplan` guardado de staging |
+| `make tf-destroy-staging` | Destruir staging (pide confirmación) |
+| `make tf-plan-prod` | Plan de prod (requiere credenciales AWS) |
+| `make tf-apply-prod` | Aplicar el `tfplan` guardado de prod |
+| `make tf-destroy-prod` | Destruir prod (requiere escribir `prod` y confirmar) |
+
+Detalle de state remoto, credenciales y buenas prácticas: [`infra/terraform/README.md`](infra/terraform/README.md).
+
 ### 🌐 Frontend (desde `apps/web/`)
 
 | Comando | Descripción |
@@ -278,7 +323,7 @@ Ambas están protegidas: **solo reciben cambios por Pull Request**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/gitflow-dark.png">
-  <img src="docs/diagrams/gitflow.png" alt="Flujo de ramas: feature/* se integra a develop con PR squash; develop pasa a main con PR y only-from-develop; cada merge dispara el deploy de staging o production.">
+  <img src="docs/diagrams/gitflow.png" alt="Flujo de ramas: feature/* se integra a develop con PR squash; develop pasa a main con PR y only-from-develop; cada merge dispara el deploy de staging o prod.">
 </picture>
 
 | Rama | Recibe cambios | Checks obligatorios |
@@ -325,6 +370,7 @@ Al hacer `git commit`, se ejecutan validaciones según los archivos modificados:
 | `test-api-integration` | `apps/api/**/gorm_repo.go` |
 | `lint-web` | `apps/web/**/*.{ts,vue}` |
 | `type-check` | `apps/web/**/*.{ts,vue}` |
+| `lint-terraform` | `infra/terraform/**/*.{tf,tfvars}` |
 
 Config: [`lefthook.yml`](lefthook.yml)
 
@@ -340,7 +386,10 @@ Config: [`lefthook.yml`](lefthook.yml)
 | [`docs/web/commands.md`](docs/web/commands.md) | Comandos del frontend |
 | [`docs/web/conventions.md`](docs/web/conventions.md) | Convenciones Vue/TS |
 | [`docs/web/pitfalls.md`](docs/web/pitfalls.md) | Pitfalls del frontend |
-| [`docs/architecture.md`](docs/architecture.md) | Arquitectura detallada |
+| [`docs/architecture.md`](docs/architecture.md) | Arquitectura por entorno (local, staging, prod) |
+| [`infra/terraform/README.md`](infra/terraform/README.md) | Terraform, state remoto y comandos |
+| [`infra/terraform/environments/staging/README.md`](infra/terraform/environments/staging/README.md) | Variables, state y comandos de staging |
+| [`infra/terraform/environments/prod/README.md`](infra/terraform/environments/prod/README.md) | Variables, state y comandos de prod |
 | [`docs/github/workflows.md`](docs/github/workflows.md) | Flujo de ramas, checks y plantillas de GitHub |
 | [`docs/diagrams/style.md`](docs/diagrams/style.md) | Paleta y tipografía de los diagramas |
 | [`docs/adr/0001-flujo-de-ramas-develop-main.md`](docs/adr/0001-flujo-de-ramas-develop-main.md) | Decisión: `develop` → `main` |

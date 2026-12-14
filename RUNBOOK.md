@@ -13,11 +13,11 @@ Guía operativa para desarrollo, despliegue, rollback e incidentes.
 | El CI está en rojo | [3.1](#31-ci-en-rojo) |
 | La API no arranca en local | [3.2](#32-la-api-no-arranca-en-local) |
 | No puedo pushear a `develop` o `main` | [2.1](#21-ramas-y-prs) |
-| Un deploy de staging/production falla | [3.3](#33-deploy-ecs-falla) |
+| Un deploy de staging/prod falla | [3.3](#33-deploy-ecs-falla) |
 | ALB responde 502/503 | [3.4](#34-alb-502503) |
 | La API no conecta a RDS | [3.5](#35-la-api-no-conecta-a-rds) |
 | Google OAuth falla o no setea cookies | [3.6](#36-google-oauth-y-cookies) |
-| Necesito destruir staging o production | [2.5](#25-destruir-entornos) |
+| Necesito destruir staging o prod | [2.5](#25-destruir-entornos) |
 | Necesito rotar una credencial | [6](#6-secretos-y-rotación) |
 | Hay alertas de Dependabot | [3.10](#310-dependabot-alerts) |
 | Se agotaron los créditos del Free plan | [7](#7-costos-y-free-plan) |
@@ -50,7 +50,7 @@ PR a develop ──merge──► GitHub Actions ──► ECR staging ──►
                                                             ALB ──► RDS
 ```
 
-### Production (`main`)
+### Prod (`main`)
 
 ```
 PR develop → main ──merge + aprobación──► GitHub Actions ──► ECR prod ──► ECS Fargate
@@ -76,7 +76,7 @@ gh pr create --base develop --fill
 ```
 
 - El PR debe pasar `backend` y `frontend`.
-- La promoción a production es un PR `develop → main`; `only-from-develop` lo valida.
+- La promoción a prod es un PR `develop → main`; `only-from-develop` lo valida.
 - Tras mergear a `main`, sincronizar `develop`. Como está protegida, la sincronización va por PR:
 
 ```bash
@@ -119,14 +119,14 @@ El deploy automático se implementa en la Fase 4.
 | Entorno | Acción | Resultado esperado |
 |---|---|---|
 | Staging | mergear un PR a `develop` | build + push a ECR staging + deploy ECS staging |
-| Production | mergear `develop → main` con aprobación | build + push a ECR prod + deploy ECS production |
+| Prod | mergear `develop → main` con aprobación | build + push a ECR prod + deploy ECS prod |
 
 Mientras la Fase 4 no esté lista, el workflow `deploy-ecr.yml` solo publica imágenes en ECR al
 pushear a `main`; no actualiza ECS.
 
 ### 2.5 Destruir entornos
 
-> ⚠️ **Solo para este proyecto de práctica.** En un entorno real, production no se destruye:
+> ⚠️ **Solo para este proyecto de práctica.** En un entorno real, prod no se destruye:
 > se aplican backups, ventanas de mantenimiento y un plan de recuperación.
 
 **Staging** (sin retención de datos):
@@ -136,10 +136,10 @@ cd infra/terraform/environments/staging
 terraform destroy
 ```
 
-**Production** (con snapshot final de RDS):
+**Prod** (con snapshot final de RDS):
 
 ```bash
-cd infra/terraform/environments/production
+cd infra/terraform/environments/prod
 # Si deletion_protection = true, desactivarla primero:
 terraform apply -var="deletion_protection=false"
 terraform destroy
@@ -165,7 +165,7 @@ AWS (`TODO` Fase 3):
 
 ```bash
 aws logs tail /ecs/my-pets-staging-api --follow --region us-east-2
-aws logs tail /ecs/my-pets-production-api --follow --region us-east-2
+aws logs tail /ecs/my-pets-prod-api --follow --region us-east-2
 ```
 
 ### 2.7 Rollback
@@ -177,9 +177,9 @@ ECS usa task definitions inmutables y el circuit breaker de despliegue.
 ```bash
 # Referencia (completar con los nombres reales):
 aws ecs update-service \
-  --cluster my-pets-production \
-  --service my-pets-production-api \
-  --task-definition my-pets-production-api:<REVISION_ANTERIOR> \
+  --cluster my-pets-prod \
+  --service my-pets-prod-api \
+  --task-definition my-pets-prod-api:<REVISION_ANTERIOR> \
   --region us-east-2
 ```
 
@@ -429,7 +429,7 @@ Reglas:
 - Recursos que más consumen: ECS Fargate, ALB, RDS y CloudFront.
 - Para ahorrar:
   - Destruir staging después de cada prueba.
-  - Pausar/destruir production cuando no se use.
+  - Pausar/destruir prod cuando no se use.
   - Mantener retención de logs baja (7–30 días).
   - Revisar imágenes y snapshots viejos.
 - `TODO` Fase 2: agregar un presupuesto con alarma en Terraform.

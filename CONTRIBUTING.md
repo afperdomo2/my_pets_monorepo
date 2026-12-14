@@ -47,6 +47,7 @@ ejecutan los checks que correspondan según los archivos modificados:
 | `test-api-integration` | `apps/api/**/gorm_repo.go` |
 | `lint-web` | `apps/web/**/*.{ts,vue}` |
 | `type-check` | `apps/web/**/*.{ts,vue}` |
+| `lint-terraform` | `infra/terraform/**/*.{tf,tfvars}` |
 
 Si un hook falla, corregí el problema antes de commitear. No uses `--no-verify` salvo una
 emergencia justificada.
@@ -57,7 +58,7 @@ Hay dos ramas permanentes:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/gitflow-dark.png">
-  <img src="docs/diagrams/gitflow.png" alt="Flujo de ramas: feature/* se integra a develop con PR squash; develop pasa a main con PR y only-from-develop; cada merge dispara el deploy de staging o production.">
+  <img src="docs/diagrams/gitflow.png" alt="Flujo de ramas: feature/* se integra a develop con PR squash; develop pasa a main con PR y only-from-develop; cada merge dispara el deploy de staging o prod.">
 </picture>
 
 *Fuente editable: [`docs/diagrams/gitflow.html`](docs/diagrams/gitflow.html). Detalle de checks y
@@ -179,14 +180,14 @@ El type-check es **obligatorio** después de cambios en `.ts`/`.vue`; no alcanza
 
 - GORM `AutoMigrate` corre al iniciar la API (`internal/database/`).
 - En local podés usar el Postgres de `docker-compose.local.yml` o uno propio.
-- No ejecutes migraciones destructivas contra staging/production sin backup y ventana acordada.
+- No ejecutes migraciones destructivas contra staging/prod sin backup y ventana acordada.
 - Datos de prueba: ver `FAKE_DATA.md` (ignorado por git).
 
 ## 📚 Documentación
 
 - `README.md`: arranque, comandos, arquitectura de producción y variables.
 - `docs/api/`, `docs/web/`: convenciones y comandos por capa.
-- `docs/architecture.md`: arquitectura por entorno (local, staging, production).
+- `docs/architecture.md`: arquitectura por entorno (local, staging, prod).
 - `docs/github/workflows.md`: flujo de ramas, checks, plantillas y protección.
 - `docs/adr/`: decisiones de arquitectura y proceso.
 - `docs/diagrams/`: diagramas editables y sus exports; el estilo está en `docs/diagrams/style.md`.
@@ -237,10 +238,10 @@ Este repositorio usa **Dependabot solo para alertas**:
 | Rama | Entorno | Disparador |
 |---|---|---|
 | `develop` | Staging | merge de un PR a `develop` |
-| `main` | Production | merge de `develop` a `main` + aprobación |
+| `main` | Prod | merge de `develop` a `main` + aprobación |
 
 - No se despliega desde ramas de trabajo.
-- El deploy de production requiere que el PR `develop → main` esté en verde y aprobado.
+- El deploy de prod requiere que el PR `develop → main` esté en verde y aprobado.
 - Si un deploy falla, seguí el procedimiento de rollback del `RUNBOOK.md`.
 
 ## ☁️ AWS y Terraform

@@ -1,13 +1,47 @@
 # Estilo de los diagramas
 
-Los diagramas se generan con [Diagram Design](https://github.com/cathrynlavery/diagram-design) y usan
-un perfil de proyecto llamado **`my-pets`**, alineado con la paleta engineered-paper de
-[`architecture.html`](architecture.html).
+El repositorio usa dos generadores:
 
-El repositorio incluye el marcador `.diagram-design` con `profile: my-pets`. El perfil completo vive
-fuera del repo, en `~/.diagram-design/profiles/my-pets.md`; esta tabla permite recrearlo.
+- **Arquitectura** — [stack-diagram](https://github.com/caru-ini/stack-diagram), con el tema
+  engineered-paper: fondo de papel cuadriculado, logos oficiales en tiles, grupos etiquetados y
+  flechas ortogonales con labels mono.
+- **Flujo de ramas** — [Diagram Design](https://github.com/cathrynlavery/diagram-design), con el
+  perfil de proyecto **`my-pets`**.
 
-## Tokens
+## Arquitectura (stack-diagram)
+
+| Entorno | Fuente editable | PNG claro | PNG oscuro |
+|---|---|---|---|
+| Local | [`architecture-local.html`](architecture-local.html) | [`architecture-local.png`](architecture-local.png) | [`architecture-local-dark.png`](architecture-local-dark.png) |
+| Staging | [`architecture-staging.html`](architecture-staging.html) | [`architecture-staging.png`](architecture-staging.png) | [`architecture-staging-dark.png`](architecture-staging-dark.png) |
+| Prod | [`architecture.html`](architecture.html) | [`architecture.png`](architecture.png) | [`architecture-dark.png`](architecture-dark.png) |
+
+Cada HTML es autocontenido: fuentes, iconos y estilos van embebidos como data URIs. El tema oscuro
+se renderiza con `data-theme="dark"` sobre el mismo HTML; no hay una fuente oscura separada.
+
+Los PNG se generan con Chromium headless a 2x:
+
+- Local: **2000×1080** (`1000×540`).
+- Staging y prod: **2560×1440** (`1280×720`).
+
+Los logos de AWS salen de **AWS Architecture Icons**; los de Vue, Go, PostgreSQL, Google, Swagger y
+Docker, de **svgl**; GitHub Actions, de **gilbarbara/logos**; el usuario, del set genérico de
+stack-diagram.
+
+### Reglas de los diagramas AWS
+
+- AWS Cloud contiene la VPC y ECR; CloudFront queda como servicio global de borde.
+- VPC con subred pública (ALB) y privada (Fargate + RDS).
+- ECS Fargate, RDS y ECR usan `tile bare` con el icono oficial de AWS.
+- Las aristas internas de AWS usan `class="aws"` y el arrowhead abierto; las de deploy, `aws dash`.
+- No se usa leyenda para las aristas AWS.
+
+## Flujo de ramas (Diagram Design)
+
+El perfil `my-pets` vive en `~/.diagram-design/profiles/my-pets.md`; el repositorio incluye el
+marcador `.diagram-design` con `profile: my-pets`. Esta tabla permite recrear el perfil.
+
+### Tokens
 
 | Rol | Light | Dark | Uso |
 |---|---|---|---|
@@ -22,7 +56,7 @@ fuera del repo, en `~/.diagram-design/profiles/my-pets.md`; esta tabla permite r
 | `accent-tint` | `rgba(47,99,199,0.08)` | `rgba(111,157,255,0.12)` | Relleno con borde de acento |
 | `link` | `#2e5aa8` | `#78a7ff` | Enlaces y llamadas HTTP |
 
-## Tipografía
+### Tipografía
 
 | Rol | Familia | Uso |
 |---|---|---|
@@ -30,11 +64,7 @@ fuera del repo, en `~/.diagram-design/profiles/my-pets.md`; esta tabla permite r
 | Nombres | Geist | Nodos, leyendas, texto corrido |
 | Técnico | Geist Mono | Ramas, tags, comandos, URLs |
 
-En los diagramas generados con Diagram Design no se usa JetBrains Mono. La regla es: mono solo para
-contenido técnico; los nombres van en Geist. El `architecture.html` existente conserva su propia
-tipografía histórica.
-
-## Archivos
+### Archivos
 
 | Archivo | Uso |
 |---|---|
@@ -43,15 +73,12 @@ tipografía histórica.
 | [`gitflow.png`](gitflow.png) | Export 2x para README/CONTRIBUTING |
 | [`gitflow-dark.png`](gitflow-dark.png) | Export 2x para modo oscuro |
 
-Los PNG se exportan a **2560×1440** (2x sobre un `viewBox` de 1280×720). Si se cambia la paleta o el
-contenido, se regeneran ambos HTML y ambos PNG; no se edita el PNG a mano.
-
-## Reglas del diagrama de ramas
+### Reglas del diagrama de ramas
 
 - Tres carriles: `main`, `develop`, `feature/*`.
 - `main` arriba, `develop` al medio, ramas de trabajo abajo.
 - El tiempo corre de izquierda a derecha.
 - Los merges son commits con dos padres: PR squash en `develop` y PR merge en `main`.
-- Los tags de deploy van sobre el commit que dispara staging/production.
+- Los tags de deploy van sobre el commit que dispara staging/prod.
 - La sincronización `main → develop` se documenta en la leyenda como PR aparte; no se dibuja como
   una cuarta rama para no saturar el gráfico.
