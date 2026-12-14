@@ -55,10 +55,13 @@ emergencia justificada.
 
 Hay dos ramas permanentes:
 
-```
-feature/* ──PR (squash)──► develop ──merge──► deploy staging
-develop  ──PR (merge commit)──► main ──merge + aprobación──► deploy production
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/gitflow-dark.png">
+  <img src="docs/diagrams/gitflow.png" alt="Flujo de ramas: feature/* se integra a develop con PR squash; develop pasa a main con PR y only-from-develop; cada merge dispara el deploy de staging o production.">
+</picture>
+
+*Fuente editable: [`docs/diagrams/gitflow.html`](docs/diagrams/gitflow.html). Detalle de checks y
+protección: [`docs/github/workflows.md`](docs/github/workflows.md).*
 
 | Rama | Recibe cambios | Protección |
 |---|---|---|
@@ -184,6 +187,9 @@ El type-check es **obligatorio** después de cambios en `.ts`/`.vue`; no alcanza
 - `README.md`: arranque, comandos, arquitectura de producción y variables.
 - `docs/api/`, `docs/web/`: convenciones y comandos por capa.
 - `docs/architecture.md`: arquitectura por entorno (local, staging, production).
+- `docs/github/workflows.md`: flujo de ramas, checks, plantillas y protección.
+- `docs/adr/`: decisiones de arquitectura y proceso.
+- `docs/diagrams/`: diagramas editables y sus exports; el estilo está en `docs/diagrams/style.md`.
 - `RUNBOOK.md`: operación e incidentes.
 - Si tu cambio agrega un procedimiento operativo, actualizá el RUNBOOK.
 

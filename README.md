@@ -21,7 +21,9 @@ my_pets_monorepo/
 ├── docs/
 │   ├── api/                 # Comandos, convenciones y testing backend
 │   ├── web/                 # Comandos, convenciones y pitfalls frontend
-│   ├── diagrams/            # Diagrama de arquitectura (HTML + PNG)
+│   ├── diagrams/            # Arquitectura y flujo de ramas (HTML + PNG)
+│   ├── github/              # Flujo de ramas, checks y plantillas
+│   ├── adr/                 # Decisiones de arquitectura y proceso
 │   ├── architecture.md      # Arquitectura detallada
 │   ├── library-vetting.md   # Checklist para nuevas librerías
 │   └── rules.md             # Reglas del proyecto
@@ -274,10 +276,10 @@ Guía completa en [`docs/api/testing.md`](docs/api/testing.md).
 `develop` es la rama de integración y la rama por defecto del repositorio. `main` es producción.
 Ambas están protegidas: **solo reciben cambios por Pull Request**.
 
-```
-feature/* ──PR (squash)──► develop ──merge──► deploy staging
-develop  ──PR (merge commit)──► main ──merge + aprobación──► deploy production
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/gitflow-dark.png">
+  <img src="docs/diagrams/gitflow.png" alt="Flujo de ramas: feature/* se integra a develop con PR squash; develop pasa a main con PR y only-from-develop; cada merge dispara el deploy de staging o production.">
+</picture>
 
 | Rama | Recibe cambios | Checks obligatorios |
 |---|---|---|
@@ -289,7 +291,8 @@ develop  ──PR (merge commit)──► main ──merge + aprobación──�
 - Un push directo a `develop` o `main` es rechazado por GitHub.
 - Tras mergear a `main`, sincronizá `develop` con un PR `main → develop` (la rama está protegida).
 
-Guía completa: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Guía completa: [`CONTRIBUTING.md`](CONTRIBUTING.md). Detalle técnico de checks, plantillas y
+protección: [`docs/github/workflows.md`](docs/github/workflows.md).
 
 ## 🤖 CI — GitHub Actions
 
@@ -338,6 +341,10 @@ Config: [`lefthook.yml`](lefthook.yml)
 | [`docs/web/conventions.md`](docs/web/conventions.md) | Convenciones Vue/TS |
 | [`docs/web/pitfalls.md`](docs/web/pitfalls.md) | Pitfalls del frontend |
 | [`docs/architecture.md`](docs/architecture.md) | Arquitectura detallada |
+| [`docs/github/workflows.md`](docs/github/workflows.md) | Flujo de ramas, checks y plantillas de GitHub |
+| [`docs/diagrams/style.md`](docs/diagrams/style.md) | Paleta y tipografía de los diagramas |
+| [`docs/adr/0001-flujo-de-ramas-develop-main.md`](docs/adr/0001-flujo-de-ramas-develop-main.md) | Decisión: `develop` → `main` |
+| [`docs/adr/0002-dependabot-solo-alertas.md`](docs/adr/0002-dependabot-solo-alertas.md) | Decisión: Dependabot solo con alertas |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Ramas, commits, tests y checklist de PR |
 | [`RUNBOOK.md`](RUNBOOK.md) | Deploy, rollback, incidentes y backups |
 | [`docs/rules.md`](docs/rules.md) | Reglas del proyecto |
