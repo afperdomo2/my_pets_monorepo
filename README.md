@@ -182,9 +182,9 @@ Esto construye las imágenes, las tagea con el SHA del commit + `latest`, y las 
 
 ### 🤖 CI/CD automático
 
-El workflow [`deploy-ecr.yml`](.github/workflows/deploy-ecr.yml) se activa al pushear a `main` cuando hay cambios en `apps/api/`, `apps/web/`, `pnpm-lock.yaml` o `pnpm-workspace.yaml`.
-
-Build + push automáticos sin intervención manual.
+Los workflows [`deploy-staging.yml`](.github/workflows/deploy-staging.yml) y
+[`deploy-prod.yml`](.github/workflows/deploy-prod.yml) construyen y publican imágenes con tag SHA en
+ECR: staging desde `develop` y prod desde `main`. Todavía no actualizan ECS.
 
 ### 🚀 Deploy en EC2
 
@@ -346,15 +346,16 @@ protección: [`docs/github/workflows.md`](docs/github/workflows.md).
 | [`backend.yml`](.github/workflows/backend.yml) | Push/PR a `develop` o `main` | push: `apps/api/**`; PR: siempre |
 | [`frontend.yml`](.github/workflows/frontend.yml) | Push/PR a `develop` o `main` | push: `apps/web/**` y lockfiles; PR: siempre |
 | [`branch-guard.yml`](.github/workflows/branch-guard.yml) | PR a `main` | siempre |
-| [`deploy-ecr.yml`](.github/workflows/deploy-ecr.yml) | Push a `main` o manual | `apps/api/**`, `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` |
+| [`deploy-staging.yml`](.github/workflows/deploy-staging.yml) | Push a `develop` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow |
+| [`deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Push a `main` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow |
 
 - Backend: `go vet` + `go test` (handler + unit, sin Docker).
 - Frontend: `pnpm install` → `lint` → `type-check` → `build`.
 - Branch guard: un PR a `main` solo puede venir de `develop`.
 - Dependabot: **solo alertas de seguridad**. No abre PRs ni ramas; las correcciones se hacen a mano
   en una rama normal. Ver `Security → Dependabot alerts`.
-- Deploy: por ahora solo build y push de imágenes a ECR; el despliegue en AWS se implementa en las
-  siguientes fases (Terraform + ECS + RDS).
+- Deploy: por ahora solo build y push de imágenes a ECR (`develop` → staging, `main` → prod); el
+  despliegue en ECS se implementa en la siguiente fase.
 - Los repo tests con Docker solo se ejecutan localmente bajo pedido.
 
 ---
@@ -401,7 +402,8 @@ Config: [`lefthook.yml`](lefthook.yml)
 | [`AGENTS.md`](AGENTS.md) | Guía para agentes IA |
 | [`docker-compose.aws.yml`](docker-compose.aws.yml) | Deploy EC2 con ECR |
 | [`scripts/build-and-push.sh`](scripts/build-and-push.sh) | Build + push local a ECR |
-| [`.github/workflows/deploy-ecr.yml`](.github/workflows/deploy-ecr.yml) | CI/CD automático a ECR |
+| [`.github/workflows/deploy-staging.yml`](.github/workflows/deploy-staging.yml) | Build + push de staging a ECR |
+| [`.github/workflows/deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Build + push de prod a ECR |
 
 ---
 
