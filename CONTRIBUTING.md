@@ -206,6 +206,19 @@ El type-check es **obligatorio** después de cambios en `.ts`/`.vue`; no alcanza
 - **No abras un issue público para vulnerabilidades o credenciales expuestas.** Rotá la credencial
   y avisá al mantenedor por un canal privado.
 
+### Dependencias y Dependabot
+
+Este repositorio usa **Dependabot solo para alertas**:
+
+- No hay `dependabot.yml`, no se abren PRs automáticos y no se crean ramas `dependabot/**`.
+- Las alertas se consultan en **Security → Dependabot alerts**.
+- Para corregir una dependencia: creá una rama `chore/deps-<paquete>`, actualizá el manifiesto y el
+  lockfile, corré los tests y abrí un PR normal a `develop`.
+- Priorizá severidad **critical** y **high**; las moderadas/low pueden agruparse en un PR de
+  mantenimiento.
+- Si la actualización es un major, revisá el changelog y la compatibilidad antes de mergear.
+- No hace falta crear issues por cada alerta; el tablero de Security es la fuente de verdad.
+
 ## 🚀 Releases y despliegue
 
 ### Estado actual

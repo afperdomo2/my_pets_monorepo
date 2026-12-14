@@ -75,7 +75,7 @@
 ## 🔒 7. Seguridad del frontend
 
 - [ ] 🟢 Sin secretos ni tokens en el bundle — todo lo que se envía al navegador es público.
-- [ ] 🟢 Dependencias escaneadas — Dependabot o npm audit en el pipeline.
+- [ ] 🟢 Dependencias escaneadas — Dependabot alerts + `npm audit`; correcciones manuales en una rama normal.
 - [ ] 🔵 CSP y headers de seguridad — XSS mitigado desde la respuesta, no desde el componente.
 - [ ] 🔵 Sanitización de HTML y URLs — dangerouslySetInnerHTML solo con sanitizador.
 - [ ] 🔵 Sesión en cookie httpOnly — no tokens de larga vida en localStorage.

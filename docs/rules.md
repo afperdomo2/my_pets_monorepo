@@ -4,6 +4,7 @@
 
 - **Documentación en español** — comentarios, docstrings, commits, PRs
 - **NO commits automáticos** — solo cuando el usuario lo pida explícitamente
+- **Dependabot**: solo alertas; no abre PRs ni ramas. Las dependencias se corrigen manualmente en una rama normal con PR a `develop`.
 - **Contratos frontend-backend**: los tipos TypeScript deben reflejar exactamente las structs Go
 
 ## Frontend
