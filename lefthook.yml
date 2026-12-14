@@ -22,3 +22,7 @@ pre-commit:
     - name: type-check
       run: pnpm --filter web type-check
       glob: "apps/web/**/*.{ts,vue}"
+
+    - name: lint-terraform
+      run: terraform -chdir=infra/terraform fmt -check -recursive
+      glob: "infra/terraform/**/*.{tf,tfvars}"

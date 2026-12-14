@@ -59,7 +59,7 @@ La configuración de protección y los comandos para recrearla están en
 | `develop` con push directo (estilo bodegatech) | Menos fricción para el mantenedor | No hay revisión ni checks obligatorios antes de integrar | Se pidió que `develop` también reciba solo PR |
 | Git Flow completo (`release/*`, `hotfix/*` permanentes) | Muy estructurado | Demasiada ceremonia para un mantenedor único | Sobredimensionado |
 | Squash de `develop` a `main` | Historia lineal en `main` | `develop` deja de ser ancestro; el siguiente PR arrastra commits viejos | Ruido en las promociones |
-| **`develop` + `main` con PR y guard (elegida)** | `main` estable y auditable; tests bloquean la promoción; staging y production separados | Un paso extra; CI corre en todo PR; sincronización por PR | — |
+| **`develop` + `main` con PR y guard (elegida)** | `main` estable y auditable; tests bloquean la promoción; staging y prod separados | Un paso extra; CI corre en todo PR; sincronización por PR | — |
 
 ## Consecuencias
 
@@ -82,7 +82,7 @@ La configuración de protección y los comandos para recrearla están en
 
 **Neutras:**
 
-- `develop` no despliega producción; el deploy de staging y production se implementa en las fases de
+- `develop` no despliega producción; el deploy de staging y prod se implementa en las fases de
   AWS/Terraform.
 - Las ramas de trabajo se eliminan al mergear (`delete_branch_on_merge: true`).
 

@@ -86,9 +86,31 @@ Atajos desde la raíz (Makefile): `make dev-web`, `make build-web`, `make lint-w
 | `pnpm build` | Turborepo build |
 | `pnpm lint` | Turborepo lint |
 
+### Terraform (raíz, vía Makefile)
+
+| Comando | Descripción |
+|---|---|
+| `make tf-fmt` | Formatear Terraform |
+| `make tf-validate` | `init -backend=false` + `validate` de bootstrap, staging y prod |
+| `make tf-bootstrap-plan` | Plan del bucket de state (una vez) |
+| `make tf-bootstrap-apply` | Aplicar el bucket de state (una vez) |
+| `make tf-plan-staging` | Plan de staging (credenciales AWS) |
+| `make tf-apply-staging` | Aplicar el `tfplan` guardado de staging |
+| `make tf-destroy-staging` | Destruir staging (pide confirmación) |
+| `make tf-plan-prod` | Plan de prod (credenciales AWS) |
+| `make tf-apply-prod` | Aplicar el `tfplan` guardado de prod |
+| `make tf-destroy-prod` | Destruir prod (requiere escribir `prod`) |
+
+State remoto: bucket dedicado `afperdomo-my-pets-tfstate`, keys `<env>/terraform.tfstate`, con
+`use_lockfile`. Los `terraform.tfvars` reales están ignorados; se versionan los `.example`.
+
+> **No ejecutar** `tf-apply-*`, `tf-destroy-*` ni `tf-bootstrap-apply` sin permiso explícito del
+> usuario. Se permite `fmt`, `init`, `validate`, `plan`, `show` y `output`.
+
 ## Reglas
 
 - **No commits automáticos** — solo cuando el usuario lo pida
+- **Terraform apply/destroy**: no ejecutar `terraform apply`, `terraform destroy`, `terraform import` ni los targets `tf-apply-*`, `tf-destroy-*`, `tf-bootstrap-apply` sin permiso explícito del usuario. Se permite `fmt`, `init`, `validate`, `plan`, `show`, `output` y `make tf-validate` / `make tf-plan-*`. Para crear o destruir recursos, pedir confirmación al usuario o darle los comandos para que los ejecute él.
 - **Ramas**: `develop` es la rama por defecto; los PR de trabajo van a `develop`. `main` solo recibe PR desde `develop`; no hacer push directo a ninguna de las dos.
 - **Dependabot**: solo alertas; no hay PRs ni ramas automáticas. Corregir dependencias en una rama normal con PR a `develop`.
 - **Documentación en español** — comentarios, docstrings, commits
@@ -112,6 +134,8 @@ Atajos desde la raíz (Makefile): `make dev-web`, `make build-web`, `make lint-w
 | `apps/web/src/services/` | Llamadas HTTP (`get/post/put/patch/del` desde `@/services/http`) |
 | `apps/web/src/schemas/` | Zod schemas para formularios (vee-validate) |
 | `apps/web/src/stores/` | Pinia (sesión, UI) |
+| `infra/terraform/environments/<env>/` | Root module Terraform por entorno |
+| `infra/terraform/modules/` | Módulos reutilizables (network, ecr, rds, ecs, alb, iam) |
 
 **Excepciones HTTP**: `healthCatalogService` y `setupService` tienen su propio `request()`, no usan `@/services/http`.
 
@@ -124,6 +148,7 @@ Atajos desde la raíz (Makefile): `make dev-web`, `make build-web`, `make lint-w
 | `test-api-integration` | `apps/api/**/gorm_repo.go` |
 | `lint-web` | `apps/web/**/*.{ts,vue}` |
 | `type-check` | `apps/web/**/*.{ts,vue}` |
+| `lint-terraform` | `infra/terraform/**/*.{tf,tfvars}` |
 
 Los repo tests solo se ejecutan si cambió algún `gorm_repo.go`. Config: `lefthook.yml`.
 
