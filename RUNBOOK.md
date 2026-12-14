@@ -19,6 +19,7 @@ Guía operativa para desarrollo, despliegue, rollback e incidentes.
 | Google OAuth falla o no setea cookies | [3.6](#36-google-oauth-y-cookies) |
 | Necesito destruir staging o production | [2.5](#25-destruir-entornos) |
 | Necesito rotar una credencial | [6](#6-secretos-y-rotación) |
+| Hay alertas de Dependabot | [3.10](#310-dependabot-alerts) |
 | Se agotaron los créditos del Free plan | [7](#7-costos-y-free-plan) |
 
 **Dónde está cada cosa**
@@ -211,7 +212,8 @@ pnpm --filter web type-check
 
 3. Si es un check “Expected” que nunca corrió, revisá que el workflow tenga el trigger correcto
    y que el nombre del job coincida con la protección de rama.
-4. Si es Dependabot, revisá el changelog y corré los tests antes de mergear.
+4. Si el fallo viene de una dependencia vulnerable, abrí una rama `chore/deps-...` y seguí el
+   procedimiento de [3.10](#310-dependabot-alerts). No hay PRs automáticos de Dependabot.
 
 ### 3.2 La API no arranca en local
 
@@ -317,6 +319,37 @@ Solo hacerlo si estás seguro de que no hay otro apply en curso.
 - **403:** origen o política de caché mal configurada, o WAF.
 - **502:** ALB no alcanzable o respuesta inválida.
 - Revisá que `/api/*` no tenga caché y que reenvíe cookies, headers y query strings.
+
+### 3.10 Dependabot alerts
+
+Este proyecto usa **Dependabot solo con alertas**: no hay PRs ni ramas automáticas.
+
+1. Abrí **Security → Dependabot alerts** en GitHub.
+2. Filtrá por severidad `critical` y `high`.
+3. Para verlas desde la CLI:
+
+```bash
+gh api --paginate \
+  'repos/afperdomo2/my_pets_monorepo/dependabot/alerts?state=open&severity=critical&per_page=100' \
+  --jq '.[] | {number, package: .dependency.package.name, manifest: .dependency.manifest_path, summary: .security_advisory.summary}'
+```
+
+4. Identificá si el paquete es directo o transitivo:
+   - Directo: actualizá `apps/api/go.mod` o `apps/web/package.json` y el lockfile.
+   - Transitivo: actualizá el paquete padre o aplicá un override en `pnpm-workspace.yaml`.
+5. Creá una rama `chore/deps-<paquete>` desde `develop`, aplicá el cambio y corré:
+
+```bash
+make test-api
+pnpm --filter web lint
+pnpm --filter web type-check
+```
+
+6. Abrí un PR normal a `develop`. Si es un major, revisá el changelog y probá la app.
+7. Si no hay parche disponible, documentá la mitigación o el riesgo aceptado en el PR y no cierres la
+   alerta sin justificación.
+
+> No actives automated security fixes: volvería a crear ramas y PRs automáticos.
 
 ## 4. Comandos de rescate
 

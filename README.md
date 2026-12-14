@@ -16,7 +16,6 @@ my_pets_monorepo/
 │   └── web/                 # Frontend — Vue 3 + Vite 7 + TS
 ├── .github/workflows/       # CI, branch guard y deploy a ECR
 ├── .github/ISSUE_TEMPLATE/  # Plantillas de bug y propuesta
-├── .github/dependabot.yml   # Actualizaciones automáticas
 ├── CONTRIBUTING.md          # Guía de contribución
 ├── RUNBOOK.md               # Operación, deploy e incidentes
 ├── docs/
@@ -304,6 +303,8 @@ Guía completa: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - Backend: `go vet` + `go test` (handler + unit, sin Docker).
 - Frontend: `pnpm install` → `lint` → `type-check` → `build`.
 - Branch guard: un PR a `main` solo puede venir de `develop`.
+- Dependabot: **solo alertas de seguridad**. No abre PRs ni ramas; las correcciones se hacen a mano
+  en una rama normal. Ver `Security → Dependabot alerts`.
 - Deploy: por ahora solo build y push de imágenes a ECR; el despliegue en AWS se implementa en las
   siguientes fases (Terraform + ECS + RDS).
 - Los repo tests con Docker solo se ejecutan localmente bajo pedido.
