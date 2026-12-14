@@ -76,12 +76,12 @@ gh pr create --base develop --fill
 
 - El PR debe pasar `backend` y `frontend`.
 - La promoción a production es un PR `develop → main`; `only-from-develop` lo valida.
-- Tras mergear a `main`, sincronizar `develop`:
+- Tras mergear a `main`, sincronizar `develop`. Como está protegida, la sincronización va por PR:
 
 ```bash
-git switch develop
-git merge main
-git push origin develop
+gh pr create --base develop --head main \
+  --title "chore: sincronizar develop con main" \
+  --body "Sincroniza develop con el merge commit de main."
 ```
 
 ### 2.2 Desarrollo local
