@@ -9,7 +9,7 @@ regiones).
 infra/terraform/
 ├── bootstrap/state/             # Bucket S3 de state (se ejecuta una vez)
 │   └── README.md
-├── modules/                     # Módulos reutilizables (se agregan en 2.2–2.6)
+├── modules/                     # Módulos reutilizables: ecr, network
 └── environments/
     ├── staging/
     │   ├── README.md
@@ -18,7 +18,7 @@ infra/terraform/
     │   ├── versions.tf          # Versiones de Terraform y provider
     │   ├── variables.tf
     │   ├── locals.tf
-    │   ├── main.tf              # Recursos del entorno (vacío en 2.1)
+    │   ├── main.tf              # Recursos del entorno (red + ECR en 2.4)
     │   ├── outputs.tf
     │   ├── terraform.tfvars.example
     │   └── .terraform.lock.hcl
@@ -72,6 +72,17 @@ terraform apply tfplan
 No commitees `terraform.tfvars` ni `terraform.tfstate`; ya están ignorados. El bucket tiene
 `prevent_destroy`, así que un `destroy` accidental falla.
 
+## Red por entorno
+
+| Entorno | VPC | Subredes públicas | Subredes privadas | AZs |
+|---|---|---|---|---|
+| staging | `10.20.0.0/16` | `10.20.0.0/24`, `10.20.1.0/24` | `10.20.10.0/24`, `10.20.11.0/24` | `us-east-2a`, `us-east-2b` |
+| prod | `10.30.0.0/16` | `10.30.0.0/24`, `10.30.1.0/24` | `10.30.10.0/24`, `10.30.11.0/24` | `us-east-2a`, `us-east-2b` |
+
+Cada entorno tiene un NAT Gateway con Elastic IP en la primera subred pública, un S3 Gateway
+Endpoint adjunto a la route table privada y los security groups `alb`, `ecs` y `rds`. El módulo
+detallado está en [`modules/network/README.md`](modules/network/README.md).
+
 ## Comandos por entorno
 
 ```bash
@@ -124,6 +135,10 @@ confirmación; `tf-destroy-prod` además exige escribir `prod`.
 - **Sin secretos en `tfvars`**: las contraseñas se generan/guardan en Secrets Manager en 2.5.
 - **`terraform fmt`, `validate` y `plan`** antes de aplicar.
 - **Módulos sin provider**: el root module del entorno configura AWS.
+- **Red en 2 AZ**: subredes públicas para ALB/NAT, subredes privadas para ECS/RDS y S3 Gateway
+  Endpoint para evitar que el tráfico a S3 salga por NAT.
+- **Security groups sin reglas inline**: reglas como recursos independientes para evitar ciclos
+  entre ALB, ECS y RDS.
 - **Destruir staging** después de probar; prod con `deletion_protection` y backups en 2.5.
 - **No commitear** `.terraform/`, `*.tfstate`, `*.tfplan`, `*.tfvars` (solo `.example`).
 

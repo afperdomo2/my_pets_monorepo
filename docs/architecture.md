@@ -20,11 +20,13 @@ en `localhost` o en el contenedor `db`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/architecture-staging-dark.png">
-  <img src="diagrams/architecture-staging.png" alt="Staging: usuario → ALB HTTP → ECS Fargate (web y api) → RDS PostgreSQL; GitHub Actions publica imágenes en ECR.">
+  <img src="diagrams/architecture-staging.png" alt="Staging: usuario → ALB HTTP en subred pública con NAT Gateway → ECS Fargate (web y api) en subred privada → RDS PostgreSQL; S3 Gateway Endpoint y GitHub Actions publicando imágenes en ECR.">
 </picture>
 
-`develop` se despliega en una VPC con ALB HTTP, ECS Fargate (web + api) y RDS PostgreSQL privada.
-GitHub Actions construye y publica las imágenes en ECR. No hay CloudFront en staging.
+`develop` se despliega en una VPC con 2 AZ (`us-east-2a` y `us-east-2b`): subred pública con ALB
+HTTP y NAT Gateway, y subred privada con ECS Fargate (web + api) y RDS PostgreSQL. Un S3 Gateway
+Endpoint evita que el tráfico a S3 salga por NAT; ECS sale a internet por el NAT Gateway. GitHub
+Actions construye y publica las imágenes en ECR. No hay CloudFront en staging.
 
 *Fuente editable: [`diagrams/architecture-staging.html`](diagrams/architecture-staging.html).*
 
@@ -32,12 +34,13 @@ GitHub Actions construye y publica las imágenes en ECR. No hay CloudFront en st
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/architecture-dark.png">
-  <img src="diagrams/architecture.png" alt="Prod: usuario → CloudFront HTTPS → ALB → ECS Fargate (web y api) → RDS PostgreSQL; GitHub Actions publica imágenes en ECR.">
+  <img src="diagrams/architecture.png" alt="Prod: usuario → CloudFront HTTPS → ALB HTTP en subred pública con NAT Gateway → ECS Fargate (web y api) en subred privada → RDS PostgreSQL; S3 Gateway Endpoint y GitHub Actions publicando imágenes en ECR.">
 </picture>
 
-CloudFront entrega HTTPS con su dominio por defecto y reenvía al ALB. El ALB enruta `/` a ECS web y
-`/api/*` a ECS api. La API habla con RDS PostgreSQL en subred privada. GitHub Actions publica las
-imágenes en ECR.
+CloudFront entrega HTTPS con su dominio por defecto y reenvía por HTTP al ALB (el origen no tiene
+dominio ni certificado propio). El ALB enruta `/` a ECS web y `/api/*` a ECS api. La API habla con
+RDS PostgreSQL en subred privada; ECS sale a internet por el NAT Gateway y usa el S3 Gateway
+Endpoint para S3. GitHub Actions publica las imágenes en ECR.
 
 *Fuente editable: [`diagrams/architecture.html`](diagrams/architecture.html).*
 
@@ -48,7 +51,7 @@ imágenes en ECR.
 | Frontend | Vite `:3000` o nginx (Compose) | ECS web (nginx) | CloudFront → ECS web (nginx) |
 | API | Go `:8080` | ECS api (Go/Gin) | ECS api (Go/Gin) |
 | Base de datos | Contenedor PostgreSQL | RDS PostgreSQL privada | RDS PostgreSQL privada |
-| Ingress | `localhost:3000` | ALB HTTP | CloudFront HTTPS → ALB |
+| Ingress | `localhost:3000` | ALB HTTP | CloudFront HTTPS → ALB HTTP |
 | Imágenes | Build local | ECR staging | ECR prod |
 | Deploy | `make dev-api` / `make docker-dev` | PR a `develop` (Fase 4) | PR `develop → main` (Fase 4) |
 | Secretos | `.env` local | Secrets Manager | Secrets Manager |
@@ -89,7 +92,10 @@ La infraestructura vive en [`../infra/terraform/`](../infra/terraform/README.md)
 - El bucket se crea con `infra/terraform/bootstrap/state` (state local, una sola vez).
 - `allowed_account_ids` y `default_tags` en el provider.
 - Los `terraform.tfvars` reales están ignorados; se versionan los `.example`.
-- Módulos: `ecr` implementado; `network`, `rds`, `ecs`, `alb`, `observability` y `cloudfront` previstos.
+- Módulos: `ecr` y `network` implementados; `rds`, `ecs`, `alb`, `observability` y `cloudfront` previstos.
+- Red por entorno: VPC `10.20.0.0/16` (staging) y `10.30.0.0/16` (prod), 2 subredes públicas para
+  ALB/NAT, 2 privadas para ECS/RDS, NAT Gateway con EIP, S3 Gateway Endpoint y security groups
+  `alb`, `ecs` y `rds`.
 
 Comandos: [`../infra/terraform/README.md`](../infra/terraform/README.md). READMEs por entorno:
 [`staging`](../infra/terraform/environments/staging/README.md) y

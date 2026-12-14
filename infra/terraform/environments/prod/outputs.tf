@@ -42,3 +42,58 @@ output "ecr_web_repository_arn" {
   description = "ARN del repo ECR del frontend."
   value       = module.ecr_web.repository_arn
 }
+
+output "vpc_id" {
+  description = "ID de la VPC de prod."
+  value       = module.network.vpc_id
+}
+
+output "vpc_cidr" {
+  description = "CIDR de la VPC de prod."
+  value       = module.network.vpc_cidr
+}
+
+output "public_subnet_ids" {
+  description = "IDs de las subredes públicas de prod."
+  value       = module.network.public_subnet_ids
+}
+
+output "private_subnet_ids" {
+  description = "IDs de las subredes privadas de prod."
+  value       = module.network.private_subnet_ids
+}
+
+output "alb_security_group_id" {
+  description = "SG del ALB de prod."
+  value       = module.network.alb_security_group_id
+}
+
+output "ecs_security_group_id" {
+  description = "SG de las tareas ECS de prod."
+  value       = module.network.ecs_security_group_id
+}
+
+output "rds_security_group_id" {
+  description = "SG de RDS de prod."
+  value       = module.network.rds_security_group_id
+}
+
+output "nat_gateway_id" {
+  description = "ID del NAT Gateway de prod."
+  value       = module.network.nat_gateway_id
+}
+
+output "nat_gateway_public_ip" {
+  description = "IP pública del NAT Gateway de prod."
+  value       = module.network.nat_gateway_public_ip
+}
+
+output "s3_endpoint_id" {
+  description = "ID del S3 Gateway Endpoint de prod."
+  value       = module.network.s3_endpoint_id
+}
+
+output "availability_zones" {
+  description = "AZs usadas por las subredes de prod."
+  value       = module.network.availability_zones
+}

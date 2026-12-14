@@ -3,13 +3,14 @@
 Entorno de integración de My Pets. Se despliega desde `develop` y se puede destruir después de
 probar para ahorrar crédito.
 
-> **Alcance actual (2.3):** provider, backend remoto, tags y los repos ECR `my-pets-staging-api` y
-> `my-pets-staging-web`. El diagrama muestra la arquitectura objetivo; red, RDS, ECS y ALB se agregan
-> en las subfases 2.4–2.6.
+> **Alcance actual (2.4):** provider, backend remoto, tags, los repos ECR `my-pets-staging-api` y
+> `my-pets-staging-web` y la red (VPC, subredes, NAT Gateway, S3 Gateway Endpoint y security groups).
+> El diagrama muestra la arquitectura objetivo; RDS, ECS, ALB y observabilidad se agregan en las
+> subfases 2.5–2.6.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../../../docs/diagrams/architecture-staging-dark.png">
-  <img src="../../../../docs/diagrams/architecture-staging.png" alt="Staging: usuario → ALB HTTP → ECS Fargate (web y api) → RDS PostgreSQL; GitHub Actions publica imágenes en ECR.">
+  <img src="../../../../docs/diagrams/architecture-staging.png" alt="Staging: usuario → ALB HTTP en subred pública con NAT Gateway → ECS Fargate (web y api) en subred privada → RDS PostgreSQL; S3 Gateway Endpoint y GitHub Actions publicando imágenes en ECR.">
 </picture>
 
 Más entornos y la comparación completa: [`docs/architecture.md`](../../../../docs/architecture.md).
@@ -31,6 +32,25 @@ cd infra/terraform/bootstrap/state
 cp terraform.tfvars.example terraform.tfvars
 terraform init && terraform apply
 ```
+
+## Red
+
+| Recurso | Valor |
+|---|---|
+| VPC | `10.20.0.0/16` (`my-pets-staging-vpc`) |
+| Zonas | `us-east-2a`, `us-east-2b` |
+| Subredes públicas | `10.20.0.0/24`, `10.20.1.0/24` |
+| Subredes privadas | `10.20.10.0/24`, `10.20.11.0/24` |
+| NAT Gateway | 1 en subred pública, con Elastic IP |
+| S3 Gateway Endpoint | Adjunto a la route table privada |
+| Security groups | `alb`, `ecs`, `rds` |
+
+Reglas principales:
+
+- `alb`: TCP 80 desde `0.0.0.0/0`; salida TCP 80/8080 hacia `ecs`.
+- `ecs`: entrada TCP 80/8080 desde `alb`; salida TCP 443 a internet (vía NAT), TCP 5432 hacia
+  `rds` y DNS TCP/UDP 53.
+- `rds`: entrada TCP 5432 desde `ecs`; sin salida.
 
 ## Variables
 
@@ -89,7 +109,7 @@ que no haya un deploy en curso.
 |---|---|
 | 2.2 | Usuario IAM `my-pets-ci` y permisos de CI (manual) |
 | 2.3 | ECR `my-pets-staging-api` y `my-pets-staging-web` ✅ |
-| 2.4 | VPC, subredes, NAT Gateway, security groups |
+| 2.4 | VPC, subredes, NAT Gateway, S3 Gateway Endpoint, security groups ✅ |
 | 2.5 | RDS PostgreSQL, Secrets Manager |
 | 2.6 | ECS Fargate, ALB, CloudWatch Logs |
 
