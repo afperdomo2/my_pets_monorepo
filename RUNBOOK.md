@@ -1,0 +1,408 @@
+# 🚨 RUNBOOK — My Pets
+
+Guía operativa para desarrollo, despliegue, rollback e incidentes.
+
+> **Estado:** Fase 1 (gobierno del repositorio). La infraestructura AWS (Terraform + ECS + RDS)
+> se incorpora en las fases 2–5. Los comandos marcados con `TODO` se completan cuando existan
+> los recursos y outputs de Terraform.
+
+## 0. En 30 segundos
+
+| Síntoma | Ir a |
+|---|---|
+| El CI está en rojo | [3.1](#31-ci-en-rojo) |
+| La API no arranca en local | [3.2](#32-la-api-no-arranca-en-local) |
+| No puedo pushear a `develop` o `main` | [2.1](#21-ramas-y-prs) |
+| Un deploy de staging/production falla | [3.3](#33-deploy-ecs-falla) |
+| ALB responde 502/503 | [3.4](#34-alb-502503) |
+| La API no conecta a RDS | [3.5](#35-la-api-no-conecta-a-rds) |
+| Google OAuth falla o no setea cookies | [3.6](#36-google-oauth-y-cookies) |
+| Necesito destruir staging o production | [2.5](#25-destruir-entornos) |
+| Necesito rotar una credencial | [6](#6-secretos-y-rotación) |
+| Se agotaron los créditos del Free plan | [7](#7-costos-y-free-plan) |
+
+**Dónde está cada cosa**
+
+| Pieza | Local | AWS |
+|---|---|---|
+| Frontend | `http://localhost:3000` | ALB/CloudFront (`TODO` Fase 3) |
+| API | `http://localhost:8080` | ALB/CloudFront `/api/*` (`TODO`) |
+| PostgreSQL | contenedor `db:5432` | RDS (`TODO` Fase 2) |
+| Swagger | `http://localhost:8080/swagger/index.html` | no expuesto en AWS |
+| Imágenes | build local | ECR (`TODO` Fase 2) |
+| Logs | `docker compose logs` | CloudWatch Logs (`TODO` Fase 3) |
+| Estado Terraform | — | S3 `afperdomo-tfstate` (`TODO` Fase 2) |
+
+## 1. Mapa de entornos
+
+### Local
+
+```
+Browser :3000 ──► Vite ──/api──► Go :8080 ──► Postgres container :5432
+```
+
+### Staging (`develop`)
+
+```
+PR a develop ──merge──► GitHub Actions ──► ECR staging ──► ECS Fargate
+                                                              │
+                                                            ALB ──► RDS
+```
+
+### Production (`main`)
+
+```
+PR develop → main ──merge + aprobación──► GitHub Actions ──► ECR prod ──► ECS Fargate
+                                                                            │
+                                                            CloudFront ──► ALB ──► RDS
+```
+
+## 2. Operación rutinaria
+
+### 2.1 Ramas y PRs
+
+- `develop` y `main` están protegidas: **solo PR**.
+- Un push directo es rechazado por GitHub.
+- Para trabajar:
+
+```bash
+git switch develop
+git pull
+git switch -c feat/mi-cambio
+# ... cambios ...
+git push -u origin feat/mi-cambio
+gh pr create --base develop --fill
+```
+
+- El PR debe pasar `backend` y `frontend`.
+- La promoción a production es un PR `develop → main`; `only-from-develop` lo valida.
+- Tras mergear a `main`, sincronizar `develop`:
+
+```bash
+git switch develop
+git merge main
+git push origin develop
+```
+
+### 2.2 Desarrollo local
+
+```bash
+cp .env.example .env
+make docker-dev            # stack completo
+make docker-logs           # logs
+make docker-down           # detener
+```
+
+O sin contenedores para API/web:
+
+```bash
+make dev-api               # :8080
+pnpm dev                   # :3000
+```
+
+### 2.3 Tests
+
+```bash
+make test-api
+make lint-api
+make test-api-integration  # requiere Docker
+pnpm --filter web lint
+pnpm --filter web type-check
+pnpm --filter web build
+```
+
+### 2.4 Deploy
+
+El deploy automático se implementa en la Fase 4.
+
+| Entorno | Acción | Resultado esperado |
+|---|---|---|
+| Staging | mergear un PR a `develop` | build + push a ECR staging + deploy ECS staging |
+| Production | mergear `develop → main` con aprobación | build + push a ECR prod + deploy ECS production |
+
+Mientras la Fase 4 no esté lista, el workflow `deploy-ecr.yml` solo publica imágenes en ECR al
+pushear a `main`; no actualiza ECS.
+
+### 2.5 Destruir entornos
+
+> ⚠️ **Solo para este proyecto de práctica.** En un entorno real, production no se destruye:
+> se aplican backups, ventanas de mantenimiento y un plan de recuperación.
+
+**Staging** (sin retención de datos):
+
+```bash
+cd infra/terraform/environments/staging
+terraform destroy
+```
+
+**Production** (con snapshot final de RDS):
+
+```bash
+cd infra/terraform/environments/production
+# Si deletion_protection = true, desactivarla primero:
+terraform apply -var="deletion_protection=false"
+terraform destroy
+```
+
+Notas:
+
+- `skip_final_snapshot` y `final_snapshot_identifier` se definen en Terraform.
+- Los snapshots de RDS y las imágenes de ECR generan un costo mínimo; limpialos si no los usás.
+- Antes de destruir, verificá que no haya un deploy en curso.
+- Después de destruir, revisá AWS Settings → Billing para confirmar que no quedan recursos.
+
+### 2.6 Logs
+
+Local:
+
+```bash
+make docker-logs
+docker compose -f docker-compose.local.yml logs -f api
+```
+
+AWS (`TODO` Fase 3):
+
+```bash
+aws logs tail /ecs/my-pets-staging-api --follow --region us-east-2
+aws logs tail /ecs/my-pets-production-api --follow --region us-east-2
+```
+
+### 2.7 Rollback
+
+ECS usa task definitions inmutables y el circuit breaker de despliegue.
+
+`TODO` Fase 4: comando exacto para volver a una revisión anterior.
+
+```bash
+# Referencia (completar con los nombres reales):
+aws ecs update-service \
+  --cluster my-pets-production \
+  --service my-pets-production-api \
+  --task-definition my-pets-production-api:<REVISION_ANTERIOR> \
+  --region us-east-2
+```
+
+Alternativa: redeployar el SHA anterior desde el workflow de deploy.
+
+### 2.8 ECR y credenciales AWS
+
+```bash
+export AWS_REGION=us-east-2
+export AWS_ACCOUNT_ID=537695480579
+
+aws ecr get-login-password --region "$AWS_REGION" \
+  | docker login --username AWS --password-stdin \
+      "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+```
+
+## 3. Playbooks de incidente
+
+### 3.1 CI en rojo
+
+1. Abrí el run en GitHub Actions y localizá el primer job que falla.
+2. Reproducí local:
+
+```bash
+make lint-api
+make test-api
+pnpm --filter web lint
+pnpm --filter web type-check
+```
+
+3. Si es un check “Expected” que nunca corrió, revisá que el workflow tenga el trigger correcto
+   y que el nombre del job coincida con la protección de rama.
+4. Si es Dependabot, revisá el changelog y corré los tests antes de mergear.
+
+### 3.2 La API no arranca en local
+
+```bash
+# 1. ¿Existe .env?
+ls -la .env apps/api/.env
+
+# 2. ¿Postgres está sano?
+docker compose -f docker-compose.local.yml ps
+docker compose -f docker-compose.local.yml logs db
+
+# 3. ¿El puerto está ocupado?
+ss -ltnp | grep 8080
+
+# 4. Log completo
+make dev-api
+```
+
+Causas frecuentes: `DATABASE_URL` mal formada, Postgres no healthy, `JWT_SECRET` vacío (la API
+usa un default inseguro y loguea un warning), migración fallida.
+
+### 3.3 Deploy ECS falla
+
+`TODO` Fase 4. Mientras tanto:
+
+1. Revisá el run de GitHub Actions.
+2. Revisá el evento del servicio:
+
+```bash
+aws ecs describe-services \
+  --cluster <CLUSTER> \
+  --services <SERVICE> \
+  --region us-east-2 \
+  --query 'services[0].events[0:10]'
+```
+
+3. Revisá los logs del task en CloudWatch.
+4. Causas frecuentes: imagen inexistente en ECR, task role sin permisos, secreto mal referenciado,
+   health check del ALB fallando, CPU/memoria insuficiente.
+
+### 3.4 ALB 502/503
+
+- **502:** el target cerró la conexión o el contenedor no escucha en el puerto esperado.
+- **503:** no hay targets healthy.
+
+Revisá:
+
+```bash
+aws elbv2 describe-target-health \
+  --target-group-arn <TARGET_GROUP_ARN> \
+  --region us-east-2
+```
+
+Verificá el health check (`/health` para API, `/` para web), el puerto del contenedor y el
+security group del ALB hacia el service.
+
+### 3.5 La API no conecta a RDS
+
+- Confirmá que RDS está `available` y en subredes privadas.
+- Confirmá que el security group de RDS permite `5432` desde el security group de ECS.
+- Verificá `DATABASE_URL` inyectada desde Secrets Manager.
+- Probá desde un task con ECS Exec (`TODO` Fase 3):
+
+```bash
+aws ecs execute-command \
+  --cluster <CLUSTER> \
+  --task <TASK_ID> \
+  --container api \
+  --interactive \
+  --command "/bin/sh"
+```
+
+### 3.6 Google OAuth y cookies
+
+- `APP_URL` debe ser la URL pública **HTTPS** (CloudFront o dominio).
+- El redirect URI autorizado en Google debe ser exactamente
+  `${APP_URL}/api/v1/auth/google/callback`.
+- Detrás de ALB/CloudFront el API ve HTTP; la cookie `Secure` se decide con
+  `X-Forwarded-Proto`/`CloudFront-Forwarded-Proto`. Si el login no persiste, revisá ese header.
+- En local, el redirect URI es `http://localhost:8080/api/v1/auth/google/callback`.
+
+### 3.7 ECR auth falla
+
+- El token de ECR dura 12 horas; volvé a hacer login.
+- Verificá que el usuario/rol de CI tenga `ecr:GetAuthorizationToken` y push sobre el repo correcto.
+- Confirmá la región `us-east-2`.
+
+### 3.8 Terraform state lock
+
+Si un apply quedó colgado:
+
+```bash
+cd infra/terraform/environments/<entorno>
+terraform force-unlock <LOCK_ID>
+```
+
+Solo hacerlo si estás seguro de que no hay otro apply en curso.
+
+### 3.9 CloudFront 403/502
+
+`TODO` Fase 5.
+
+- **403:** origen o política de caché mal configurada, o WAF.
+- **502:** ALB no alcanzable o respuesta inválida.
+- Revisá que `/api/*` no tenga caché y que reenvíe cookies, headers y query strings.
+
+## 4. Comandos de rescate
+
+```bash
+# --- Repo ---
+git status
+git fetch --all --prune
+gh pr checks
+
+# --- Backend ---
+make test-api
+make lint-api
+make build-api
+
+# --- Frontend ---
+pnpm --filter web lint
+pnpm --filter web type-check
+pnpm --filter web build
+
+# --- Docker local ---
+docker compose -f docker-compose.local.yml ps
+docker compose -f docker-compose.local.yml logs -f
+docker compose -f docker-compose.local.yml down
+
+# --- AWS (TODO Fase 2+) ---
+aws sts get-caller-identity
+aws ecr describe-repositories --region us-east-2
+aws ecs list-clusters --region us-east-2
+aws rds describe-db-instances --region us-east-2
+```
+
+## 5. Datos: backup y restauración
+
+### Local
+
+```bash
+docker compose -f docker-compose.local.yml exec -T db \
+  pg_dump -U my_pets_user my_pets > backup.sql
+```
+
+### RDS (`TODO` Fase 2)
+
+- Backups automáticos configurados en Terraform (`backup_retention_period`).
+- Antes de un cambio riesgoso, crear snapshot manual:
+
+```bash
+aws rds create-db-snapshot \
+  --db-instance-identifier <DB_INSTANCE> \
+  --db-snapshot-identifier my-pets-<entorno>-$(date +%Y%m%d%H%M) \
+  --region us-east-2
+```
+
+- Restauración: crear una instancia desde el snapshot y actualizar el secreto `DATABASE_URL`.
+- Documentar el RTO/RPO real después de la Fase 5.
+
+## 6. Secretos y rotación
+
+| Secreto | Dónde vive | Rotación |
+|---|---|---|
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` (CI) | GitHub Secrets | manual, ante duda o fuga |
+| `DATABASE_URL` | AWS Secrets Manager | al rotar la password de RDS |
+| `JWT_SECRET` | AWS Secrets Manager | invalida sesiones activas |
+| `GOOGLE_CLIENT_SECRET` | AWS Secrets Manager | desde Google Cloud Console |
+| `.env` local | tu máquina (ignorado) | cuando cambie el entorno |
+
+Reglas:
+
+- Nunca commitear secretos.
+- Si se filtra una access key: desactivarla en IAM, crear una nueva, actualizar GitHub Secrets y
+  revisar CloudTrail.
+- Las claves de CI son de larga duración (elección del proyecto). Rotarlas periódicamente.
+
+## 7. Costos y Free plan
+
+- El proyecto usa el **Free plan** de AWS basado en créditos.
+- Verificá créditos y estado en **AWS Settings → Billing**.
+- Recursos que más consumen: ECS Fargate, ALB, RDS y CloudFront.
+- Para ahorrar:
+  - Destruir staging después de cada prueba.
+  - Pausar/destruir production cuando no se use.
+  - Mantener retención de logs baja (7–30 días).
+  - Revisar imágenes y snapshots viejos.
+- `TODO` Fase 2: agregar un presupuesto con alarma en Terraform.
+
+## 8. Mantenimiento del runbook
+
+- Actualizá este archivo cuando cambie un comando, un nombre de recurso o un procedimiento.
+- Si un incidente requirió un paso nuevo, agregalo al playbook correspondiente.
+- Revisá el RUNBOOK al cerrar cada fase de infraestructura.
