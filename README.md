@@ -22,6 +22,32 @@
 
 ---
 
+## 📸 Capturas
+
+Vistas principales de la aplicación en local (datos de prueba, tema claro).
+
+| Login | Inicio |
+|---|---|
+| <img src="docs/screenshots/login.webp" alt="Pantalla de inicio de sesión con el panel de marca de My Pets"> | <img src="docs/screenshots/inicio.webp" alt="Dashboard con mascotas registradas, tareas pendientes y próximas tareas de salud"> |
+| Acceso con correo o Google. | Resumen de mascotas, salud y tareas pendientes. |
+
+| Mascotas | Vacunas |
+|---|---|
+| <img src="docs/screenshots/mascotas.webp" alt="Listado de mascotas en tarjetas con búsqueda y límite de mascotas"> | <img src="docs/screenshots/vacunas.webp" alt="Vacunas: próximas aplicaciones e historial de vacunación"> |
+| Registro de mascotas con búsqueda y edición. | Próximas aplicaciones e historial de vacunación. |
+
+| Detalle de mascota · Vacunas | Detalle de mascota · Exámenes |
+|---|---|
+| <img src="docs/screenshots/mascota-vacunas.webp" alt="Detalle de la mascota Nala en la pestaña de vacunas con su carnet de vacunación"> | <img src="docs/screenshots/mascota-examenes.webp" alt="Detalle de la mascota Nala en la pestaña de exámenes con su historial"> |
+| Carnet de vacunación y datos de la mascota. | Historial de exámenes con estados programado y completado. |
+
+| Guía de salud | Usuarios |
+|---|---|
+| <img src="docs/screenshots/guia-salud.webp" alt="Guía de salud con el catálogo de vacunas, frecuencias y especies"> | <img src="docs/screenshots/usuarios.webp" alt="Gestión de usuarios con roles, mascotas asignadas y acceso"> |
+| Catálogo de esquemas preventivos por especie. | Gestión de accesos, roles y límite de mascotas. |
+
+---
+
 ## 📁 Estructura
 
 ```
@@ -40,6 +66,7 @@ my_pets_monorepo/
 │   ├── api/                 # Comandos, convenciones y testing backend
 │   ├── web/                 # Comandos, convenciones y pitfalls frontend
 │   ├── diagrams/            # Arquitectura y flujo de ramas (HTML + PNG)
+│   ├── screenshots/         # Capturas de la app para el README
 │   ├── github/              # Flujo de ramas, checks y plantillas
 │   ├── adr/                 # Decisiones de arquitectura y proceso
 │   ├── architecture.md      # Arquitectura detallada
