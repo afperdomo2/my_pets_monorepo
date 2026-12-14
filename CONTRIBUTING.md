@@ -93,12 +93,13 @@ git switch -c feat/descripcion-corta
 - `develop → main`: PR y **merge commit** (no squash).
 - No hagas push directo a `develop` ni a `main`: están protegidas.
 - **Hotfix:** `hotfix/… → develop → main`. No hay excepciones al guard.
-- Tras mergear `develop → main`, sincronizá para evitar divergencia:
+- Tras mergear `develop → main`, sincronizá para evitar divergencia. Como `develop` está protegida,
+  la sincronización también va por PR:
 
 ```bash
-git switch develop
-git merge main
-git push origin develop
+gh pr create --base develop --head main \
+  --title "chore: sincronizar develop con main" \
+  --body "Sincroniza develop con el merge commit de main."
 ```
 
 ### Checks obligatorios

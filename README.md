@@ -288,7 +288,7 @@ develop  ──PR (merge commit)──► main ──merge + aprobación──�
 - Ramas de trabajo: `feat/`, `fix/`, `docs/`, `test/`, `chore/`, `refactor/`, `infra/`, `hotfix/`.
 - `feature → develop`: squash merge. `develop → main`: merge commit.
 - Un push directo a `develop` o `main` es rechazado por GitHub.
-- Tras mergear a `main`, sincronizá `develop` con `git merge main`.
+- Tras mergear a `main`, sincronizá `develop` con un PR `main → develop` (la rama está protegida).
 
 Guía completa: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
