@@ -1,5 +1,5 @@
-# Red y repositorios ECR de prod.
-# RDS, ECS, ALB, CloudFront y observabilidad se agregan en 2.5–2.6 y 5.
+# Red, RDS y repositorios ECR de prod.
+# ECS, ALB, CloudFront y observabilidad se agregan en 2.6 y 5.
 
 module "network" {
   source = "../../modules/network"
@@ -23,4 +23,23 @@ module "ecr_web" {
 
   name         = "${local.name_prefix}-web"
   force_delete = false
+}
+
+module "rds" {
+  source = "../../modules/rds"
+
+  name                        = local.name_prefix
+  db_name                     = "my_pets"
+  master_username             = "my_pets_admin"
+  instance_class              = "db.t4g.small"
+  allocated_storage           = 20
+  multi_az                    = false
+  backup_retention_period     = 7
+  deletion_protection         = true
+  skip_final_snapshot         = false
+  apply_immediately           = false
+  secret_recovery_window_days = 7
+
+  private_subnet_ids    = module.network.private_subnet_ids
+  rds_security_group_id = module.network.rds_security_group_id
 }

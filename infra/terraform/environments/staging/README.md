@@ -3,10 +3,10 @@
 Entorno de integración de My Pets. Se despliega desde `develop` y se puede destruir después de
 probar para ahorrar crédito.
 
-> **Alcance actual (2.4):** provider, backend remoto, tags, los repos ECR `my-pets-staging-api` y
-> `my-pets-staging-web` y la red (VPC, subredes, NAT Gateway, S3 Gateway Endpoint y security groups).
-> El diagrama muestra la arquitectura objetivo; RDS, ECS, ALB y observabilidad se agregan en las
-> subfases 2.5–2.6.
+> **Alcance actual (2.5):** provider, backend remoto, tags, los repos ECR `my-pets-staging-api` y
+> `my-pets-staging-web`, la red (VPC, subredes, NAT Gateway, S3 Gateway Endpoint y security groups)
+> y RDS PostgreSQL 16 privado con su secreto `DATABASE_URL` en Secrets Manager. El diagrama muestra
+> la arquitectura objetivo; ECS, ALB y observabilidad se agregan en la subfase 2.6.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../../../docs/diagrams/architecture-staging-dark.png">
@@ -51,6 +51,24 @@ Reglas principales:
 - `ecs`: entrada TCP 80/8080 desde `alb`; salida TCP 443 a internet (vía NAT), TCP 5432 hacia
   `rds` y DNS TCP/UDP 53.
 - `rds`: entrada TCP 5432 desde `ecs`; sin salida.
+
+## Base de datos
+
+| Recurso | Valor |
+|---|---|
+| Motor | PostgreSQL 16 |
+| Identifier | `my-pets-staging-postgres` |
+| Instancia | `db.t4g.micro` |
+| Almacenamiento | 20 GB gp3 cifrado |
+| Red | 2 subredes privadas + SG `rds` (solo ECS :5432) |
+| Base de datos | `my_pets` |
+| Backup retention | 1 día |
+| `deletion_protection` | `false` |
+| `skip_final_snapshot` | `true` |
+| Secreto | `my-pets-staging-database-url` en Secrets Manager (`DATABASE_URL` con `sslmode=require`) |
+
+La contraseña maestra se genera con `random_password` y no se escribe en `tfvars`; el secreto se
+consume desde ECS en 2.6. El valor queda en el state remoto cifrado; tratalo como sensible.
 
 ## Variables
 
@@ -110,7 +128,7 @@ que no haya un deploy en curso.
 | 2.2 | Usuario IAM `my-pets-ci` y permisos de CI (manual) |
 | 2.3 | ECR `my-pets-staging-api` y `my-pets-staging-web` ✅ |
 | 2.4 | VPC, subredes, NAT Gateway, S3 Gateway Endpoint, security groups ✅ |
-| 2.5 | RDS PostgreSQL, Secrets Manager |
+| 2.5 | RDS PostgreSQL, Secrets Manager ✅ |
 | 2.6 | ECS Fargate, ALB, CloudWatch Logs |
 
 El detalle de state, credenciales y convenciones está en

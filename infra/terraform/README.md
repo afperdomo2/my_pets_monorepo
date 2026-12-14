@@ -9,7 +9,7 @@ regiones).
 infra/terraform/
 ├── bootstrap/state/             # Bucket S3 de state (se ejecuta una vez)
 │   └── README.md
-├── modules/                     # Módulos reutilizables: ecr, network
+├── modules/                     # Módulos reutilizables: ecr, network, rds
 └── environments/
     ├── staging/
     │   ├── README.md
@@ -18,7 +18,7 @@ infra/terraform/
     │   ├── versions.tf          # Versiones de Terraform y provider
     │   ├── variables.tf
     │   ├── locals.tf
-    │   ├── main.tf              # Recursos del entorno (red + ECR en 2.4)
+    │   ├── main.tf              # Recursos del entorno (red + RDS + ECR en 2.5)
     │   ├── outputs.tf
     │   ├── terraform.tfvars.example
     │   └── .terraform.lock.hcl
@@ -83,6 +83,18 @@ Cada entorno tiene un NAT Gateway con Elastic IP en la primera subred pública, 
 Endpoint adjunto a la route table privada y los security groups `alb`, `ecs` y `rds`. El módulo
 detallado está en [`modules/network/README.md`](modules/network/README.md).
 
+## Base de datos
+
+| Entorno | Instancia | Almacenamiento | Backups | Protección | Secreto |
+|---|---|---|---|---|---|
+| staging | `db.t4g.micro` | 20 GB gp3 | 1 día | `deletion_protection = false`, sin snapshot final | `my-pets-staging-database-url` (recovery 0) |
+| prod | `db.t4g.small` | 20 GB gp3 | 7 días | `deletion_protection = true`, snapshot final | `my-pets-prod-database-url` (recovery 7) |
+
+Cada instancia es PostgreSQL 16 privada en las 2 subredes privadas, con el SG `rds` que solo acepta
+TCP 5432 desde `ecs`. La contraseña se genera con `random_password` y se guarda junto con el DSN
+completo (`DATABASE_URL`) en Secrets Manager. El detalle está en
+[`modules/rds/README.md`](modules/rds/README.md).
+
 ## Comandos por entorno
 
 ```bash
@@ -132,14 +144,16 @@ confirmación; `tf-destroy-prod` además exige escribir `prod`.
 - **Provider pinneado** y `.terraform.lock.hcl` versionado.
 - **`allowed_account_ids`** para evitar aplicar en la cuenta equivocada.
 - **`default_tags`** en el provider para que todos los recursos hereden proyecto, entorno y owner.
-- **Sin secretos en `tfvars`**: las contraseñas se generan/guardan en Secrets Manager en 2.5.
+- **Sin secretos en `tfvars`**: la contraseña de RDS se genera con `random_password` y se guarda
+  con el `DATABASE_URL` en Secrets Manager; el state se cifra en S3 y se trata como sensible.
 - **`terraform fmt`, `validate` y `plan`** antes de aplicar.
 - **Módulos sin provider**: el root module del entorno configura AWS.
 - **Red en 2 AZ**: subredes públicas para ALB/NAT, subredes privadas para ECS/RDS y S3 Gateway
   Endpoint para evitar que el tráfico a S3 salga por NAT.
 - **Security groups sin reglas inline**: reglas como recursos independientes para evitar ciclos
   entre ALB, ECS y RDS.
-- **Destruir staging** después de probar; prod con `deletion_protection` y backups en 2.5.
+- **Destruir staging** después de probar; prod con `deletion_protection`, snapshot final y backups
+  en RDS.
 - **No commitear** `.terraform/`, `*.tfstate`, `*.tfplan`, `*.tfvars` (solo `.example`).
 
 ## Credenciales

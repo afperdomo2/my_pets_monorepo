@@ -97,3 +97,53 @@ output "availability_zones" {
   description = "AZs usadas por las subredes de staging."
   value       = module.network.availability_zones
 }
+
+output "db_instance_id" {
+  description = "ID de la instancia RDS de staging."
+  value       = module.rds.db_instance_id
+}
+
+output "db_identifier" {
+  description = "Identifier de la instancia RDS de staging."
+  value       = module.rds.db_identifier
+}
+
+output "db_address" {
+  description = "Host privado de RDS de staging."
+  value       = module.rds.db_address
+}
+
+output "db_endpoint" {
+  description = "Endpoint host:puerto de RDS de staging."
+  value       = module.rds.db_endpoint
+}
+
+output "db_port" {
+  description = "Puerto de PostgreSQL de staging."
+  value       = module.rds.db_port
+}
+
+output "db_name" {
+  description = "Nombre de la base de datos de staging."
+  value       = module.rds.db_name
+}
+
+output "db_username" {
+  description = "Usuario maestro de la base de datos de staging."
+  value       = module.rds.db_username
+}
+
+output "db_secret_arn" {
+  description = "ARN del secreto de Secrets Manager con DATABASE_URL de staging."
+  value       = module.rds.db_secret_arn
+}
+
+output "db_secret_name" {
+  description = "Nombre del secreto de Secrets Manager de staging."
+  value       = module.rds.db_secret_name
+}
+
+output "db_subnet_group_name" {
+  description = "Nombre del DB subnet group de staging."
+  value       = module.rds.db_subnet_group_name
+}

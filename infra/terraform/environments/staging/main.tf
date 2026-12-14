@@ -1,5 +1,5 @@
-# Red y repositorios ECR de staging.
-# RDS, ECS, ALB y observabilidad se agregan en 2.5–2.6.
+# Red, RDS y repositorios ECR de staging.
+# ECS, ALB y observabilidad se agregan en 2.6.
 
 module "network" {
   source = "../../modules/network"
@@ -23,4 +23,23 @@ module "ecr_web" {
 
   name         = "${local.name_prefix}-web"
   force_delete = true
+}
+
+module "rds" {
+  source = "../../modules/rds"
+
+  name                        = local.name_prefix
+  db_name                     = "my_pets"
+  master_username             = "my_pets_admin"
+  instance_class              = "db.t4g.micro"
+  allocated_storage           = 20
+  multi_az                    = false
+  backup_retention_period     = 1
+  deletion_protection         = false
+  skip_final_snapshot         = true
+  apply_immediately           = true
+  secret_recovery_window_days = 0
+
+  private_subnet_ids    = module.network.private_subnet_ids
+  rds_security_group_id = module.network.rds_security_group_id
 }

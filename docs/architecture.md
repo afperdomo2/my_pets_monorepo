@@ -92,10 +92,13 @@ La infraestructura vive en [`../infra/terraform/`](../infra/terraform/README.md)
 - El bucket se crea con `infra/terraform/bootstrap/state` (state local, una sola vez).
 - `allowed_account_ids` y `default_tags` en el provider.
 - Los `terraform.tfvars` reales están ignorados; se versionan los `.example`.
-- Módulos: `ecr` y `network` implementados; `rds`, `ecs`, `alb`, `observability` y `cloudfront` previstos.
+- Módulos: `ecr`, `network` y `rds` implementados; `ecs`, `alb`, `observability` y `cloudfront` previstos.
 - Red por entorno: VPC `10.20.0.0/16` (staging) y `10.30.0.0/16` (prod), 2 subredes públicas para
   ALB/NAT, 2 privadas para ECS/RDS, NAT Gateway con EIP, S3 Gateway Endpoint y security groups
   `alb`, `ecs` y `rds`.
+- Base de datos: RDS PostgreSQL 16 privado en las 2 subredes privadas, con backup de 1 día en
+  staging y 7 días en prod, `deletion_protection` y snapshot final en prod. La contraseña se genera
+  con `random_password` y el `DATABASE_URL` se guarda en Secrets Manager (`my-pets-<env>-database-url`).
 
 Comandos: [`../infra/terraform/README.md`](../infra/terraform/README.md). READMEs por entorno:
 [`staging`](../infra/terraform/environments/staging/README.md) y
