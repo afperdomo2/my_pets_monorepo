@@ -31,8 +31,14 @@ stack-diagram.
 ### Reglas de los diagramas AWS
 
 - AWS Cloud contiene la VPC y ECR; CloudFront queda como servicio global de borde.
-- VPC con subred pública (ALB) y privada (Fargate + RDS).
-- ECS Fargate, RDS y ECR usan `tile bare` con el icono oficial de AWS.
+- VPC con 2 AZ: subred pública (ALB + NAT Gateway) y subred privada (Fargate + RDS), más Internet
+  Gateway en el borde de la VPC y S3 Gateway Endpoint (VPC Endpoint) dentro de la VPC.
+- El nodo del balanceador se llama `Application Load Balancer` con rol `ALB · HTTP`; en prod
+  CloudFront termina HTTPS y el origen al ALB es HTTP (`origin HTTP`).
+- ECS Fargate, RDS, ECR, NAT Gateway, Internet Gateway y VPC Endpoint usan `tile bare` con el icono
+  oficial de AWS.
+- Flecha ECS → NAT Gateway etiquetada `443` para la salida HTTPS (ECR, Secrets Manager, CloudWatch,
+  Google OAuth); RDS solo recibe tráfico desde ECS por `5432`.
 - Las aristas internas de AWS usan `class="aws"` y el arrowhead abierto; las de deploy, `aws dash`.
 - No se usa leyenda para las aristas AWS.
 

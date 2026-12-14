@@ -76,12 +76,12 @@ my_pets_monorepo/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.png">
-  <img src="docs/diagrams/architecture.png" alt="Arquitectura de producción: usuario → CloudFront → ALB → ECS Fargate (web y api) → RDS PostgreSQL; GitHub Actions publica imágenes en ECR.">
+  <img src="docs/diagrams/architecture.png" alt="Arquitectura de producción: usuario → CloudFront HTTPS → ALB HTTP en subred pública con NAT Gateway → ECS Fargate (web y api) en subred privada → RDS PostgreSQL; S3 Gateway Endpoint y GitHub Actions publicando imágenes en ECR.">
 </picture>
 
-En **prod**, CloudFront entrega HTTPS sin dominio propio y reenvía al ALB; el ALB enruta `/` a ECS web y `/api/*` a ECS api. La API habla con RDS PostgreSQL en subred privada. GitHub Actions publica las imágenes en ECR.
+En **prod**, CloudFront entrega HTTPS sin dominio propio y reenvía por HTTP al ALB; el ALB enruta `/` a ECS web y `/api/*` a ECS api. La API habla con RDS PostgreSQL en subred privada, ECS sale a internet por NAT Gateway y el tráfico a S3 usa un Gateway Endpoint. GitHub Actions publica las imágenes en ECR.
 
-En **local** con `pnpm dev`, Vite sirve la SPA en `:3000` y hace proxy de `/api/*` a la API en `:8080`; con `make docker-dev`, el stack completo se levanta en Docker Compose. En **staging** se usa la misma topología que prod pero con ALB HTTP, sin CloudFront.
+En **local** con `pnpm dev`, Vite sirve la SPA en `:3000` y hace proxy de `/api/*` a la API en `:8080`; con `make docker-dev`, el stack completo se levanta en Docker Compose. En **staging** se usa la misma topología que prod pero con ALB HTTP directo, sin CloudFront.
 
 Los diagramas de los tres entornos están en [`docs/architecture.md`](docs/architecture.md). La fuente editable de prod es [`docs/diagrams/architecture.html`](docs/diagrams/architecture.html).
 
