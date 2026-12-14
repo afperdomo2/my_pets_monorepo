@@ -1,0 +1,6 @@
+aws_region         = "us-east-2"
+aws_account_id     = "123456789012" # reemplazar por el account ID real
+state_bucket_name  = "my-pets-tfstate-example" # nombre único global; reemplazar
+project_name       = "my-pets"
+owner              = "afperdomo2"
+repository         = "afperdomo2/my_pets_monorepo"

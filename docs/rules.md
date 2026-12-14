@@ -4,6 +4,8 @@
 
 - **Documentación en español** — comentarios, docstrings, commits, PRs
 - **NO commits automáticos** — solo cuando el usuario lo pida explícitamente
+- **Terraform**: no ejecutar `apply`, `destroy`, `import` ni `tf-apply-*`/`tf-destroy-*`/`tf-bootstrap-apply` sin permiso explícito del usuario. Se permite `fmt`, `init`, `validate`, `plan`, `show` y `output`.
+- **Dependabot**: solo alertas; no abre PRs ni ramas. Las dependencias se corrigen manualmente en una rama normal con PR a `develop`.
 - **Contratos frontend-backend**: los tipos TypeScript deben reflejar exactamente las structs Go
 
 ## Frontend

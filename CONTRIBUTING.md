@@ -47,6 +47,7 @@ ejecutan los checks que correspondan según los archivos modificados:
 | `test-api-integration` | `apps/api/**/gorm_repo.go` |
 | `lint-web` | `apps/web/**/*.{ts,vue}` |
 | `type-check` | `apps/web/**/*.{ts,vue}` |
+| `lint-terraform` | `infra/terraform/**/*.{tf,tfvars}` |
 
 Si un hook falla, corregí el problema antes de commitear. No uses `--no-verify` salvo una
 emergencia justificada.
@@ -55,10 +56,13 @@ emergencia justificada.
 
 Hay dos ramas permanentes:
 
-```
-feature/* ──PR (squash)──► develop ──merge──► deploy staging
-develop  ──PR (merge commit)──► main ──merge + aprobación──► deploy production
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/gitflow-dark.png">
+  <img src="docs/diagrams/gitflow.png" alt="Flujo de ramas: feature/* se integra a develop con PR squash; develop pasa a main con PR y only-from-develop; cada merge dispara el deploy de staging o prod.">
+</picture>
+
+*Fuente editable: [`docs/diagrams/gitflow.html`](docs/diagrams/gitflow.html). Detalle de checks y
+protección: [`docs/github/workflows.md`](docs/github/workflows.md).*
 
 | Rama | Recibe cambios | Protección |
 |---|---|---|
@@ -93,12 +97,13 @@ git switch -c feat/descripcion-corta
 - `develop → main`: PR y **merge commit** (no squash).
 - No hagas push directo a `develop` ni a `main`: están protegidas.
 - **Hotfix:** `hotfix/… → develop → main`. No hay excepciones al guard.
-- Tras mergear `develop → main`, sincronizá para evitar divergencia:
+- Tras mergear `develop → main`, sincronizá para evitar divergencia. Como `develop` está protegida,
+  la sincronización también va por PR:
 
 ```bash
-git switch develop
-git merge main
-git push origin develop
+gh pr create --base develop --head main \
+  --title "chore: sincronizar develop con main" \
+  --body "Sincroniza develop con el merge commit de main."
 ```
 
 ### Checks obligatorios
@@ -175,14 +180,17 @@ El type-check es **obligatorio** después de cambios en `.ts`/`.vue`; no alcanza
 
 - GORM `AutoMigrate` corre al iniciar la API (`internal/database/`).
 - En local podés usar el Postgres de `docker-compose.local.yml` o uno propio.
-- No ejecutes migraciones destructivas contra staging/production sin backup y ventana acordada.
+- No ejecutes migraciones destructivas contra staging/prod sin backup y ventana acordada.
 - Datos de prueba: ver `FAKE_DATA.md` (ignorado por git).
 
 ## 📚 Documentación
 
 - `README.md`: arranque, comandos, arquitectura de producción y variables.
 - `docs/api/`, `docs/web/`: convenciones y comandos por capa.
-- `docs/architecture.md`: arquitectura por entorno (local, staging, production).
+- `docs/architecture.md`: arquitectura por entorno (local, staging, prod).
+- `docs/github/workflows.md`: flujo de ramas, checks, plantillas y protección.
+- `docs/adr/`: decisiones de arquitectura y proceso.
+- `docs/diagrams/`: diagramas editables y sus exports; el estilo está en `docs/diagrams/style.md`.
 - `RUNBOOK.md`: operación e incidentes.
 - Si tu cambio agrega un procedimiento operativo, actualizá el RUNBOOK.
 
@@ -205,22 +213,36 @@ El type-check es **obligatorio** después de cambios en `.ts`/`.vue`; no alcanza
 - **No abras un issue público para vulnerabilidades o credenciales expuestas.** Rotá la credencial
   y avisá al mantenedor por un canal privado.
 
+### Dependencias y Dependabot
+
+Este repositorio usa **Dependabot solo para alertas**:
+
+- No hay `dependabot.yml`, no se abren PRs automáticos y no se crean ramas `dependabot/**`.
+- Las alertas se consultan en **Security → Dependabot alerts**.
+- Para corregir una dependencia: creá una rama `chore/deps-<paquete>`, actualizá el manifiesto y el
+  lockfile, corré los tests y abrí un PR normal a `develop`.
+- Priorizá severidad **critical** y **high**; las moderadas/low pueden agruparse en un PR de
+  mantenimiento.
+- Si la actualización es un major, revisá el changelog y la compatibilidad antes de mergear.
+- No hace falta crear issues por cada alerta; el tablero de Security es la fuente de verdad.
+
 ## 🚀 Releases y despliegue
 
 ### Estado actual
 
-- El workflow `deploy-ecr.yml` construye y publica imágenes en ECR al pushear a `main`.
-- El despliegue en AWS se está migrando a Terraform + ECS Fargate + RDS (ver `RUNBOOK.md`).
+- `deploy-staging.yml` construye y publica imágenes de staging en ECR al pushear a `develop`.
+- `deploy-prod.yml` construye y publica imágenes de prod en ECR al pushear a `main`.
+- El despliegue en ECS se implementa en la siguiente fase (ver `RUNBOOK.md`).
 
 ### Flujo objetivo
 
 | Rama | Entorno | Disparador |
 |---|---|---|
 | `develop` | Staging | merge de un PR a `develop` |
-| `main` | Production | merge de `develop` a `main` + aprobación |
+| `main` | Prod | merge de `develop` a `main` + aprobación |
 
 - No se despliega desde ramas de trabajo.
-- El deploy de production requiere que el PR `develop → main` esté en verde y aprobado.
+- El deploy de prod requiere que el PR `develop → main` esté en verde y aprobado.
 - Si un deploy falla, seguí el procedimiento de rollback del `RUNBOOK.md`.
 
 ## ☁️ AWS y Terraform

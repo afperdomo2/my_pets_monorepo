@@ -1,23 +1,32 @@
-name: Build & Push a ECR
+name: Build & Push Staging a ECR
 
 on:
   push:
-    branches: [main]
+    branches: [develop]
     paths:
-      - apps/api/**
-      - apps/web/**
-      - pnpm-lock.yaml
-      - pnpm-workspace.yaml
+      - "apps/api/**"
+      - "apps/web/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/deploy-staging.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: build-push-staging-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: Build & Push
+  build-push:
+    name: build-push-staging
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ECR_API_REPOSITORY: my-pets-staging-api
+      ECR_WEB_REPOSITORY: my-pets-staging-web
 
     steps:
       - name: Checkout
@@ -35,7 +44,10 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Set IMAGE_TAG
-        run: echo "IMAGE_TAG=${GITHUB_SHA::7}" >> $GITHUB_ENV
+        run: echo "IMAGE_TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       - name: Build & push api
         uses: docker/build-push-action@v6
@@ -44,8 +56,7 @@ jobs:
           file: apps/api/Dockerfile.aws
           push: true
           tags: |
-            ${{ steps.login-ecr.outputs.registry }}/my-pets-api:${{ env.IMAGE_TAG }}
-            ${{ steps.login-ecr.outputs.registry }}/my-pets-api:latest
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_API_REPOSITORY }}:${{ env.IMAGE_TAG }}
 
       - name: Build & push web
         uses: docker/build-push-action@v6
@@ -54,5 +65,4 @@ jobs:
           file: apps/web/Dockerfile.prod
           push: true
           tags: |
-            ${{ steps.login-ecr.outputs.registry }}/my-pets-web:${{ env.IMAGE_TAG }}
-            ${{ steps.login-ecr.outputs.registry }}/my-pets-web:latest
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_WEB_REPOSITORY }}:${{ env.IMAGE_TAG }}

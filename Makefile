@@ -14,13 +14,17 @@ BINARY       := $(BIN_DIR)/server
 GOBIN        := $(shell go env GOPATH)/bin
 AIR          := $(GOBIN)/air
 SWAG         := $(GOBIN)/swag
+TF_DIR       := infra/terraform
 COMPOSE_FILE ?= docker-compose.prod.yml
 COMPOSE      = docker compose -f $(COMPOSE_FILE)
 TEST_FLAGS   ?= -v
 
 .PHONY: help dev-api build-api test-api test-api-integration lint-api tidy swag clean \
         dev-web build-web lint-web type-check-web \
-        docker-dev docker-down docker-logs
+        docker-dev docker-down docker-logs \
+        tf-fmt tf-validate tf-bootstrap-plan tf-bootstrap-apply \
+        tf-plan-staging tf-apply-staging tf-destroy-staging \
+        tf-plan-prod tf-apply-prod tf-destroy-prod
 
 ##@ General
 
@@ -31,6 +35,7 @@ help: ## Mostrar esta ayuda (target por defecto)
 	@printf "\nVariables:\n"
 	@printf "  %-22s %s\n" "COMPOSE_FILE" "Compose a usar (actual: $(COMPOSE_FILE))"
 	@printf "  %-22s %s\n" "TEST_FLAGS" "Flags extra para go test (actual: $(TEST_FLAGS))"
+	@printf "  %-22s %s\n" "TF_DIR" "Directorio Terraform (actual: $(TF_DIR))"
 	@printf "\nEjemplos:\n"
 	@printf "  make test-api TEST_FLAGS=\"-run TestLogin -v\"\n"
 	@printf "  make docker-dev COMPOSE_FILE=docker-compose.aws.yml\n\n"
@@ -95,6 +100,62 @@ docker-down: ## Detener y eliminar los contenedores
 
 docker-logs: ## Seguir logs de los servicios (Ctrl+C para salir)
 	@$(COMPOSE) logs -f
+
+##@ Terraform (global)
+
+tf-fmt: ## Formatear todos los archivos Terraform
+	@terraform -chdir=$(TF_DIR) fmt -recursive
+
+tf-validate: ## Init sin backend + validate de bootstrap, staging y prod
+	@for dir in bootstrap/state environments/staging environments/prod; do \
+		echo "== $$dir =="; \
+		terraform -chdir=$(TF_DIR)/$$dir init -backend=false -input=false >/dev/null; \
+		terraform -chdir=$(TF_DIR)/$$dir validate; \
+	done
+
+##@ Terraform — bootstrap
+
+tf-bootstrap-plan: ## Plan del bucket de state (requiere credenciales AWS)
+	@terraform -chdir=$(TF_DIR)/bootstrap/state init -input=false
+	@terraform -chdir=$(TF_DIR)/bootstrap/state plan -input=false -out=tfplan
+
+tf-bootstrap-apply: ## Aplicar el bucket de state (requiere credenciales AWS)
+	@terraform -chdir=$(TF_DIR)/bootstrap/state apply -input=false tfplan
+
+##@ Terraform — staging
+
+tf-plan-staging: ## Plan de staging (requiere credenciales AWS)
+	@terraform -chdir=$(TF_DIR)/environments/staging init -input=false
+	@terraform -chdir=$(TF_DIR)/environments/staging plan -input=false -out=tfplan
+
+tf-apply-staging: ## Aplicar el tfplan guardado de staging
+	@test -f $(TF_DIR)/environments/staging/tfplan || { \
+		echo "Falta $(TF_DIR)/environments/staging/tfplan. Ejecutá make tf-plan-staging primero."; \
+		exit 1; \
+	}
+	@terraform -chdir=$(TF_DIR)/environments/staging apply -input=false tfplan
+
+tf-destroy-staging: ## Destruir staging (pide confirmación de Terraform)
+	@terraform -chdir=$(TF_DIR)/environments/staging destroy
+
+##@ Terraform — prod
+
+tf-plan-prod: ## Plan de prod (requiere credenciales AWS)
+	@terraform -chdir=$(TF_DIR)/environments/prod init -input=false
+	@terraform -chdir=$(TF_DIR)/environments/prod plan -input=false -out=tfplan
+
+tf-apply-prod: ## Aplicar el tfplan guardado de prod
+	@test -f $(TF_DIR)/environments/prod/tfplan || { \
+		echo "Falta $(TF_DIR)/environments/prod/tfplan. Ejecutá make tf-plan-prod primero."; \
+		exit 1; \
+	}
+	@terraform -chdir=$(TF_DIR)/environments/prod apply -input=false tfplan
+
+tf-destroy-prod: ## Destruir prod (requiere escribir 'prod' y confirmar)
+	@printf "Esto destruye prod. Escribí 'prod' para continuar: "; \
+	read answer; \
+	[ "$$answer" = "prod" ] || { echo "Cancelado."; exit 1; }
+	@terraform -chdir=$(TF_DIR)/environments/prod destroy
 
 ##@ Utilidades
 

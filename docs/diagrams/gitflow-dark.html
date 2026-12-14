@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flujo de ramas · My Pets</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #171c26;
+      --color-ink:    #f3f5f9;
+      --color-muted:  #aab3c2;
+      --color-accent: #6f9dff;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: .66rem;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: .5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + .75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Git graph · My Pets</p>
+    <h1>Flujo de ramas y despliegue</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gitflow-title gitflow-desc">
+        <title id="gitflow-title">Flujo de ramas de My Pets</title>
+        <desc id="gitflow-desc">Las ramas feature/* se integran a develop con PR squash; develop pasa a main con PR y only-from-develop; cada merge dispara el deploy de staging o prod.</desc>
+
+        <defs>
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(243,245,249,0.08)"/>
+          </pattern>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#171c26"/>
+        <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/>
+
+        <text x="280" y="176" fill="#aab3c2" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.12em" font-style="italic">tiempo →</text>
+
+        <g aria-hidden="true" stroke="#aab3c2" stroke-width="1.5" fill="none" stroke-linecap="round">
+          <line data-lane="main" data-y="240" x1="280" y1="240" x2="1120" y2="240"/>
+          <line data-lane="develop" data-y="380" x1="400" y1="380" x2="880" y2="380"/>
+          <line data-lane="feature/*" data-y="520" x1="520" y1="520" x2="640" y2="520"/>
+        </g>
+
+        <g aria-hidden="true" fill="none" stroke="#aab3c2" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path data-from="c0" data-to="c1" d="M 280,240 V 380 H 400"/>
+          <path data-from="c1" data-to="f0" d="M 400,380 V 520 H 520"/>
+          <path data-from="f0" data-to="f1" d="M 520,520 H 640"/>
+          <path data-from="f1" data-to="d1" d="M 640,520 H 760 V 380"/>
+          <path data-from="c1" data-to="d1" d="M 400,380 H 760"/>
+          <path data-from="d1" data-to="d2" d="M 760,380 H 880"/>
+          <path data-from="c0" data-to="m1" d="M 280,240 H 1000"/>
+          <path data-from="d2" data-to="m1" d="M 880,380 H 1000 V 240"/>
+          <path data-from="m1" data-to="m2" d="M 1000,240 H 1120"/>
+        </g>
+
+        <g aria-hidden="true" fill="none" stroke="#f3f5f9" stroke-width="1.5">
+          <circle cx="760" cy="380" r="12"/>
+          <circle cx="1000" cy="240" r="12"/>
+        </g>
+
+        <g>
+          <circle data-commit="c0" data-lane="main" data-column="0" cx="280" cy="240" r="8" fill="#f3f5f9"/>
+          <circle data-commit="c1" data-lane="develop" data-column="1" cx="400" cy="380" r="8" fill="#f3f5f9"/>
+          <circle data-commit="f0" data-lane="feature/*" data-column="2" cx="520" cy="520" r="8" fill="#f3f5f9"/>
+          <circle data-commit="f1" data-lane="feature/*" data-column="3" cx="640" cy="520" r="8" fill="#f3f5f9"/>
+          <circle data-commit="d1" data-lane="develop" data-column="4" data-kind="merge" cx="760" cy="380" r="8" fill="#6f9dff"/>
+          <circle data-commit="d2" data-lane="develop" data-column="5" cx="880" cy="380" r="8" fill="#f3f5f9"/>
+          <circle data-commit="m1" data-lane="main" data-column="6" data-kind="merge" cx="1000" cy="240" r="8" fill="#6f9dff"/>
+          <circle data-commit="m2" data-lane="main" data-column="7" cx="1120" cy="240" r="8" fill="#f3f5f9"/>
+        </g>
+
+        <g font-family="'Geist Mono', monospace" font-size="11" font-weight="600" fill="#aab3c2" text-anchor="end">
+          <text data-lane="main" x="88" y="244">main</text>
+          <text data-lane="develop" x="88" y="384">develop</text>
+          <text data-lane="feature/*" x="88" y="524">feature/*</text>
+        </g>
+
+        <g font-family="'Geist Mono', monospace" font-size="9" text-anchor="middle">
+          <text x="728" y="404" fill="#aab3c2" text-anchor="end">PR squash</text>
+          <text x="968" y="264" fill="#aab3c2" text-anchor="end">PR merge</text>
+        </g>
+
+        <g>
+          <rect x="818" y="330" width="124" height="22" rx="3" fill="#171c26" stroke="#f3f5f9" stroke-width="1"/>
+          <text data-tag="deploy staging" data-commit="d2" x="880" y="345" fill="#f3f5f9" font-size="10" font-family="'Geist Mono', monospace" font-weight="600" text-anchor="middle">deploy staging</text>
+
+          <rect x="1070" y="190" width="100" height="22" rx="3" fill="#171c26" stroke="#f3f5f9" stroke-width="1"/>
+          <text data-tag="deploy prod" data-commit="m2" x="1120" y="205" fill="#f3f5f9" font-size="10" font-family="'Geist Mono', monospace" font-weight="600" text-anchor="middle">deploy prod</text>
+        </g>
+
+        <line x1="40" y1="600" x2="1240" y2="600" stroke="rgba(243,245,249,0.12)" stroke-width="0.8"/>
+        <text x="40" y="620" fill="#aab3c2" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEYENDA</text>
+
+        <circle cx="52" cy="640" r="6" fill="#f3f5f9"/>
+        <text x="64" y="644" fill="#aab3c2" font-size="8.5" font-family="'Geist', sans-serif">Commit</text>
+
+        <circle cx="148" cy="640" r="6" fill="#6f9dff"/>
+        <text x="160" y="644" fill="#aab3c2" font-size="8.5" font-family="'Geist', sans-serif">Merge / PR</text>
+
+        <rect x="300" y="632" width="64" height="16" rx="2" fill="#171c26" stroke="#f3f5f9"/>
+        <text x="332" y="644" fill="#aab3c2" font-size="8.5" font-family="'Geist', sans-serif" text-anchor="middle">Deploy</text>
+        <text x="380" y="644" fill="#aab3c2" font-size="8.5" font-family="'Geist', sans-serif">PR a develop: checks backend + frontend · PR a main: + only-from-develop</text>
+
+        <text x="380" y="662" fill="#aab3c2" font-size="8.5" font-family="'Geist', sans-serif" font-style="italic">Sincronización main → develop: PR aparte.</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

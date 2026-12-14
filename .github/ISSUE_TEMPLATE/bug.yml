@@ -64,7 +64,7 @@ body:
       options:
         - Local
         - Staging
-        - Production
+        - Prod
         - CI
     validations:
       required: true

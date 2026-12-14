@@ -72,7 +72,7 @@
 
 ## 🔐 5. Seguridad (DevSecOps)
 
-- [ ] 🟢 Dependabot o Renovate — dependencias al día con PRs automáticos.
+- [ ] 🟢 Dependabot alerts revisadas — sin PRs automáticos; correcciones manuales en una rama normal.
 - [ ] 🟢 gitleaks — secretos fuera del código y del historial.
 - [ ] 🟢 .env.example + Secrets — variables documentadas, valores nunca.
 - [ ] 🔵 Trivy — CVEs en la imagen y en las dependencias.
