@@ -5,16 +5,18 @@ El repositorio usa dos generadores:
 - **Arquitectura** — [stack-diagram](https://github.com/caru-ini/stack-diagram), con el tema
   engineered-paper: fondo de papel cuadriculado, logos oficiales en tiles, grupos etiquetados y
   flechas ortogonales con labels mono.
-- **Flujo de ramas** — [Diagram Design](https://github.com/cathrynlavery/diagram-design), con el
-  perfil de proyecto **`my-pets`**.
+- **Flujos de ramas y CI/CD** — [Diagram Design](https://github.com/cathrynlavery/diagram-design),
+  con el perfil de proyecto **`my-pets`**.
 
 ## Arquitectura (stack-diagram)
 
 | Entorno | Fuente editable | PNG claro | PNG oscuro |
 |---|---|---|---|
 | Local | [`architecture-local.html`](architecture-local.html) | [`architecture-local.png`](architecture-local.png) | [`architecture-local-dark.png`](architecture-local-dark.png) |
-| Staging | [`architecture-staging.html`](architecture-staging.html) | [`architecture-staging.png`](architecture-staging.png) | [`architecture-staging-dark.png`](architecture-staging-dark.png) |
-| Prod | [`architecture.html`](architecture.html) | [`architecture.png`](architecture.png) | [`architecture-dark.png`](architecture-dark.png) |
+| Staging resumen | [`architecture-staging.html`](architecture-staging.html) | [`architecture-staging.png`](architecture-staging.png) | [`architecture-staging-dark.png`](architecture-staging-dark.png) |
+| Staging detalle | [`architecture-staging-detail.html`](architecture-staging-detail.html) | [`architecture-staging-detail.png`](architecture-staging-detail.png) | [`architecture-staging-detail-dark.png`](architecture-staging-detail-dark.png) |
+| Prod resumen | [`architecture.html`](architecture.html) | [`architecture.png`](architecture.png) | [`architecture-dark.png`](architecture-dark.png) |
+| Prod detalle | [`architecture-prod-detail.html`](architecture-prod-detail.html) | [`architecture-prod-detail.png`](architecture-prod-detail.png) | [`architecture-prod-detail-dark.png`](architecture-prod-detail-dark.png) |
 
 Cada HTML es autocontenido: fuentes, iconos y estilos van embebidos como data URIs. El tema oscuro
 se renderiza con `data-theme="dark"` sobre el mismo HTML; no hay una fuente oscura separada.
@@ -22,7 +24,9 @@ se renderiza con `data-theme="dark"` sobre el mismo HTML; no hay una fuente oscu
 Los PNG se generan con Chromium headless a 2x:
 
 - Local: **2000×1080** (`1000×540`).
-- Staging y prod: **2560×1440** (`1280×720`).
+- Staging, prod y flujos CI/CD: **2560×1440** (`1280×720`).
+- Staging detalle: **3200×2100** (`1600×1050`).
+- Prod detalle: **3360×2100** (`1680×1050`).
 
 Los logos de AWS salen de **AWS Architecture Icons**; los de Vue, Go, PostgreSQL, Google, Swagger y
 Docker, de **svgl**; GitHub Actions, de **gilbarbara/logos**; el usuario, del set genérico de
@@ -41,8 +45,12 @@ stack-diagram.
   Google OAuth); RDS solo recibe tráfico desde ECS por `5432`.
 - Las aristas internas de AWS usan `class="aws"` y el arrowhead abierto; las de deploy, `aws dash`.
 - No se usa leyenda para las aristas AWS.
+- Los diagramas detallados de staging y prod agregan Secrets Manager, CloudWatch Logs, roles IAM de
+  ECS, tag SHA de ECR y la flecha `web S3` hacia el VPC Endpoint. El de prod suma CloudFront
+  (`HTTPS edge`) fuera de la VPC, `origin HTTP` hacia el ALB, tareas `x2` y logs de 30 días.
+- Las reglas exactas de SGs quedan en `docs/architecture-staging.md` para no saturar el dibujo.
 
-## Flujo de ramas (Diagram Design)
+## Flujos de ramas y CI/CD (Diagram Design)
 
 El perfil `my-pets` vive en `~/.diagram-design/profiles/my-pets.md`; el repositorio incluye el
 marcador `.diagram-design` con `profile: my-pets`. Esta tabla permite recrear el perfil.
@@ -74,10 +82,24 @@ marcador `.diagram-design` con `profile: my-pets`. Esta tabla permite recrear el
 
 | Archivo | Uso |
 |---|---|
-| [`gitflow.html`](gitflow.html) | Fuente editable, tema claro |
-| [`gitflow-dark.html`](gitflow-dark.html) | Fuente editable, tema oscuro |
+| [`gitflow.html`](gitflow.html) | Fuente editable del flujo de ramas, tema claro |
+| [`gitflow-dark.html`](gitflow-dark.html) | Fuente editable del flujo de ramas, tema oscuro |
 | [`gitflow.png`](gitflow.png) | Export 2x para README/CONTRIBUTING |
 | [`gitflow-dark.png`](gitflow-dark.png) | Export 2x para modo oscuro |
+| [`github-actions-staging.html`](github-actions-staging.html) | Fuente editable del flujo CI/CD de staging, tema claro |
+| [`github-actions-staging-dark.html`](github-actions-staging-dark.html) | Fuente editable del flujo CI/CD de staging, tema oscuro |
+| [`github-actions-staging.png`](github-actions-staging.png) | Export 2x del flujo CI/CD de staging |
+| [`github-actions-staging-dark.png`](github-actions-staging-dark.png) | Export 2x en modo oscuro |
+
+### Flujos de staging
+
+| Flujo | Tipo Diagram Design | Fuentes claras / oscuras | PNG claro / oscuro |
+|---|---|---|---|
+| Usuario → frontend web | Secuencia | [`staging-flow-web.html`](staging-flow-web.html) · [`staging-flow-web-dark.html`](staging-flow-web-dark.html) | [`staging-flow-web.png`](staging-flow-web.png) · [`staging-flow-web-dark.png`](staging-flow-web-dark.png) |
+| Usuario → API → RDS | Secuencia | [`staging-flow-api.html`](staging-flow-api.html) · [`staging-flow-api-dark.html`](staging-flow-api-dark.html) | [`staging-flow-api.png`](staging-flow-api.png) · [`staging-flow-api-dark.png`](staging-flow-api-dark.png) |
+| Arranque de tarea Fargate | Proceso | [`staging-flow-task-startup.html`](staging-flow-task-startup.html) · [`staging-flow-task-startup-dark.html`](staging-flow-task-startup-dark.html) | [`staging-flow-task-startup.png`](staging-flow-task-startup.png) · [`staging-flow-task-startup-dark.png`](staging-flow-task-startup-dark.png) |
+| Egress NAT / S3 endpoint | Flujograma | [`staging-flow-egress.html`](staging-flow-egress.html) · [`staging-flow-egress-dark.html`](staging-flow-egress-dark.html) | [`staging-flow-egress.png`](staging-flow-egress.png) · [`staging-flow-egress-dark.png`](staging-flow-egress-dark.png) |
+| Terraform sobre staging | Proceso | [`staging-flow-terraform.html`](staging-flow-terraform.html) · [`staging-flow-terraform-dark.html`](staging-flow-terraform-dark.html) | [`staging-flow-terraform.png`](staging-flow-terraform.png) · [`staging-flow-terraform-dark.png`](staging-flow-terraform-dark.png) |
 
 ### Reglas del diagrama de ramas
 
@@ -88,3 +110,18 @@ marcador `.diagram-design` con `profile: my-pets`. Esta tabla permite recrear el
 - Los tags de deploy van sobre el commit que dispara staging/prod.
 - La sincronización `main → develop` se documenta en la leyenda como PR aparte; no se dibuja como
   una cuarta rama para no saturar el gráfico.
+
+### Reglas de los flujos de staging
+
+- Los requests se dibujan como diagramas de secuencia (actores arriba, tiempo hacia abajo).
+- Los flujos de arranque y Terraform usan tarjetas de proceso numeradas.
+- El ruteo de salida usa un flujograma con decisión `¿Destino S3?` y dos ramas.
+- Todos usan los tokens del perfil `my-pets`, export 2x de 2560×1440 y variantes claro/oscuro.
+
+### Reglas del flujo CI/CD de staging
+
+- Fila superior: trigger → workflow `deploy-staging.yml` → ECR staging.
+- Debajo del workflow: usuario IAM `my-pets-ci` y GitHub Secrets usados para autenticar.
+- ECR muestra los dos repositorios y el tag `<sha>` común.
+- La caja punteada `Fase 4 · pendiente` indica que hoy el workflow no actualiza ECS.
+- Fila inferior: checks de PR (`backend.yml`, `frontend.yml`, `branch-guard.yml`).

@@ -102,15 +102,15 @@ my_pets_monorepo/
 ## 🧭 Arquitectura
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.png">
-  <img src="docs/diagrams/architecture.png" alt="Arquitectura de producción: usuario → CloudFront HTTPS → ALB HTTP en subred pública con NAT Gateway → ECS Fargate (web y api) en subred privada → RDS PostgreSQL; S3 Gateway Endpoint y GitHub Actions publicando imágenes en ECR.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-prod-detail-dark.png">
+  <img src="docs/diagrams/architecture-prod-detail.png" alt="Detalle de producción: usuario → CloudFront HTTPS → ALB HTTP origin en subred pública con NAT Gateway; subred privada con ECS Fargate web/api (2 tareas cada uno) y RDS PostgreSQL; Internet Gateway, VPC Endpoint S3, ECR, Secrets Manager, CloudWatch Logs, roles IAM de ECS y GitHub Actions publicando imágenes en ECR.">
 </picture>
 
-En **prod**, CloudFront entrega HTTPS sin dominio propio y reenvía por HTTP al ALB; el ALB enruta `/` a ECS web y `/api/*` a ECS api. La API habla con RDS PostgreSQL en subred privada, ECS sale a internet por NAT Gateway y el tráfico a S3 usa un Gateway Endpoint. GitHub Actions publica las imágenes en ECR.
+En **prod**, CloudFront entrega HTTPS sin dominio propio y reenvía por HTTP al ALB; el ALB enruta `/` a ECS web y `/api/*` a ECS api. La API habla con RDS PostgreSQL en subred privada, ECS sale a internet por NAT Gateway, usa Secrets Manager para sus secretos, escribe logs en CloudWatch y el tráfico a S3 usa un Gateway Endpoint. GitHub Actions publica las imágenes en ECR.
 
 En **local** con `pnpm dev`, Vite sirve la SPA en `:3000` y hace proxy de `/api/*` a la API en `:8080`; con `make docker-dev`, el stack completo se levanta en Docker Compose. En **staging** se usa la misma topología que prod pero con ALB HTTP directo, sin CloudFront.
 
-Los diagramas de los tres entornos están en [`docs/architecture.md`](docs/architecture.md). La fuente editable de prod es [`docs/diagrams/architecture.html`](docs/diagrams/architecture.html).
+Los diagramas de los tres entornos están en [`docs/architecture.md`](docs/architecture.md). La fuente editable del diagrama detallado de prod es [`docs/diagrams/architecture-prod-detail.html`](docs/diagrams/architecture-prod-detail.html). El detalle de recursos y flujos de staging está en [`docs/architecture-staging.md`](docs/architecture-staging.md).
 
 ---
 

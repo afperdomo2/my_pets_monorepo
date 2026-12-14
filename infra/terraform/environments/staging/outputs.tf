@@ -147,3 +147,68 @@ output "db_subnet_group_name" {
   description = "Nombre del DB subnet group de staging."
   value       = module.rds.db_subnet_group_name
 }
+
+output "alb_arn" {
+  description = "ARN del ALB de staging."
+  value       = module.alb.alb_arn
+}
+
+output "alb_dns_name" {
+  description = "DNS público del ALB de staging."
+  value       = module.alb.alb_dns_name
+}
+
+output "alb_zone_id" {
+  description = "Zone ID del ALB de staging."
+  value       = module.alb.alb_zone_id
+}
+
+output "api_url" {
+  description = "URL pública de la API de staging."
+  value       = "http://${module.alb.alb_dns_name}"
+}
+
+output "frontend_url" {
+  description = "URL pública del frontend de staging."
+  value       = "http://${module.alb.alb_dns_name}"
+}
+
+output "ecs_cluster_name" {
+  description = "Nombre del cluster ECS de staging."
+  value       = module.ecs.cluster_name
+}
+
+output "ecs_cluster_arn" {
+  description = "ARN del cluster ECS de staging."
+  value       = module.ecs.cluster_arn
+}
+
+output "ecs_api_service_name" {
+  description = "Nombre del servicio ECS de la API de staging."
+  value       = module.ecs.api_service_name
+}
+
+output "ecs_web_service_name" {
+  description = "Nombre del servicio ECS de web de staging."
+  value       = module.ecs.web_service_name
+}
+
+output "ecs_api_log_group_name" {
+  description = "Log group de CloudWatch de la API de staging."
+  value       = module.ecs.api_log_group_name
+}
+
+output "ecs_web_log_group_name" {
+  description = "Log group de CloudWatch de web de staging."
+  value       = module.ecs.web_log_group_name
+}
+
+output "app_secret_arn" {
+  description = "ARN del secreto de Secrets Manager con los secretos de la app de staging."
+  value       = module.ecs.app_secret_arn
+}
+
+output "app_secret_name" {
+  description = "Nombre del secreto de Secrets Manager de la app de staging."
+  value       = module.ecs.app_secret_name
+}

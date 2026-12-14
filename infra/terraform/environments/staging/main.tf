@@ -1,5 +1,5 @@
-# Red, RDS y repositorios ECR de staging.
-# ECS, ALB y observabilidad se agregan en 2.6.
+# Red, RDS, ECR, ALB y ECS de staging.
+# La observabilidad y alarmas se agregan en 2.7.
 
 module "network" {
   source = "../../modules/network"
@@ -42,4 +42,35 @@ module "rds" {
 
   private_subnet_ids    = module.network.private_subnet_ids
   rds_security_group_id = module.network.rds_security_group_id
+}
+
+module "alb" {
+  source = "../../modules/alb"
+
+  name                  = local.name_prefix
+  vpc_id                = module.network.vpc_id
+  public_subnet_ids     = module.network.public_subnet_ids
+  alb_security_group_id = module.network.alb_security_group_id
+  deletion_protection   = false
+}
+
+module "ecs" {
+  source = "../../modules/ecs"
+
+  name                        = local.name_prefix
+  private_subnet_ids          = module.network.private_subnet_ids
+  ecs_security_group_id       = module.network.ecs_security_group_id
+  api_repository_url          = module.ecr_api.repository_url
+  web_repository_url          = module.ecr_web.repository_url
+  image_tag                   = "496b790"
+  db_secret_arn               = module.rds.db_secret_arn
+  app_url                     = "http://${module.alb.alb_dns_name}"
+  frontend_url                = "http://${module.alb.alb_dns_name}"
+  api_target_group_arn        = module.alb.api_target_group_arn
+  web_target_group_arn        = module.alb.web_target_group_arn
+  desired_count               = 1
+  cpu                         = 256
+  memory                      = 512
+  log_retention_days          = 7
+  secret_recovery_window_days = 0
 }

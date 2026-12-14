@@ -19,30 +19,35 @@ en `localhost` o en el contenedor `db`.
 ### Staging
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="diagrams/architecture-staging-dark.png">
-  <img src="diagrams/architecture-staging.png" alt="Staging: usuario → ALB HTTP en subred pública con NAT Gateway → ECS Fargate (web y api) en subred privada → RDS PostgreSQL; S3 Gateway Endpoint y GitHub Actions publicando imágenes en ECR.">
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/architecture-staging-detail-dark.png">
+  <img src="diagrams/architecture-staging-detail.png" alt="Detalle de staging: AWS Cloud us-east-2 con VPC 10.20.0.0/16 en 2 AZ; subred pública con ALB HTTP y NAT Gateway; subred privada con ECS Fargate web/api y RDS PostgreSQL; Internet Gateway, VPC Endpoint S3, ECR, Secrets Manager, CloudWatch Logs, roles IAM de ECS y GitHub Actions publicando imágenes en ECR.">
 </picture>
 
 `develop` se despliega en una VPC con 2 AZ (`us-east-2a` y `us-east-2b`): subred pública con ALB
 HTTP y NAT Gateway, y subred privada con ECS Fargate (web + api) y RDS PostgreSQL. Un S3 Gateway
-Endpoint evita que el tráfico a S3 salga por NAT; ECS sale a internet por el NAT Gateway. GitHub
-Actions construye y publica las imágenes en ECR. No hay CloudFront en staging.
+Endpoint evita que el tráfico a S3 salga por NAT; ECS sale a internet por el NAT Gateway y usa
+Secrets Manager para `DATABASE_URL` y secretos de aplicación, con logs en CloudWatch. GitHub Actions
+construye y publica las imágenes en ECR. No hay CloudFront en staging.
 
-*Fuente editable: [`diagrams/architecture-staging.html`](diagrams/architecture-staging.html).*
+*Fuente editable: [`diagrams/architecture-staging-detail.html`](diagrams/architecture-staging-detail.html).*
+
+Detalle completo de recursos, datos y flujos de staging:
+[`architecture-staging.md`](architecture-staging.md).
 
 ### Prod
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="diagrams/architecture-dark.png">
-  <img src="diagrams/architecture.png" alt="Prod: usuario → CloudFront HTTPS → ALB HTTP en subred pública con NAT Gateway → ECS Fargate (web y api) en subred privada → RDS PostgreSQL; S3 Gateway Endpoint y GitHub Actions publicando imágenes en ECR.">
+  <source media="(prefers-color-scheme: dark)" srcset="diagrams/architecture-prod-detail-dark.png">
+  <img src="diagrams/architecture-prod-detail.png" alt="Detalle de prod: usuario → CloudFront HTTPS → ALB HTTP origin en subred pública con NAT Gateway; subred privada con ECS Fargate web/api (2 tareas cada uno) y RDS PostgreSQL; Internet Gateway, VPC Endpoint S3, ECR, Secrets Manager, CloudWatch Logs, roles IAM de ECS y GitHub Actions publicando imágenes en ECR.">
 </picture>
 
 CloudFront entrega HTTPS con su dominio por defecto y reenvía por HTTP al ALB (el origen no tiene
 dominio ni certificado propio). El ALB enruta `/` a ECS web y `/api/*` a ECS api. La API habla con
-RDS PostgreSQL en subred privada; ECS sale a internet por el NAT Gateway y usa el S3 Gateway
-Endpoint para S3. GitHub Actions publica las imágenes en ECR.
+RDS PostgreSQL en subred privada; ECS sale a internet por el NAT Gateway, usa el S3 Gateway Endpoint
+para S3 y lee sus secretos desde Secrets Manager. Cada servicio ECS corre 2 tareas en prod y los
+logs se retienen 30 días en CloudWatch. GitHub Actions publica las imágenes en ECR.
 
-*Fuente editable: [`diagrams/architecture.html`](diagrams/architecture.html).*
+*Fuente editable: [`diagrams/architecture-prod-detail.html`](diagrams/architecture-prod-detail.html).*
 
 ### Comparación
 
@@ -92,13 +97,17 @@ La infraestructura vive en [`../infra/terraform/`](../infra/terraform/README.md)
 - El bucket se crea con `infra/terraform/bootstrap/state` (state local, una sola vez).
 - `allowed_account_ids` y `default_tags` en el provider.
 - Los `terraform.tfvars` reales están ignorados; se versionan los `.example`.
-- Módulos: `ecr`, `network` y `rds` implementados; `ecs`, `alb`, `observability` y `cloudfront` previstos.
+- Módulos: `ecr`, `network`, `rds`, `alb` y `ecs` implementados; `observability` y `cloudfront` previstos.
 - Red por entorno: VPC `10.20.0.0/16` (staging) y `10.30.0.0/16` (prod), 2 subredes públicas para
   ALB/NAT, 2 privadas para ECS/RDS, NAT Gateway con EIP, S3 Gateway Endpoint y security groups
   `alb`, `ecs` y `rds`.
 - Base de datos: RDS PostgreSQL 16 privado en las 2 subredes privadas, con backup de 1 día en
   staging y 7 días en prod, `deletion_protection` y snapshot final en prod. La contraseña se genera
   con `random_password` y el `DATABASE_URL` se guarda en Secrets Manager (`my-pets-<env>-database-url`).
+- Cómputo: ECS Fargate en subredes privadas (`api` en :8080 y `web` en :80) detrás de un ALB HTTP
+  público que enruta `/` a web y `/api/*` a api. Roles `my-pets-<env>-ecs-execution` y
+  `my-pets-<env>-ecs-task`; logs en `/ecs/my-pets-<env>-api` y `/ecs/my-pets-<env>-web`; secreto
+  `my-pets-<env>-app-secrets` con `JWT_SECRET` y credenciales opcionales de Google OAuth.
 
 Comandos: [`../infra/terraform/README.md`](../infra/terraform/README.md). READMEs por entorno:
 [`staging`](../infra/terraform/environments/staging/README.md) y

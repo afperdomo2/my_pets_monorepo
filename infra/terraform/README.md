@@ -9,7 +9,7 @@ regiones).
 infra/terraform/
 ├── bootstrap/state/             # Bucket S3 de state (se ejecuta una vez)
 │   └── README.md
-├── modules/                     # Módulos reutilizables: ecr, network, rds
+├── modules/                     # Módulos reutilizables: ecr, network, rds, alb, ecs
 └── environments/
     ├── staging/
     │   ├── README.md
@@ -18,7 +18,7 @@ infra/terraform/
     │   ├── versions.tf          # Versiones de Terraform y provider
     │   ├── variables.tf
     │   ├── locals.tf
-    │   ├── main.tf              # Recursos del entorno (red + RDS + ECR en 2.5)
+    │   ├── main.tf              # Recursos del entorno (red + RDS + ECR + ALB + ECS en 2.6)
     │   ├── outputs.tf
     │   ├── terraform.tfvars.example
     │   └── .terraform.lock.hcl
@@ -95,6 +95,24 @@ TCP 5432 desde `ecs`. La contraseña se genera con `random_password` y se guarda
 completo (`DATABASE_URL`) en Secrets Manager. El detalle está en
 [`modules/rds/README.md`](modules/rds/README.md).
 
+## Cómputo y ALB
+
+| Entorno | Cluster ECS | Servicios | CPU/memoria | Tareas | Logs | Imagen inicial |
+|---|---|---|---|---|---|---|
+| staging | `my-pets-staging` | `my-pets-staging-api`, `my-pets-staging-web` | `256` / `512` | 1 por servicio | 7 días | `496b790` |
+| prod | `my-pets-prod` | `my-pets-prod-api`, `my-pets-prod-web` | `512` / `1024` | 2 por servicio | 30 días | `5f8ef7b` |
+
+- ALB HTTP :80 en subredes públicas: `/` → target group web (puerto 80) y `/api/*` → target group
+  api (puerto 8080). Health checks `/` y `/health`.
+- Servicios Fargate en subredes privadas, `assign_public_ip = false`, conectados al SG `ecs`.
+- Roles `${name}-ecs-execution` (ECR, CloudWatch Logs y Secrets Manager) y `${name}-ecs-task`
+  (sin permisos AWS por ahora). Coinciden con los permisos de `my-pets-ci`.
+- Secreto `${name}-app-secrets` con `JWT_SECRET` generado, y `GOOGLE_CLIENT_ID` /
+  `GOOGLE_CLIENT_SECRET` vacíos para completar después.
+- La URL inicial de `APP_URL` y `FRONTEND_URL` apunta al DNS del ALB.
+- Detalle en [`modules/alb/README.md`](modules/alb/README.md) y
+  [`modules/ecs/README.md`](modules/ecs/README.md).
+
 ## Comandos por entorno
 
 ```bash
@@ -144,8 +162,11 @@ confirmación; `tf-destroy-prod` además exige escribir `prod`.
 - **Provider pinneado** y `.terraform.lock.hcl` versionado.
 - **`allowed_account_ids`** para evitar aplicar en la cuenta equivocada.
 - **`default_tags`** en el provider para que todos los recursos hereden proyecto, entorno y owner.
-- **Sin secretos en `tfvars`**: la contraseña de RDS se genera con `random_password` y se guarda
-  con el `DATABASE_URL` en Secrets Manager; el state se cifra en S3 y se trata como sensible.
+- **Sin secretos en `tfvars`**: la contraseña de RDS y el `JWT_SECRET` se generan con
+  `random_password` y se guardan en Secrets Manager; el state se cifra en S3 y se trata como
+  sensible.
+- **Imágenes inmutables**: las task definitions usan tag SHA de ECR, nunca `latest`.
+- **Cómputo privado**: Fargate en subredes privadas sin IP pública; el ALB es el único ingress.
 - **`terraform fmt`, `validate` y `plan`** antes de aplicar.
 - **Módulos sin provider**: el root module del entorno configura AWS.
 - **Red en 2 AZ**: subredes públicas para ALB/NAT, subredes privadas para ECS/RDS y S3 Gateway

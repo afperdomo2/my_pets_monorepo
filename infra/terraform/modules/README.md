@@ -1,16 +1,16 @@
 # Módulos Terraform
 
-`ecr`, `network` y `rds` están implementados (subfases 2.3–2.5). El resto se incorpora en 2.6 y 5.
-Cada módulo debe ser reutilizable entre staging y prod, recibir el entorno por variable y no
-declarar providers.
+`ecr`, `network`, `rds`, `alb` y `ecs` están implementados (subfases 2.3–2.6). El resto se
+incorpora en 2.7 y 5. Cada módulo debe ser reutilizable entre staging y prod, recibir el entorno
+por variable y no declarar providers.
 
 | Módulo | Responsabilidad | Subfase |
 |---|---|---|
 | `ecr` | Repos ECR, lifecycle, scan on push, tags inmutables | 2.3 ✅ |
 | `network` | VPC, subredes, IGW, NAT Gateway, security groups | 2.4 ✅ |
 | `rds` | PostgreSQL 16, subnet group privado, Secrets Manager | 2.5 ✅ |
-| `ecs` | Cluster, task definitions, services y CloudWatch Logs | 2.6 |
-| `alb` | ALB, target groups y listener rules | 2.6 |
+| `ecs` | Cluster, task definitions, services y CloudWatch Logs | 2.6 ✅ |
+| `alb` | ALB, target groups y listener rules | 2.6 ✅ |
 | `observability` | Alarmas CloudWatch y presupuesto | 2.7 |
 | `cloudfront` | Distribución HTTPS sin dominio propio (prod) | 5 |
 
@@ -26,3 +26,5 @@ El usuario IAM de CI se creó manualmente en 2.2; no vive en un módulo Terrafor
   `random_password` y vive en Secrets Manager; el state de Terraform se cifra en S3 y se trata como
   sensible porque contiene ese valor.
 - Los recursos con datos (RDS) llevan `deletion_protection` y backups en prod.
+- Los roles IAM de ECS se llaman `${name}-ecs-execution` y `${name}-ecs-task` para coincidir con
+  los permisos de `my-pets-ci`.
