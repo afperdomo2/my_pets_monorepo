@@ -2,6 +2,8 @@
 
 Ejecutar desde `apps/web/`.
 
+Desde la raíz del monorepo también hay atajos del Makefile: `make dev-web`, `make build-web`, `make lint-web` y `make type-check-web` (delegan en `pnpm --filter web`).
+
 ## Desarrollo
 
 | Comando | Descripción |

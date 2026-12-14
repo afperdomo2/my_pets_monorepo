@@ -1,65 +1,152 @@
 {
-  "version": 1,
   "skills": {
     "accessibility": {
+      "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+      "computedHash": "c668809f5df57feb87cc06f1bc37fb340d1d92e26bacb6edbeab9258d22e76a5",
+      "skillPath": "skills/accessibility/SKILL.md",
       "source": "addyosmani/web-quality-skills",
-      "sourceType": "autoskills-registry",
-      "computedHash": "bffe3d08cfe92ebad63699f74ce29e35c19850ebfbf474c1463183cfe34d6a09"
+      "sourceType": "github"
     },
     "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
       "source": "anthropics/skills",
-      "sourceType": "github",
-      "computedHash": "063a0e6448123cd359ad0044cc46b0e490cc7964d45ef4bb9fd842bd2ffbca67"
+      "sourceType": "github"
     },
-    "nodejs-best-practices": {
-      "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "autoskills-registry",
-      "computedHash": "7361ab02fb6b09913e3bdd9cf61c629ed6c17de9485e6a781054e5d437ccfc29"
+    "golang-code-style": {
+      "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+      "computedHash": "8013e3aeeb53e66e8dd52a1dd2d2f622ed59cde7426fad7f42c77de7fca424f8",
+      "skillPath": "skills/golang-code-style/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
-    "seo": {
-      "source": "addyosmani/web-quality-skills",
-      "sourceType": "autoskills-registry",
-      "computedHash": "c184da724d1c61ad077f27418ea8e7e88fd54bcdf98165e18be7e4681cbd5e20"
+    "golang-error-handling": {
+      "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+      "computedHash": "81f5c3fcd0324c4ed9b8ee50d3375b0f3074b0308ee9b5c0778d6cbf32bedf9c",
+      "skillPath": "skills/golang-error-handling/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
+    },
+    "golang-lint": {
+      "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+      "computedHash": "a1aec81b2c6b8441dd8e5bba762ea1b679bd01cd88879730edc2404af0601503",
+      "skillPath": "skills/golang-lint/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
+    },
+    "golang-project-layout": {
+      "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+      "computedHash": "bd8ad6f0fd05ba05a135af9eb766fdf7d838c33cb07aa4625bfd16a9fbe76903",
+      "skillPath": "skills/golang-project-layout/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
+    },
+    "golang-security": {
+      "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+      "computedHash": "050d04076da4c392e80620b26688de64aab74da46f486f1fc784fa8a2f3b0444",
+      "skillPath": "skills/golang-security/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
+    },
+    "golang-stretchr-testify": {
+      "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+      "computedHash": "d3d9d426c156fba7e3c1c2271a1fa18aa26d148d9d90ff1f1a25d7de6db00c03",
+      "skillPath": "skills/golang-stretchr-testify/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
+    },
+    "golang-testing": {
+      "commit": "545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf",
+      "computedHash": "adfaf95d45383e8e579de1770ea0f25d0729b3e94e0b003ea08d1646646f7247",
+      "skillPath": "skills/golang-testing/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
+    },
+    "gorm-development": {
+      "commit": "9ff639b2e1dd11bd62fc10998d9b83098e2054a5",
+      "computedHash": "70ad8af7bef659393ddf5f3860ac14c7a89e8fc82708fa3004e03293b9e67db5",
+      "skillPath": "skills/gorm-development/SKILL.md",
+      "source": "go-gorm/gorm-skills",
+      "sourceType": "github"
+    },
+    "pnpm": {
+      "commit": "816b8d1a39fb785ebfc3a4f37fa0f3eab759e2eb",
+      "computedHash": "fb4c2b0f98b1e651fb217f2070e3782f2fa58fd7d9fb2745e9fefaf945b8c60e",
+      "skillPath": "skills/pnpm/SKILL.md",
+      "source": "antfu/skills",
+      "sourceType": "github"
+    },
+    "tanstack-vue-query-skilld": {
+      "commit": "2fc33967c92f9e12ce347b5af8e3b6e82816d823",
+      "computedHash": "134a165b133d8c464be450cc654f2ddee73136fff9501cd6d5d692e2e7d74f18",
+      "skillPath": "skills/tanstack-vue-query-skilld/SKILL.md",
+      "source": "skilld-dev/vue-ecosystem-skills",
+      "sourceType": "github"
     },
     "turborepo": {
+      "commit": "95fd352c1cf583d2c6515c0f4c9c308aba58f4a7",
+      "computedHash": "49bb6427015253ce5d93f15dfa6c9ade3f8528f0fbe54769b6da1e1458f058d4",
+      "skillPath": "skills/turborepo/SKILL.md",
       "source": "vercel/turborepo",
-      "sourceType": "autoskills-registry",
-      "computedHash": "341f67c77a99b473c48207db023503509de7955af1517ce39e17b21a0127d79c"
+      "sourceType": "github"
     },
     "typescript-advanced-types": {
+      "commit": "36715e2bc3094d584612ec4cf91d290bfb526ac8",
+      "computedHash": "34c5b3863fde1fc85981ac583ecaf0140471b374d0b7002ac5bc0bea2cf38b24",
+      "skillPath": "plugins/javascript-typescript/skills/typescript-advanced-types/SKILL.md",
       "source": "wshobson/agents",
-      "sourceType": "autoskills-registry",
-      "computedHash": "5ca0e177c6aaaba1889255691224daafdb7d71f317cc70bede1590d3907ded42"
+      "sourceType": "github"
     },
     "vite": {
+      "commit": "816b8d1a39fb785ebfc3a4f37fa0f3eab759e2eb",
+      "computedHash": "db9eea82d8bf6ce0f60a4a1d94a626c718df7d97160b5f1d5b150647e0c401b3",
+      "skillPath": "skills/vite/SKILL.md",
       "source": "antfu/skills",
-      "sourceType": "autoskills-registry",
-      "computedHash": "e0b52fe3ffea533e1e543ac8a8a20fccca3beed9f8bdc31a0934fe9f554439e8"
+      "sourceType": "github"
     },
     "vue": {
+      "commit": "816b8d1a39fb785ebfc3a4f37fa0f3eab759e2eb",
+      "computedHash": "973126c2d026d971177def462808c99b65965b3f88e6769282aa300c214af66f",
+      "skillPath": "skills/vue/SKILL.md",
       "source": "antfu/skills",
-      "sourceType": "autoskills-registry",
-      "computedHash": "4cc429a32520d5a7615d572687c902637459dfd6c92b7faf74afb879247dfbc4"
+      "sourceType": "github"
     },
     "vue-best-practices": {
-      "source": "antfu/skills",
-      "sourceType": "autoskills-registry",
-      "computedHash": "1f369104c1aac5c101d71b65a2bd317ad2a1d3ceda160cb5d45da9b389a3f53f"
+      "commit": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
+      "computedHash": "2b4ee45c8b9d77d99896c510ca1c0ecb56914b7bdda84dcbd872f3941d3b9f54",
+      "skillPath": "skills/vue-best-practices/SKILL.md",
+      "source": "vuejs-ai/skills",
+      "sourceType": "github"
     },
     "vue-debug-guides": {
+      "commit": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
+      "computedHash": "ede183882859cc9abf9425590a8adc66823879dd70484d0ea197cfcf6b3fbba4",
+      "skillPath": "skills/vue-debug-guides/SKILL.md",
       "source": "hyf0/vue-skills",
-      "sourceType": "autoskills-registry",
-      "computedHash": "ef84274bb3af820e3ede22cb55863e6b0755eabe597713707ae9051a81ef3a02"
+      "sourceType": "github"
     },
     "vue-pinia-best-practices": {
+      "commit": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
+      "computedHash": "3f7ab354e80570361571e9dbb6d90b9495d2d214c15fca788da6b8a181cd1cff",
+      "skillPath": "skills/vue-pinia-best-practices/SKILL.md",
       "source": "vuejs-ai/skills",
-      "sourceType": "autoskills-registry",
-      "computedHash": "57b87d5f058a5c51f0a0ff09e87e949bb1d5de3b4c9e8172c15a30a5d5713e88"
+      "sourceType": "github"
+    },
+    "vue-router-best-practices": {
+      "commit": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
+      "computedHash": "6618c4b95765c4777de9d1d6500b372836c73ecc5ad0f4134ac65f71fb06513f",
+      "skillPath": "skills/vue-router-best-practices/SKILL.md",
+      "source": "vuejs-ai/skills",
+      "sourceType": "github"
     },
     "zod": {
+      "commit": "cf93c57cac89d6fc3e4194686000411567f5caf3",
+      "computedHash": "0dda8a9c32affa99f4981924798d7399f0f5bd3ecc37910cfc4b05f260f442cd",
+      "skillPath": "skills/.curated/zod/SKILL.md",
       "source": "pproenca/dot-skills",
-      "sourceType": "autoskills-registry",
-      "computedHash": "aa8a97195b07763d37494b511f48be90979fd6826c031956c831cfc58f6a24b8"
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

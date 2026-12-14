@@ -14,22 +14,31 @@ Guía compacta para agentes en este monorepo. Detalles por tema en `docs/`.
 
 ## Skills disponibles (`.agents/skills/`)
 
-Cargar con `skill` tool según la tarea:
+Cargar con `skill` tool según la tarea. `.agents/` está ignorado por git; tras clonar, restaurar con `npx skills install` (el listado versionado está en `skills-lock.json`).
 
 | Skill | Cuándo usarlo |
 |---|---|
 | `vue` | Componentes SFC, Composition API, macros, reactividad |
 | `vue-best-practices` | **Obligatorio** para cualquier tarea Vue |
+| `vue-router-best-practices` | Rutas, navigation guards, params, ciclo de vida de componentes de ruta |
 | `vue-debug-guides` | Debugging runtime/SSR/hidratación Vue |
 | `vue-pinia-best-practices` | Stores Pinia, estado global |
 | `vite` | Configuración Vite, plugins, SSR, Rolldown |
+| `tanstack-vue-query-skilld` | `@tanstack/vue-query`: queries, caché, mutations, invalidación |
 | `zod` | Schemas Zod, validación, tipos inferidos |
 | `turborepo` | Pipeline tasks, turbo.json, caché, filtros |
+| `pnpm` | Workspaces, catálogo, overrides, filtros pnpm |
 | `typescript-advanced-types` | Tipos complejos, genéricos, condicionales |
 | `frontend-design` | UI/UX, componentes visuales, diseño |
 | `accessibility` | Auditoría a11y WCAG 2.2 |
-| `seo` | Meta tags, datos estructurados, sitemap |
-| `nodejs-best-practices` | Patrones Node.js, async, seguridad |
+| `golang-code-style` | Estilo y claridad en código Go |
+| `golang-project-layout` | Estructura `cmd/internal`, paquetes y módulos |
+| `golang-error-handling` | Wrapping, `errors.Is/As`, logging con slog |
+| `golang-security` | Auth, cookies, input, secretos, gosec |
+| `golang-testing` | Table-driven tests, integración, cobertura |
+| `golang-stretchr-testify` | `testify` assert/require/mock/suite |
+| `golang-lint` | `go vet`, golangci-lint, `nolint` |
+| `gorm-development` | Modelos, migraciones, CRUD, asociaciones GORM |
 
 ## Context7 MCP — documentación de librerías
 
@@ -44,14 +53,18 @@ Usar **siempre** para librerías nuevas o dudas de API:
 
 | Comando | Descripción | Docker |
 |---|---|---|
+| `make` / `make help` | Ayuda por secciones (target por defecto) | ❌ |
 | `make dev-api` | Hot-reload con air | ❌ |
-| `make test-api` | Tests handler + unit (~0.1s) | ❌ |
+| `make test-api` | Tests handler + unit (~2s) | ❌ |
 | `make test-api-integration` | Handler + unit + repo (~5 min) | ✅ |
 | `make lint-api` | `go vet ./...` | ❌ |
 | `make swag` | Regenerar Swagger docs | ❌ |
 | `make tidy` | `go mod tidy` | ❌ |
 | `make build-api` | Compilar binario `bin/server` | ❌ |
+| `make clean` | Eliminar binarios y temporales | ❌ |
 | `make docker-dev` | Postgres + API + frontend | ✅ |
+| `make docker-down` | Detener contenedores | ✅ |
+| `make docker-logs` | Seguir logs | ✅ |
 
 ### Frontend (desde `apps/web/`)
 
@@ -61,6 +74,9 @@ Usar **siempre** para librerías nuevas o dudas de API:
 | `pnpm type-check` | `vue-tsc --build` (**obligatorio** tras cambios `.ts`/`.vue`) |
 | `pnpm lint` | `run-s lint:*` (oxlint primero, eslint después) |
 | `pnpm build` | `run-p type-check "build-only"` |
+
+Atajos desde la raíz (Makefile): `make dev-web`, `make build-web`, `make lint-web`,
+`make type-check-web` (delegan en `pnpm --filter web`).
 
 ### Raíz
 

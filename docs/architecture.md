@@ -7,13 +7,17 @@ my_pets_monorepo/
 ├── apps/
 │   ├── api/        # Backend — Go 1.25 + Gin + GORM
 │   └── web/        # Frontend — Vue 3 + Vite + TS + TanStack Query
-├── docs/           # Documentación para agentes
-├── docker-compose.yml
-├── Makefile        # Comandos Go y Docker
+├── .github/workflows/  # CI + deploy a ECR
+├── docs/           # Documentación (api, web, diagrams)
+├── docker-compose.prod.yml  # Stack local de producción
+├── docker-compose.aws.yml   # Deploy EC2 con imágenes de ECR
+├── Makefile        # Comandos Go, frontend y Docker
 ├── package.json    # pnpm workspaces root + Turborepo
 ├── pnpm-workspace.yaml
 └── turbo.json
 ```
+
+Diagrama de arquitectura: [`docs/diagrams/architecture.html`](diagrams/architecture.html).
 
 ## Backend API (`apps/api/`)
 
@@ -30,7 +34,6 @@ my_pets_monorepo/
 - `setup` — configuración inicial (primer usuario)
 - `user` — usuarios CRUD
 - `vaccine_application` — aplicaciones de vacunas
-- `profile/` — **vacío** (no implementado)
 
 **Paquetes internos compartidos:** `config/`, `database/`, `middleware/`, `models/`, `server/`, `validation/`
 
@@ -44,6 +47,7 @@ my_pets_monorepo/
 - `composables/` — hooks TanStack Query (CRUD + cache invalidation)
 - `services/` — llamadas HTTP
 - `stores/` — Pinia (sesión, UI)
+- `router/` — rutas y navigation guards
 - `types/` — interfaces TypeScript
 - `constants/` — constantes con `const` objects (no TS enum)
 - `utils/` — funciones puras
@@ -61,6 +65,11 @@ my_pets_monorepo/
 | `pnpm lint` | Lint frontend (Turborepo) |
 | `make docker-dev` | Levantar Postgres + API + frontend |
 | `make docker-down` | Detener Docker |
+| `make docker-logs` | Seguir logs de los servicios |
+| `make dev-web` | Vite dev server en `:3000` |
+| `make build-web` | Build de producción del frontend |
+| `make lint-web` | Oxlint + ESLint del frontend |
+| `make type-check-web` | Chequeo de tipos con `vue-tsc` |
 
 ## Autenticación
 
@@ -70,5 +79,8 @@ my_pets_monorepo/
 
 ## Docker Compose
 
-Tres servicios: `db` (Postgres 16-alpine), `api` (air hot-reload), `web` (vite dev).
-Frontend en `:3000` con proxy de `/api/*` → API `:8080`.
+`docker-compose.prod.yml` define tres servicios: `db` (Postgres 16-alpine), `api` (build multi-stage con `Dockerfile.prod`) y `web` (build con `Dockerfile.prod` + nginx). `web` publica el puerto `80`; `api` y `db` quedan en la red interna.
+
+`docker-compose.aws.yml` usa las mismas definiciones, pero descarga las imágenes `api` y `web` desde ECR en lugar de compilarlas.
+
+En desarrollo, Vite corre en `:3000` y hace proxy de `/api/*` a la API en `:8080`.

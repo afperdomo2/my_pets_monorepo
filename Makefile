@@ -1,48 +1,103 @@
-.PHONY: dev-api build-api test-api test-api-integration lint-api swag tidy clean help
+# ══════════════════════════════════════════════════════════════════
+#  My Pets Monorepo — comandos de desarrollo
+#
+#  `make` sin argumentos muestra la ayuda (DEFAULT_GOAL := help).
+#  Cada target tiene una descripción inline con `##`.
+# ══════════════════════════════════════════════════════════════════
 
-API_DIR=./apps/api
-BINARY=./apps/api/tmp/server
-GOBIN=$(shell go env GOPATH)/bin
-AIR=$(GOBIN)/air
-SWAG=$(GOBIN)/swag
+.DEFAULT_GOAL := help
+SHELL := /bin/sh
 
-## dev-api: Run API with hot-reload (requires air)
-dev-api:
-	@test -f $(AIR) || go install github.com/air-verse/air@latest
+API_DIR      := apps/api
+BIN_DIR      := bin
+BINARY       := $(BIN_DIR)/server
+GOBIN        := $(shell go env GOPATH)/bin
+AIR          := $(GOBIN)/air
+SWAG         := $(GOBIN)/swag
+COMPOSE_FILE ?= docker-compose.prod.yml
+COMPOSE      = docker compose -f $(COMPOSE_FILE)
+TEST_FLAGS   ?= -v
+
+.PHONY: help dev-api build-api test-api test-api-integration lint-api tidy swag clean \
+        dev-web build-web lint-web type-check-web \
+        docker-dev docker-down docker-logs
+
+##@ General
+
+help: ## Mostrar esta ayuda (target por defecto)
+	@awk 'BEGIN { FS = ":.*##"; printf "\nUso: make <target> [VARIABLE=valor]\n" } \
+	/^##@/ { printf "\n%s\n", substr($$0, 5) } \
+	/^[a-zA-Z0-9_-]+:.*##/ { printf "  %-22s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@printf "\nVariables:\n"
+	@printf "  %-22s %s\n" "COMPOSE_FILE" "Compose a usar (actual: $(COMPOSE_FILE))"
+	@printf "  %-22s %s\n" "TEST_FLAGS" "Flags extra para go test (actual: $(TEST_FLAGS))"
+	@printf "\nEjemplos:\n"
+	@printf "  make test-api TEST_FLAGS=\"-run TestLogin -v\"\n"
+	@printf "  make docker-dev COMPOSE_FILE=docker-compose.aws.yml\n\n"
+
+##@ Backend (Go)
+
+dev-api: ## Hot-reload del API con air (instala air si falta)
+	@test -x $(AIR) || go install github.com/air-verse/air@latest
 	@cd $(API_DIR) && $(AIR) -c .air.toml
 
-## build-api: Build the API binary
-build-api:
-	@echo "Building API..."
-	@cd $(API_DIR) && go build -o ../../bin/server ./cmd/server
-	@echo "Binary at bin/server"
+build-api: ## Compilar el API en bin/server
+	@echo "Compilando API..."
+	@mkdir -p $(BIN_DIR)
+	@cd $(API_DIR) && go build -o "$(CURDIR)/$(BINARY)" ./cmd/server
+	@echo "Binario listo en $(BINARY)"
 
-## test-api: Run handler & unit tests (rápido, ~0.1s, sin Docker)
-test-api:
-	@cd $(API_DIR) && go test ./... -v
-
-## test-api-integration: Run ALL tests incl. repository (~5 min, requiere Docker)
-test-api-integration:
-	@cd $(API_DIR) && go test -tags=integration ./... -v -count=1
-
-## lint-api: Run Go vet
-lint-api:
-	@cd $(API_DIR) && go vet ./...
-
-## tidy: Tidy Go modules
-tidy:
+tidy: ## Ordenar dependencias (go mod tidy)
 	@cd $(API_DIR) && go mod tidy
 
-## swag: Regenerate Swagger docs (installs swag CLI if needed)
-swag:
-	@test -f $(SWAG) || go install github.com/swaggo/swag/cmd/swag@latest
+swag: ## Regenerar Swagger en apps/api/docs/ (instala swag si falta)
+	@test -x $(SWAG) || go install github.com/swaggo/swag/cmd/swag@latest
 	@cd $(API_DIR) && $(SWAG) init -g cmd/server/main.go -o docs
-	@echo "Swagger docs regenerated at apps/api/docs/"
+	@echo "Swagger regenerado en apps/api/docs/"
 
-## clean: Remove built binaries
-clean:
-	@rm -rf bin/ apps/api/tmp/
+##@ Tests y lint
 
-## help: Show this help
-help:
-	@grep -E '^## ' Makefile | sed 's/## /  /'
+test-api: ## Tests de handlers y unitarios (rápido, sin Docker)
+	@cd $(API_DIR) && go test ./... $(TEST_FLAGS)
+
+test-api-integration: ## Tests + repositorio con Postgres real (requiere Docker, ~5 min)
+	@docker info >/dev/null 2>&1 || { \
+		echo "Error: Docker no está disponible. Iniciá Docker y reintentá."; \
+		exit 1; \
+	}
+	@cd $(API_DIR) && go test -tags=integration ./... $(TEST_FLAGS) -count=1
+
+lint-api: ## Ejecutar go vet
+	@cd $(API_DIR) && go vet ./...
+
+##@ Frontend
+
+dev-web: ## Vite dev server en :3000 (requiere pnpm install)
+	@pnpm --filter web dev
+
+build-web: ## Build de producción del frontend
+	@pnpm --filter web build
+
+lint-web: ## Oxlint + ESLint del frontend
+	@pnpm --filter web lint
+
+type-check-web: ## Chequeo de tipos con vue-tsc
+	@pnpm --filter web type-check
+
+##@ Docker
+
+docker-dev: ## Levantar Postgres + API + frontend con build (segundo plano)
+	@$(COMPOSE) up --build -d
+	@echo "Servicios levantados con $(COMPOSE_FILE)"
+
+docker-down: ## Detener y eliminar los contenedores
+	@$(COMPOSE) down
+
+docker-logs: ## Seguir logs de los servicios (Ctrl+C para salir)
+	@$(COMPOSE) logs -f
+
+##@ Utilidades
+
+clean: ## Eliminar binarios y archivos temporales
+	@rm -rf $(BIN_DIR) $(API_DIR)/tmp
+	@echo "Binarios y temporales eliminados"

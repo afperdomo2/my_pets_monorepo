@@ -1,18 +1,30 @@
 # Comandos — Backend Go
 
-Todos los comandos se ejecutan desde la **raíz del monorepo** (vía `Makefile`).
+Los comandos `make` se ejecutan desde la **raíz del monorepo**. Los comandos `go` se ejecutan desde `apps/api/`.
 
 ## Desarrollo
 
 | Comando | Descripción | Docker |
-|---|---|---|---|
+|---|---|---|
+| `make` / `make help` | Ayuda por secciones (target por defecto) | ❌ |
 | `make dev-api` | Hot-reload con air | ❌ |
 | `make build-api` | Compilar binario → `bin/server` | ❌ |
-| `make test-api` | Handler + unit tests (~0.1s) | ❌ |
+| `make test-api` | Handler + unit tests (~2s) | ❌ |
 | `make test-api-integration` | Handler + unit + repo tests (~5 min) | ✅ |
 | `make lint-api` | `go vet ./...` | ❌ |
 | `make swag` | Regenerar Swagger docs (`apps/api/docs/`) | ❌ |
 | `make tidy` | `go mod tidy` | ❌ |
+| `make clean` | Eliminar binarios y temporales | ❌ |
+
+## Docker
+
+| Comando | Descripción |
+|---|---|
+| `make docker-dev` | Levantar Postgres + API + frontend (`docker-compose.prod.yml`) |
+| `make docker-down` | Detener y eliminar contenedores |
+| `make docker-logs` | Seguir logs de los servicios |
+
+Usar otro compose: `make docker-dev COMPOSE_FILE=docker-compose.aws.yml`.
 
 ## Tests
 

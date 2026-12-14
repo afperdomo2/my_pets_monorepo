@@ -9,19 +9,27 @@
 ```
 my_pets_monorepo/
 ├── apps/
-│   ├── api/              # Backend — Go 1.25 + Gin + GORM
-│   └── web/              # Frontend — Vue 3 + Vite 7 + TS
-├── .github/workflows/    # CI — GitHub Actions
+│   ├── api/                 # Backend — Go 1.25 + Gin + GORM
+│   │   ├── cmd/server/      # Entrypoint
+│   │   ├── internal/        # Config, dominios, middleware, server
+│   │   └── docs/            # Swagger generado
+│   └── web/                 # Frontend — Vue 3 + Vite 7 + TS
+├── .github/workflows/       # CI y deploy a ECR
 ├── docs/
-│   └── api/
-│       ├── commands.md   # Comandos de backend
-│       ├── conventions.md# Convenciones de código
-│       └── testing.md    # Guía de testing (227 tests)
-├── docker-compose.prod.yml  # Producción local (build estático)
+│   ├── api/                 # Comandos, convenciones y testing backend
+│   ├── web/                 # Comandos, convenciones y pitfalls frontend
+│   ├── diagrams/            # Diagrama de arquitectura (HTML + PNG)
+│   ├── architecture.md      # Arquitectura detallada
+│   ├── library-vetting.md   # Checklist para nuevas librerías
+│   └── rules.md             # Reglas del proyecto
+├── scripts/                 # build-and-push.sh
+├── AGENTS.md                # Guía para agentes IA
+├── docker-compose.prod.yml  # Producción local (build multi-stage)
 ├── docker-compose.aws.yml   # AWS EC2 (imágenes desde ECR)
 ├── lefthook.yml             # Pre-commit hooks
-├── Makefile                 # Comandos del backend
+├── Makefile                 # Comandos de backend y Docker
 ├── .env.example             # Variables de entorno
+├── pnpm-workspace.yaml      # Workspaces pnpm
 └── turbo.json               # Turborepo config
 ```
 
@@ -34,24 +42,41 @@ my_pets_monorepo/
 | Go | 1.25+ |
 | Node.js | 22+ |
 | pnpm | 10+ |
-| Docker + Compose | Cualquier versión reciente (solo para producción) |
+| Docker + Compose | Cualquier versión reciente (stack local, tests de integración y producción) |
+
+---
+
+## 🧭 Arquitectura
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.png">
+  <img src="docs/diagrams/architecture.png" alt="Arquitectura: usuario → nginx/Vue 3 → API Go/Gin → PostgreSQL dentro de Docker Compose; Google OAuth y Swagger como integraciones.">
+</picture>
+
+En desarrollo, Vite sirve el frontend en `:3000` y hace proxy de `/api/*` a la API en `:8080`. En producción, nginx sirve la SPA y hace proxy de `/api/` al servicio `api:8080`; PostgreSQL queda en la red interna de Docker Compose.
+
+El HTML autocontenido en [`docs/diagrams/architecture.html`](docs/diagrams/architecture.html) es la fuente editable del diagrama.
 
 ---
 
 ## 🚀 Desarrollo local
 
 ```bash
-# 1. Instalar dependencias JS
+# 1. Instalar dependencias JS (también instala los hooks de lefthook)
 pnpm install
 
-# 2. Backend (requiere air para hot-reload)
+# 2. Backend con hot-reload (air se instala solo si falta)
+#    Requiere PostgreSQL en localhost:5432 (o usá make docker-dev)
+#    Opcional: cp apps/api/.env.example apps/api/.env para OAuth/JWT
 make dev-api
 
 # 3. Frontend (otra terminal)
 pnpm dev
 ```
 
-> El frontend corre en `:3000` y hace proxy de `/api/*` → `:8080` automáticamente via Vite.
+> El frontend corre en `:3000` y hace proxy de `/api/*` → `:8080` automáticamente vía Vite.
+>
+> ¿Solo querés levantar todo el stack? Copiá `.env.example` a `.env` y usá `make docker-dev` (build + Postgres + API + frontend en contenedores).
 
 ---
 
@@ -69,19 +94,17 @@ cp .env.example .env
 | Variable | Descripción | Ejemplo |
 |---|---|---|
 | `POSTGRES_PASSWORD` | Contraseña de PostgreSQL | `change-this-password-in-production` |
-| `DATABASE_URL` | DSN de conexión a la DB | `host=db user=my_pets_user password=... dbname=my_pets port=5432 sslmode=disable` |
 | `JWT_SECRET` | Secreto para firmar tokens JWT | `change-this-to-a-random-secret-in-production` |
+| `APP_URL` | URL pública de la API (usada por OAuth) | `http://localhost:8080` |
+| `FRONTEND_URL` | URL pública del frontend | `http://localhost:3000` |
 
+> `DATABASE_URL` la construye `docker-compose.prod.yml` a partir de `POSTGRES_PASSWORD` y del servicio `db`; no hace falta definirla en `.env`.
+>
 > `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` son opcionales (solo se necesitan para OAuth).
 
 ```bash
 # 3. Build y despliegue
 docker compose -f docker-compose.prod.yml up --build -d
-
-# 3. Build y despliegue (separado)
-docker compose -f docker-compose.prod.yml build
-
-docker compose -f docker-compose.prod.yml up -d
 
 # 4. Detener servicios
 docker compose -f docker-compose.prod.yml down
@@ -133,15 +156,18 @@ Build + push automáticos sin intervención manual.
 ### 🚀 Deploy en EC2
 
 ```bash
-# 1. Autenticar contra ECR (una vez por sesión)
-aws ecr get-login-password --region us-east-1 \
-  | docker login --username AWS --password-stdin $ACCOUNT.dkr.ecr.$REGION.amazonaws.com
-
-# 2. Configurar variables
+# 1. Configurar variables
 cp .env.example .env
 # Editar POSTGRES_PASSWORD, JWT_SECRET, APP_URL, FRONTEND_URL
+# y AWS_ACCOUNT_ID, AWS_REGION
 # APP_URL=http://<ip-publica-ec2>
 # FRONTEND_URL=http://<ip-publica-ec2>
+
+# 2. Cargar variables y autenticar contra ECR
+set -a; . ./.env; set +a
+aws ecr get-login-password --region "$AWS_REGION" \
+  | docker login --username AWS --password-stdin \
+      "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
 
 # 3. Descargar última versión y levantar
 docker compose -f docker-compose.aws.yml pull
@@ -153,6 +179,7 @@ docker compose -f docker-compose.aws.yml up -d
 Si una versión falla, volvés al SHA anterior:
 
 ```bash
+IMAGE_TAG=sha-anterior docker compose -f docker-compose.aws.yml pull
 IMAGE_TAG=sha-anterior docker compose -f docker-compose.aws.yml up -d
 ```
 
@@ -170,18 +197,32 @@ IMAGE_TAG=sha-anterior docker compose -f docker-compose.aws.yml up -d
 
 ### 🖥️ Backend (desde raíz, vía Makefile)
 
+Ejecutar `make` sin argumentos muestra la ayuda agrupada por secciones.
+
 | Comando | Descripción | Docker |
 |---|---|---|
+| `make` / `make help` | Mostrar ayuda por secciones (target por defecto) | ❌ |
 | `make dev-api` | Hot-reload con air (local) | ❌ |
 | `make build-api` | Compilar binario `bin/server` | ❌ |
-| `make test-api` | Tests handler + unit (~0.1s) | ❌ |
+| `make test-api` | Tests handler + unit (~2s) | ❌ |
 | `make test-api-integration` | Tests handler + unit + repo (~5 min) | ✅ |
 | `make lint-api` | `go vet ./...` | ❌ |
 | `make tidy` | `go mod tidy` | ❌ |
 | `make swag` | Regenerar Swagger docs | ❌ |
-| `make help` | Listar todos los targets | ❌ |
+| `make clean` | Eliminar binarios y temporales | ❌ |
 
 Ver detalle en [`docs/api/commands.md`](docs/api/commands.md).
+
+### 🐳 Docker (desde raíz, vía Makefile)
+
+| Comando | Descripción |
+|---|---|
+| `make docker-dev` | Levantar `db` + `api` + `web` con build (`docker-compose.prod.yml`) |
+| `make docker-down` | Detener y eliminar los contenedores |
+| `make docker-logs` | Seguir logs de los servicios |
+
+Se puede usar otro compose con `COMPOSE_FILE`, por ejemplo:
+`make docker-dev COMPOSE_FILE=docker-compose.aws.yml`.
 
 ### 🌐 Frontend (desde `apps/web/`)
 
@@ -192,6 +233,9 @@ Ver detalle en [`docs/api/commands.md`](docs/api/commands.md).
 | `pnpm lint` | Oxlint + ESLint |
 | `pnpm type-check` | `vue-tsc --build` |
 
+También disponible desde la raíz vía Makefile: `make dev-web`, `make build-web`,
+`make lint-web` y `make type-check-web` (delegan en `pnpm --filter web`).
+
 ### 📦 Raíz del monorepo
 
 | Comando | Descripción |
@@ -199,18 +243,24 @@ Ver detalle en [`docs/api/commands.md`](docs/api/commands.md).
 | `pnpm dev` | Turborepo dev (frontend) |
 | `pnpm build` | Turborepo build |
 | `pnpm lint` | Turborepo lint |
+| `pnpm dev:web` | Frontend dev (`pnpm --filter web dev`) |
+| `pnpm dev:api` | Alias de `make dev-api` |
+| `pnpm build:api` | Alias de `make build-api` |
+| `pnpm test:api` | Alias de `make test-api` |
 
 ---
 
 ## 🧪 Testing
 
-**227 tests** — 3 tipos:
+**256 tests** — 3 tipos:
 
 | Tipo | Stack | Cantidad |
 |---|---|---|
-| Handler tests | `testify/mock` + `gin.CreateTestContext` | 130 |
-| Pure unit tests | `testing` + `testify/require` | 43 |
-| Repository tests | `testcontainers-go` + Postgres 16 | 54 |
+| Handler tests | `testify/mock` + `gin.CreateTestContext` | 143 |
+| Pure unit tests | `testing` + `testify/require` | 56 |
+| Repository tests | `testcontainers-go` + Postgres 16 | 57 |
+
+> Conteo por caso de prueba (incluye subtests de tablas): `make test-api` ejecuta 199 y `make test-api-integration` 256.
 
 Guía completa en [`docs/api/testing.md`](docs/api/testing.md).
 
@@ -222,9 +272,11 @@ Guía completa en [`docs/api/testing.md`](docs/api/testing.md).
 |---|---|---|
 | [`backend.yml`](.github/workflows/backend.yml) | Push/PR a `main` o `develop` | `apps/api/**` |
 | [`frontend.yml`](.github/workflows/frontend.yml) | Push/PR a `main` o `develop` | `apps/web/**` |
+| [`deploy-ecr.yml`](.github/workflows/deploy-ecr.yml) | Push a `main` o manual | `apps/api/**`, `apps/web/**`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` |
 
 - Backend: `go vet` + `go test` (handler + unit, sin Docker)
 - Frontend: `pnpm install` → `lint` → `type-check` → `build`
+- Deploy: build y push de ambas imágenes a ECR (solo en push a `main` o manual)
 - Los repo tests con Docker solo se ejecutan localmente bajo pedido
 
 ---
@@ -249,9 +301,15 @@ Config: [`lefthook.yml`](lefthook.yml)
 
 | Recurso | Descripción |
 |---|---|
-| [`docs/api/commands.md`](docs/api/commands.md) | Comandos de desarrollo y testing |
+| [`docs/api/commands.md`](docs/api/commands.md) | Comandos de desarrollo y testing del backend |
 | [`docs/api/conventions.md`](docs/api/conventions.md) | Convenciones de código Go |
-| [`docs/api/testing.md`](docs/api/testing.md) | Guía completa de testing (227 tests) |
+| [`docs/api/testing.md`](docs/api/testing.md) | Guía completa de testing (256 tests) |
+| [`docs/web/commands.md`](docs/web/commands.md) | Comandos del frontend |
+| [`docs/web/conventions.md`](docs/web/conventions.md) | Convenciones Vue/TS |
+| [`docs/web/pitfalls.md`](docs/web/pitfalls.md) | Pitfalls del frontend |
+| [`docs/architecture.md`](docs/architecture.md) | Arquitectura detallada |
+| [`docs/rules.md`](docs/rules.md) | Reglas del proyecto |
+| [`docs/library-vetting.md`](docs/library-vetting.md) | Checklist para nuevas librerías |
 | [`AGENTS.md`](AGENTS.md) | Guía para agentes IA |
 | [`docker-compose.aws.yml`](docker-compose.aws.yml) | Deploy EC2 con ECR |
 | [`scripts/build-and-push.sh`](scripts/build-and-push.sh) | Build + push local a ECR |

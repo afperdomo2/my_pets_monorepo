@@ -46,7 +46,7 @@ Lógica de negocio pura, sin mocks ni base de datos.
 | 🐳 ¿Requiere Docker? | ❌ No |
 | 🔄 Cacheable | ✅ Sí |
 
-**Escenarios típicos:** cálculo de etapas de vida (`[pet/lifestage_test.go](/apps/api/internal/domain/pet/lifestage_test.go)`), validaciones, helpers de fechas
+**Escenarios típicos:** cálculo de etapas de vida ([pet/lifestage_test.go](/apps/api/internal/domain/pet/lifestage_test.go)), categorías de tamaño ([pet/size_test.go](/apps/api/internal/domain/pet/size_test.go)), validaciones, helpers de fechas
 
 **Patrón:** table-driven con `t.Run()` por subtest
 
@@ -93,24 +93,26 @@ Prueban los **queries reales** contra PostgreSQL usando `testcontainers-go`.
 
 | Dominio | 🧪 Handler | 🧬 Pure unit | 🗄️ Repo | 📊 Total |
 |---|---|---|---|---|
-| [`auth`](/apps/api/internal/domain/auth/) | 11 | 7 | — | **18** |
+| [`auth`](/apps/api/internal/domain/auth/) | 15 | 7 | — | **22** |
 | [`dashboard`](/apps/api/internal/domain/dashboard/) | 2 | — | 4 | **6** |
-| [`exam`](/apps/api/internal/domain/exam/) | 17 | — | 8 | **25** |
+| [`exam`](/apps/api/internal/domain/exam/) | 19 | — | 8 | **27** |
 | [`health`](/apps/api/internal/domain/health/) | 1 | — | — | **1** |
-| [`health_catalog`](/apps/api/internal/domain/health_catalog/) | 22 | — | 7 | **29** |
+| [`health_catalog`](/apps/api/internal/domain/health_catalog/) | 23 | — | 7 | **30** |
 | [`health_record`](/apps/api/internal/domain/health_record/) | 19 | — | 8 | **27** |
-| [`pet`](/apps/api/internal/domain/pet/) | 11 | 27 | 8 | **46** |
-| [`setup`](/apps/api/internal/domain/setup/) | 8 | — | — | **8** |
-| [`user`](/apps/api/internal/domain/user/) | 20 | — | 11 | **31** |
-| [`vaccine_application`](/apps/api/internal/domain/vaccine_application/) | 19 | — | 8 | **27** |
+| [`pet`](/apps/api/internal/domain/pet/) | 14 | 40 | 11 | **65** |
+| [`setup`](/apps/api/internal/domain/setup/) | 9 | — | — | **9** |
+| [`user`](/apps/api/internal/domain/user/) | 21 | — | 11 | **32** |
+| [`vaccine_application`](/apps/api/internal/domain/vaccine_application/) | 20 | — | 8 | **28** |
 | [`validation`](/apps/api/internal/validation/) | — | 9 | — | **9** |
-| **Total** | **130** | **43** | **54** | **227** |
+| **Total** | **143** | **56** | **57** | **256** |
+
+> Conteo por caso de prueba (incluye subtests de tablas): `make test-api` ejecuta 199 y `make test-api-integration` 256.
 
 ```text
 📈 Cobertura por tipo:
-  ████████████████████████████████████████████████████████████████████░░░░  Handler  (130 tests)
-  █████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Pure unit (43 tests)
-  ██████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Repo     (54 tests)
+  ████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Handler  (143 tests)
+  ████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Pure unit (56 tests)
+  ████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Repo     (57 tests)
 ```
 
 ### 🗺️ Dominios con cobertura completa
@@ -135,7 +137,7 @@ Prueban los **queries reales** contra PostgreSQL usando `testcontainers-go`.
 ### Todos los tests
 
 ```bash
-# Handler + unit (rápido, ~0.1s — sin Docker)
+# Handler + unit (rápido, ~2s — sin Docker)
 make test-api
 
 # Handler + unit + repo (~5 min — requiere Docker)
@@ -207,7 +209,7 @@ Los tests de repositorio requieren el build tag `integration` para ejecutarse:
 package dashboard
 ```
 
-Esto asegura que `go test ./...` (sin flags) solo ejecute handler + unit tests, que son rápidos (~0.1s) y no requieren Docker. Los repo tests se ejecutan explícitamente con `go test -tags=integration ./...`.
+Esto asegura que `go test ./...` (sin flags) solo ejecute handler + unit tests, que son rápidos (~2s) y no requieren Docker. Los repo tests se ejecutan explícitamente con `go test -tags=integration ./...`.
 
 ### 🧪 Patrón de handler tests
 
