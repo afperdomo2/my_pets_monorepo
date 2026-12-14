@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentación del proyecto
+    url: https://github.com/afperdomo2/my_pets_monorepo/blob/develop/README.md
+    about: Arranque, arquitectura, testing y despliegue.
+  - name: Guía de contribución
+    url: https://github.com/afperdomo2/my_pets_monorepo/blob/develop/CONTRIBUTING.md
+    about: Ramas, commits, tests y checklist de PR.
+  - name: Runbook de incidentes
+    url: https://github.com/afperdomo2/my_pets_monorepo/blob/develop/RUNBOOK.md
+    about: Diagnóstico y recuperación antes de abrir un bug.
