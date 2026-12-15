@@ -19,10 +19,9 @@ promoción a `main`, aprobación de producción y despliegue en prod.
 | Desarrollo local | Operativo | Vite, API Go, PostgreSQL local o Docker Compose y Lefthook |
 | CI de aplicación | Operativo | `backend` y `frontend` en PR y push |
 | Build/push a ECR | Operativo | `deploy-staging.yml` y `deploy-prod.yml`, tag SHA |
-| Terraform CI | Implementado, pendiente de primer PR/merge | `terraform-plan`, `terraform-staging` y `terraform-prod` |
-| Staging 2.4 / 2.5 | Aplicado en AWS | Red + RDS PostgreSQL + Secrets Manager |
-| Staging 2.6 | Pendiente de apply | ALB, ECS Fargate, roles IAM, secreto de app y logs |
-| Deploy automático a ECS | Pendiente Fase 4 | Hoy ECR solo publica imágenes |
+| Terraform CI | Operativo | `terraform-plan`, `terraform-staging` y `terraform-prod` |
+| Staging 2.4–2.6 | Aplicado en AWS | Red, RDS, Secrets Manager, ALB, ECS Fargate, roles IAM y logs; aplicación accesible por ALB |
+| Deploy automático a ECS | Pendiente Fase 4 | ECR publica imágenes; la primera actualización de staging fue manual |
 | Producción | Sin aplicar | La infraestructura de prod está definida en Terraform |
 | CloudFront prod | Pendiente Fase 5 | HTTPS con dominio por defecto de CloudFront |
 | Google OAuth | Pendiente de credenciales | Campos vacíos en `my-pets-<env>-app-secrets` |
@@ -110,8 +109,8 @@ infraestructura a la vez, `deploy-staging` y `terraform-staging` corren en paral
 no garantiza que uno termine antes que el otro. Para imponer un orden real habría que unificarlos
 con `needs` o encadenarlos con `workflow_run`.
 
-El primer apply de 2.6 en staging crea el ALB, los servicios ECS, los roles IAM, el secreto de
-aplicación y los log groups. Las task definitions usan la imagen `496b790` que ya está en ECR.
+El apply de 2.6 en staging ya se ejecutó: creó el ALB, los servicios ECS, los roles IAM, el secreto de
+aplicación y los log groups. Las task definitions usan la imagen `a17c624` de ECR.
 
 ### 4. Verificación de staging
 

@@ -6,10 +6,8 @@ cuenta `537695480579`). El pipeline global de despliegue está en [`deploy.md`](
 
 > **Estado actual (diciembre 2026)**
 >
-> - **Aplicado en AWS:** 2.4 Red y 2.5 RDS PostgreSQL + Secrets Manager.
-> - **Definido en Terraform, pendiente de `plan`/`apply`:** 2.6 ALB + ECS Fargate + CloudWatch
->   Logs + secreto de aplicación. Los IDs de ALB, ECS, roles y logs se conocen al aplicar; en este
->   documento se muestran sus nombres y configuración.
+> - **Aplicado en AWS:** 2.4 Red, 2.5 RDS PostgreSQL + Secrets Manager y 2.6 ALB + ECS Fargate
+>   + CloudWatch Logs + secreto de aplicación.
 > - **No aplicado:** entorno `prod`.
 
 ## Diagrama detallado
@@ -222,8 +220,8 @@ Las reglas se definen con recursos independientes (`aws_vpc_security_group_ingre
 | Red de tareas | Subredes privadas 1 y 2; SG `ecs`; `assign_public_ip = false` |
 | CPU / memoria | `256` CPU / `512` MB por tarea |
 | Deployment | Circuit breaker con rollback; mínimo saludable 100%, máximo 200%; grace period health check 60s |
-| Imagen API | `537695480579.dkr.ecr.us-east-2.amazonaws.com/my-pets-staging-api:496b790` |
-| Imagen web | `537695480579.dkr.ecr.us-east-2.amazonaws.com/my-pets-staging-web:496b790` |
+| Imagen API | `537695480579.dkr.ecr.us-east-2.amazonaws.com/my-pets-staging-api:a17c624` |
+| Imagen web | `537695480579.dkr.ecr.us-east-2.amazonaws.com/my-pets-staging-web:a17c624` |
 | Task definition API | Familia `my-pets-staging-api`; contenedor `api` puerto 8080 |
 | Task definition web | Familia `my-pets-staging-web`; contenedor `web` puerto 80 |
 | Log groups | `/ecs/my-pets-staging-api` y `/ecs/my-pets-staging-web`, retención 7 días |
@@ -284,8 +282,8 @@ el state remoto cifrado de Terraform.
 
 | Repositorio | URL | Tag inicial | Configuración |
 |---|---|---|---|
-| `my-pets-staging-api` | `537695480579.dkr.ecr.us-east-2.amazonaws.com/my-pets-staging-api` | `496b790` | Tags `IMMUTABLE`, scan on push, cifrado AES256, lifecycle: untagged 7 días, máximo 10 imágenes |
-| `my-pets-staging-web` | `537695480579.dkr.ecr.us-east-2.amazonaws.com/my-pets-staging-web` | `496b790` | Igual que API |
+| `my-pets-staging-api` | `537695480579.dkr.ecr.us-east-2.amazonaws.com/my-pets-staging-api` | `a17c624` | Tags `IMMUTABLE`, scan on push, cifrado AES256, lifecycle: untagged 7 días, máximo 10 imágenes |
+| `my-pets-staging-web` | `537695480579.dkr.ecr.us-east-2.amazonaws.com/my-pets-staging-web` | `a17c624` | Igual que API |
 
 ### IAM
 
@@ -378,7 +376,7 @@ Además de los IDs de red y RDS, el root module expone:
 - **Sin CloudFront ni HTTPS en staging**: el ALB recibe HTTP directo; CloudFront se agrega en prod
   en la Fase 5.
 - **Tareas privadas sin IP pública**: todo ingreso pasa por el ALB y la salida a internet por NAT.
-- **Imágenes por SHA inmutable**: nunca `latest`; el tag `496b790` es la imagen inicial de staging.
+- **Imágenes por SHA inmutable**: nunca `latest`; el tag `a17c624` es la imagen inicial desplegada en staging.
 - **Terraform crea la base de ECS; CI actualiza en Fase 4**: los `ignore_changes` en task
   definitions y servicios permiten que el workflow registre nuevas revisiones sin que Terraform las
   revierta.

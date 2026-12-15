@@ -76,7 +76,7 @@ consume desde ECS. El valor queda en el state remoto cifrado; tratalo como sensi
 | Cluster ECS | `my-pets-prod` |
 | Servicios ECS | `my-pets-prod-api` y `my-pets-prod-web` |
 | Plataforma | Fargate en subredes privadas, sin IP pública |
-| Imagen inicial | tag `5f8ef7b` (API y web) |
+| Imagen inicial | tag `a17c624` (API y web) |
 | CPU/memoria | `512` / `1024` MB por tarea |
 | `desired_count` | `2` tareas por servicio |
 | Task role / Execution role | `my-pets-prod-ecs-task` / `my-pets-prod-ecs-execution` |

@@ -79,7 +79,7 @@ consume desde ECS. El valor queda en el state remoto cifrado; tratalo como sensi
 | Cluster ECS | `my-pets-staging` |
 | Servicios ECS | `my-pets-staging-api` y `my-pets-staging-web` |
 | Plataforma | Fargate en subredes privadas, sin IP pública |
-| Imagen inicial | tag `496b790` (API y web) |
+| Imagen inicial | tag `a17c624` (API y web) |
 | CPU/memoria | `256` / `512` MB por tarea |
 | `desired_count` | `1` tarea por servicio |
 | Task role / Execution role | `my-pets-staging-ecs-task` / `my-pets-staging-ecs-execution` |
