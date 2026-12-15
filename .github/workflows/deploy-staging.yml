@@ -11,6 +11,7 @@ on:
       - "pnpm-workspace.yaml"
       - ".github/workflows/deploy-staging.yml"
       - ".github/scripts/deploy-ecs-service.sh"
+      - ".github/scripts/smoke-test.sh"
   workflow_dispatch:
 
 permissions:
@@ -112,3 +113,8 @@ jobs:
           CONTAINER_NAME: web
           ECR_REPOSITORY: my-pets-staging-web
         run: bash .github/scripts/deploy-ecs-service.sh
+
+      - name: Smoke test post-deploy
+        env:
+          ENVIRONMENT: staging
+        run: bash .github/scripts/smoke-test.sh

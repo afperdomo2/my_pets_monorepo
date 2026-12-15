@@ -43,7 +43,7 @@
 
 - [x] 🟢 Pruebas unitarias — lógica aislada y rápidas.
 - [x] 🟢 Integración con Testcontainers — dependencias reales en Docker.
-- [ ] 🟢 Pruebas de humo post-deploy — ¿arranca y responde?
+- [x] 🟢 Pruebas de humo post-deploy — ¿arranca y responde?
 - [x] 🟢 Datos deterministas y tests aislados — cada uno crea sus datos, sin fallos aleatorios.
 - [ ] 🔵 Pruebas de contrato — el spec y la implementación coinciden.
 - [ ] 🔵 Pruebas E2E — un flujo completo como el usuario.

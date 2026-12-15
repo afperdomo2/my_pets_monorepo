@@ -189,6 +189,14 @@ Los workflows `deploy-staging.yml` y `deploy-prod.yml` ejecutan dos jobs:
    - espera hasta 15 minutos a que el deployment quede `COMPLETED` con las tareas en estado
      `running`; si el circuit breaker marca el rollout como `FAILED`, falla el workflow y muestra
      los eventos del servicio.
+3. Al finalizar el deploy, el job ejecuta `.github/scripts/smoke-test.sh`:
+   - en staging obtiene el DNS del ALB con `aws elbv2 describe-load-balancers` y valida
+     `GET /` y `GET /api/v1/setup/status`;
+   - en prod el ALB solo acepta tráfico de CloudFront, así que ubica la distribución CloudFront
+     cuyo origen es ese ALB y hace las mismas validaciones por HTTPS;
+   - reintenta hasta ~2 minutos y falla el deploy si la web o la API no responden 200 con el
+     contenido esperado. `/health` se valida en el target group; el listener público lo envía a
+     la SPA web, por eso el smoke test usa el endpoint público de setup de la API.
 
 Los tags son inmutables y nunca se usa `latest`. El `image_tag` que define Terraform queda como
 valor de bootstrap para la creación inicial; las task definitions y los servicios tienen

@@ -307,8 +307,8 @@ protección: [`docs/github/workflows.md`](docs/github/workflows.md).
 | [`frontend.yml`](.github/workflows/frontend.yml) | Push/PR a `develop` o `main` | push: `apps/web/**` y lockfiles; PR: siempre |
 | [`security.yml`](.github/workflows/security.yml) | Push/PR a `develop` o `main` | siempre (gitleaks sobre el historial) |
 | [`branch-guard.yml`](.github/workflows/branch-guard.yml) | PR a `main` | siempre |
-| [`deploy-staging.yml`](.github/workflows/deploy-staging.yml) | Push a `develop` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow, script de deploy ECS |
-| [`deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Push a `main` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow, script de deploy ECS |
+| [`deploy-staging.yml`](.github/workflows/deploy-staging.yml) | Push a `develop` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow, scripts de deploy ECS y smoke test |
+| [`deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Push a `main` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow, scripts de deploy ECS y smoke test |
 | [`terraform-plan.yml`](.github/workflows/terraform-plan.yml) | PR a `develop`/`main` o manual | `infra/terraform/**`, workflows de Terraform |
 | [`terraform-staging.yml`](.github/workflows/terraform-staging.yml) | Push a `develop` o manual | `infra/terraform/**`, workflow |
 | [`terraform-prod.yml`](.github/workflows/terraform-prod.yml) | Push a `main` o manual | `infra/terraform/**`, workflow |
@@ -319,8 +319,9 @@ protección: [`docs/github/workflows.md`](docs/github/workflows.md).
 - Branch guard: un PR a `main` solo puede venir de `develop`.
 - Dependabot: **solo alertas de seguridad**. No abre PRs ni ramas; las correcciones se hacen a mano
   en una rama normal. Ver `Security → Dependabot alerts`.
-- Deploy: build, push de imágenes a ECR y actualización de task definitions y servicios ECS
-  (`develop` → staging, `main` → prod con aprobación del environment `production`).
+- Deploy: build, push de imágenes a ECR, actualización de task definitions y servicios ECS
+  (`develop` → staging, `main` → prod con aprobación del environment `production`) y smoke test
+  post-deploy contra la web y la API.
 - Terraform: plan en PR; apply de staging al mergear a `develop`; apply de prod con aprobación del
   environment `production`. El flujo completo está en [`docs/deploy.md`](docs/deploy.md).
 - Los repo tests con Docker solo se ejecutan localmente bajo pedido.
