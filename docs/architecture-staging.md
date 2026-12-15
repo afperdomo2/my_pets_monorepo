@@ -8,7 +8,8 @@ cuenta `537695480579`). El pipeline global de despliegue está en [`deploy.md`](
 >
 > - **Aplicado en AWS:** 2.4 Red, 2.5 RDS PostgreSQL + Secrets Manager y 2.6 ALB + ECS Fargate
 >   + CloudWatch Logs + secreto de aplicación.
-> - **No aplicado:** entorno `prod`.
+> - **Prod:** infraestructura base aplicada en AWS; ver [`deploy.md`](deploy.md) y
+>   [`../infra/terraform/environments/prod/README.md`](../infra/terraform/environments/prod/README.md).
 
 ## Diagrama detallado
 
@@ -198,7 +199,7 @@ make tf-destroy-staging
 Las reglas se definen con recursos independientes (`aws_vpc_security_group_ingress_rule` y
 `aws_vpc_security_group_egress_rule`) para evitar dependencias circulares entre ALB, ECS y RDS.
 
-### Cómputo y balanceador (`module.alb` + `module.ecs`, 2.6 pendiente de apply)
+### Cómputo y balanceador (`module.alb` + `module.ecs`)
 
 #### ALB
 
@@ -276,7 +277,7 @@ el state remoto cifrado de Terraform.
 | Secreto | Nombre base | Contenido | Notas |
 |---|---|---|---|
 | URL de base de datos | `my-pets-staging-database-url` | `DATABASE_URL` en texto DSN: `host=... port=5432 user=... password=... dbname=my_pets sslmode=require` | Creado en 2.5; recovery window `0` en staging. AWS agrega sufijo aleatorio al nombre/ARN |
-| Secretos de app | `my-pets-staging-app-secrets` | JSON con `JWT_SECRET` (generado, 64 caracteres), `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` (vacíos) | Definido en 2.6 (pendiente de apply); `ignore_changes` en `secret_string` para completar Google OAuth después sin que Terraform lo pise |
+| Secretos de app | `my-pets-staging-app-secrets` | JSON con `JWT_SECRET` (generado, 64 caracteres), `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` (vacíos) | Creado en 2.6; `ignore_changes` en `secret_string` para completar Google OAuth después sin que Terraform lo pise |
 
 ### ECR
 
@@ -304,7 +305,7 @@ el state remoto cifrado de Terraform.
 - Hoy se usa para el workflow de ECR; en Fase 4 se usará para actualizar task definitions y
   servicios ECS.
 
-#### Roles de ECS (creados por `module.ecs`, 2.6 pendiente de apply)
+#### Roles de ECS (creados por `module.ecs`)
 
 | Rol | Trust | Permisos | Uso |
 |---|---|---|---|
@@ -318,8 +319,8 @@ por lo que no hace falta modificar el usuario de CI para 2.6.
 
 | Recurso | Detalle |
 |---|---|
-| Log group API | `/ecs/my-pets-staging-api` · retención 7 días (definido en 2.6, pendiente de apply) |
-| Log group web | `/ecs/my-pets-staging-web` · retención 7 días (definido en 2.6, pendiente de apply) |
+| Log group API | `/ecs/my-pets-staging-api` · retención 7 días (creado en 2.6) |
+| Log group web | `/ecs/my-pets-staging-web` · retención 7 días (creado en 2.6) |
 | Driver de logs | `awslogs` desde las task definitions, prefijos `api` y `web` |
 | RDS logs | Exportación de `postgresql` y `upgrade` a CloudWatch Logs |
 | ALB access logs | No habilitados por ahora |

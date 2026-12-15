@@ -22,9 +22,13 @@ promoción a `main`, aprobación de producción y despliegue en prod.
 | Terraform CI | Operativo | `terraform-plan`, `terraform-staging` y `terraform-prod` |
 | Staging 2.4–2.6 | Aplicado en AWS | Red, RDS, Secrets Manager, ALB, ECS Fargate, roles IAM y logs; aplicación accesible por ALB |
 | Deploy automático a ECS | Pendiente Fase 4 | ECR publica imágenes; la primera actualización de staging fue manual |
-| Producción | Sin aplicar | La infraestructura de prod está definida en Terraform |
+| Producción | Aplicado en AWS | Red, RDS, Secrets Manager, ALB, ECS Fargate (2 tareas por servicio), roles IAM y logs; aplicación accesible por ALB |
 | CloudFront prod | Pendiente Fase 5 | HTTPS con dominio por defecto de CloudFront |
 | Google OAuth | Pendiente de credenciales | Campos vacíos en `my-pets-<env>-app-secrets` |
+
+> **Nota del plan Free de AWS:** la cuenta está en plan Free, por lo que RDS de prod usa
+> `db.t4g.micro` single-AZ y backup de 1 día. Al pasar a plan Paid, cambiar prod a `db.t4g.small` y
+> `backup_retention_period = 7`.
 
 ## Diagrama del pipeline
 
@@ -156,9 +160,10 @@ Al mergear a `main`:
 `production` tiene required reviewer (`afperdomo2`) y solo permite ramas protegidas. La aprobación
 ocurre **antes** de que el job de Terraform empiece a ejecutar el plan y el apply.
 
-Hoy el deploy de prod no actualiza ECS. La primera aprobación de `terraform-prod` intentará crear
-toda la infraestructura de prod definida en Terraform, porque prod aún no está aplicado. CloudFront
-y el endurecimiento de producción quedan para la Fase 5.
+Hoy el deploy de prod no actualiza ECS. La infraestructura base de prod ya está aplicada; si el
+merge cambia `infra/terraform/**`, `terraform-prod` pide aprobación y aplica los cambios. Las
+imágenes nuevas en ECR requieren actualizar las task definitions hasta la Fase 4. CloudFront y el
+endurecimiento de producción quedan para la Fase 5.
 
 ### 7. Rollback
 
@@ -338,12 +343,11 @@ contenedor al arrancar la tarea.
 
 ## Pendientes y próximos pasos
 
-1. Aplicar 2.6 en staging y verificar ALB, ECS, logs, secretos y RDS.
-2. Implementar Fase 4: actualizar task definition y servicio ECS después del push a ECR.
-3. Implementar 2.7: alarmas y presupuesto.
-4. Preparar prod y CloudFront en Fase 5.
-5. Completar credenciales de Google OAuth en `my-pets-<env>-app-secrets`.
-6. Decidir si `terraform-plan` será required check o quedará informativo.
+1. Implementar Fase 4: actualizar task definition y servicio ECS después del push a ECR.
+2. Implementar 2.7: alarmas y presupuesto.
+3. Preparar CloudFront en Fase 5; al pasar a plan Paid, subir RDS de prod a `db.t4g.small` y 7 días de backup.
+4. Completar credenciales de Google OAuth en `my-pets-<env>-app-secrets`.
+5. Decidir si `terraform-plan` será required check o quedará informativo.
 
 ## Fuentes canónicas
 
