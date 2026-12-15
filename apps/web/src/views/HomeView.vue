@@ -23,7 +23,15 @@ const authStore = useAuthStore()
 const userName = authStore.user?.name ?? ''
 
 // Dashboard summary
-const { totalPets, healthyPets, pendingTasks, overdueTasks } = useDashboardSummary()
+const {
+  totalPets,
+  healthyPets,
+  pendingTasks,
+  overdueTasks,
+  isLoading: summaryLoading,
+  isError: summaryError,
+  refresh: refreshSummary,
+} = useDashboardSummary()
 
 // Stats computados basados en datos del dashboard
 const stats = computed(() => [
@@ -173,7 +181,15 @@ function isOverdue(dueDate: string): boolean {
     </div>
 
     <!-- Stats grid -->
-    <div class="stats-grid">
+    <div v-if="summaryLoading" class="panel-loading">
+      <div class="spinner" />
+      <p>Cargando resumen...</p>
+    </div>
+    <div v-else-if="summaryError" class="panel-error">
+      <p>Error al cargar el resumen</p>
+      <button class="btn-retry" @click="refreshSummary()">Reintentar</button>
+    </div>
+    <div v-else class="stats-grid">
       <RouterLink
         v-for="stat in stats"
         :key="stat.label"

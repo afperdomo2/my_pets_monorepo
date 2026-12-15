@@ -29,7 +29,7 @@
 ## 🎨 3. UI y sistema de componentes
 
 - [ ] 🟢 Componentes reutilizables — sin estilos sueltos ni copiar y pegar bloques.
-- [x] 🟢 Estados de carga, vacío y error en cada vista de datos — los tres, siempre. _(cubiertos en las vistas principales; faltan en stats del dashboard y resumen de gastos)_
+- [x] 🟢 Estados de carga, vacío y error en cada vista de datos — los tres, siempre.
 - [x] 🟢 Diseño responsive — breakpoints definidos y probados en móvil real.
 - [x] 🔵 Sistema de componentes con variantes — props tipadas en vez de booleanos acumulados. _(components/ui con ActionButton, ActionMenu, StatusPill, DatePicker, paginación y progress; cobertura parcial)_
 - [x] 🔵 Tokens de color, espaciado y tipografía — nada de valores mágicos en el CSS. _(tokens en base.css; quedan valores hardcodeados en varios componentes)_

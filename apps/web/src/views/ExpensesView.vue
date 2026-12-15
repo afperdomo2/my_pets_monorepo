@@ -51,6 +51,8 @@ const petNames = computed(() => {
 const {
   data: summaryData,
   isLoading: summaryLoading,
+  isError: summaryError,
+  refetch: refetchSummary,
 } = useExpenseSummary({ petId, from, to })
 const currencies = computed<ExpenseCurrencySummary[]>(() => summaryData.value?.currencies ?? [])
 
@@ -128,6 +130,10 @@ function onMonthChange() {
     <section class="summary-section" aria-labelledby="summary-title">
       <h2 id="summary-title" class="section-title">Resumen del mes</h2>
       <p v-if="summaryLoading" class="state-text">Cargando resumen…</p>
+      <div v-else-if="summaryError" class="state-text state-text--error">
+        No se pudo cargar el resumen.
+        <button type="button" class="btn-secondary" @click="refetchSummary()">Reintentar</button>
+      </div>
       <div v-else-if="currencies.length === 0" class="summary-empty">
         Sin gastos registrados en el período seleccionado.
       </div>
