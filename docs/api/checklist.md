@@ -87,7 +87,7 @@
 
 ## 📊 6. Observabilidad
 
-- [ ] 🟢 Logs sin PII — ni emails, ni IPs, ni tokens.
+- [x] 🟢 Logs sin PII — ni emails, ni IPs, ni tokens. _(se quitaron IP del request log, email del seed y detalle crudo del error de readiness)_
 - [x] 🟢 /health y /ready — vive / puede recibir tráfico.
 - [x] 🟢 Graceful shutdown — terminar lo en curso antes de salir.
 - [x] 🟢 request-id/trace-id — reconstruir una petición completa.

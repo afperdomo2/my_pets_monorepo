@@ -37,6 +37,9 @@ func TestNewRouter_LogsAndEchoesRequestID(t *testing.T) {
 
 	r := newRouter(&config.Config{JWTSecret: "test-secret"}, nil)
 	req := httptest.NewRequest(http.MethodGet, "/health", nil)
+	req.RemoteAddr = "203.0.113.10:4567"
+	req.Header.Set("X-Forwarded-For", "198.51.100.20")
+	req.Header.Set("X-Real-IP", "192.0.2.30")
 	req.Header.Set(middleware.RequestIDHeader, "req-test-123")
 	w := httptest.NewRecorder()
 
@@ -45,6 +48,9 @@ func TestNewRouter_LogsAndEchoesRequestID(t *testing.T) {
 	require.Equal(t, http.StatusOK, w.Code)
 	require.Equal(t, "req-test-123", w.Header().Get(middleware.RequestIDHeader))
 	require.Contains(t, logs.String(), "request_id=req-test-123")
+	require.NotContains(t, logs.String(), "203.0.113.10")
+	require.NotContains(t, logs.String(), "198.51.100.20")
+	require.NotContains(t, logs.String(), "192.0.2.30")
 }
 
 func TestNewRouter_AppliesCORSFromConfig(t *testing.T) {

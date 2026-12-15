@@ -72,7 +72,7 @@ func main() {
 		log.Fatalf("citas: %v", err)
 	}
 
-	log.Printf("Seed completado para %s (%s) con %d mascotas. Contraseña: Password123!", user.Name, user.Email, len(pets))
+	log.Printf("Seed completado con %d mascotas. Contraseña: Password123!", len(pets))
 }
 
 func ensureUser(db *gorm.DB) (models.User, error) {

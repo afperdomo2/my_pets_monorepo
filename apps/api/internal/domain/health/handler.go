@@ -51,7 +51,7 @@ func readinessHandler(check readinessCheck) gin.HandlerFunc {
 		defer cancel()
 
 		if err := check(ctx); err != nil {
-			log.Printf("readiness check failed: %v", err)
+			log.Print("readiness check failed")
 			c.JSON(http.StatusServiceUnavailable, gin.H{
 				"status":  "unavailable",
 				"service": "my-pets-api",

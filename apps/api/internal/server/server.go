@@ -134,11 +134,10 @@ func serve(ctx context.Context, srv *http.Server, ln net.Listener, timeout time.
 func requestLogFormatter(param gin.LogFormatterParams) string {
 	requestID := middleware.RequestIDFromContext(param.Request.Context())
 	return fmt.Sprintf(
-		"[GIN] %s | %3d | %13v | %15s | %-7s %s | request_id=%s\n",
+		"[GIN] %s | %3d | %13v | %-7s %s | request_id=%s\n",
 		param.TimeStamp.Format("2006/01/02 - 15:04:05"),
 		param.StatusCode,
 		param.Latency,
-		param.ClientIP,
 		param.Method,
 		param.Path,
 		requestID,
