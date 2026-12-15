@@ -103,7 +103,8 @@ La infraestructura vive en [`../infra/terraform/`](../infra/terraform/README.md)
   ALB/NAT, 2 privadas para ECS/RDS, NAT Gateway con EIP, S3 Gateway Endpoint y security groups
   `alb`, `ecs` y `rds`.
 - Base de datos: RDS PostgreSQL 16 privado en las 2 subredes privadas, con backup de 1 día en
-  staging y 7 días en prod, `deletion_protection` y snapshot final en prod. La contraseña se genera
+  ambos entornos por el plan Free de AWS (prod usa `db.t4g.micro`; al pasar a plan Paid se sube a
+  `db.t4g.small` y 7 días), `deletion_protection` y snapshot final en prod. La contraseña se genera
   con `random_password` y el `DATABASE_URL` se guarda en Secrets Manager (`my-pets-<env>-database-url`).
 - Cómputo: ECS Fargate en subredes privadas (`api` en :8080 y `web` en :80) detrás de un ALB HTTP
   público que enruta `/` a web y `/api/*` a api. Roles `my-pets-<env>-ecs-execution` y
