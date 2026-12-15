@@ -23,7 +23,7 @@
 - [ ] 🟢 Errores estándar (RFC 9457) — un solo formato JSON para todos.
 - [ ] 🟢 Validación estricta de entrada — rechazar por defecto.
 - [ ] 🟢 Paginación, filtros y ordenamiento — mismos nombres en cada recurso.
-- [ ] 🟢 Límite de body y timeouts — una petición lenta no agota recursos.
+- [x] 🟢 Límite de body y timeouts — una petición lenta no agota recursos. _(timeouts HTTP configurados + límite de body de 1 MiB con 413)_
 - [x] 🟢 AuthN/AuthZ documentadas — JWT, OAuth2 o API key con scopes.
 - [ ] 🟢 Ejemplos request/response — camino feliz y errores comunes.
 - [x] 🔵 OpenAPI generado desde el código — el spec no se desincroniza.
