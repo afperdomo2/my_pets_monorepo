@@ -166,11 +166,12 @@ resource "aws_security_group" "rds" {
 
 resource "aws_vpc_security_group_ingress_rule" "alb_http" {
   security_group_id = aws_security_group.alb.id
-  description       = "HTTP publico"
+  description       = var.alb_ingress_prefix_list_id == null ? "HTTP publico" : "HTTP desde CloudFront"
   from_port         = 80
   to_port           = 80
   ip_protocol       = "tcp"
-  cidr_ipv4         = "0.0.0.0/0"
+  cidr_ipv4         = var.alb_ingress_prefix_list_id == null ? "0.0.0.0/0" : null
+  prefix_list_id    = var.alb_ingress_prefix_list_id
 }
 
 resource "aws_vpc_security_group_ingress_rule" "ecs_web_from_alb" {

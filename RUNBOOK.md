@@ -315,8 +315,9 @@ aws ecs execute-command \
 - `APP_URL` debe ser la URL pública **HTTPS** (CloudFront o dominio).
 - El redirect URI autorizado en Google debe ser exactamente
   `${APP_URL}/api/v1/auth/google/callback`.
-- Detrás de ALB/CloudFront el API ve HTTP; la cookie `Secure` se decide con
-  `X-Forwarded-Proto`/`CloudFront-Forwarded-Proto`. Si el login no persiste, revisá ese header.
+- Detrás de ALB/CloudFront el API ve HTTP; la API decide `Secure` para las cookies con
+  `CloudFront-Forwarded-Proto`, `X-Forwarded-Proto` y fallback a `APP_URL` HTTPS. Si el login no
+  persiste, revisá que CloudFront reenvíe el header y que `APP_URL` sea la URL HTTPS correcta.
 - En local, el redirect URI es `http://localhost:8080/api/v1/auth/google/callback`.
 
 ### 3.7 ECR auth falla
@@ -338,11 +339,18 @@ Solo hacerlo si estás seguro de que no hay otro apply en curso.
 
 ### 3.9 CloudFront 403/502
 
-`TODO` Fase 5.
-
-- **403:** origen o política de caché mal configurada, o WAF.
-- **502:** ALB no alcanzable o respuesta inválida.
-- Revisá que `/api/*` no tenga caché y que reenvíe cookies, headers y query strings.
+- Confirmá que la distribución use el dominio por defecto de CloudFront y que el origen sea el DNS
+  del ALB por HTTP (`http-only`).
+- **403/504 desde CloudFront:** revisá que el security group del ALB permita TCP 80 desde el prefix
+  list `com.amazonaws.global.cloudfront.origin-facing` y que el ALB siga activo.
+- **502:** el target group no tiene targets sanos o el ALB devolvió una respuesta inválida; revisá
+  ECS y `/health`.
+- La distribución usa `Managed-CachingDisabled` y `Managed-AllViewerExceptHostHeader`: no debe
+  cachear `/api/*` ni reenviar el header `Host` del viewer. Si el login no persiste, revisá
+  `CloudFront-Forwarded-Proto` y las cookies `Secure` (sección 3.6).
+- Si hay que revertir la publicación HTTPS, se puede deshabilitar la distribución en Terraform y
+  volver temporalmente a las URLs del ALB; documentar el cambio y validar el acceso directo antes de
+  quitar la restricción del security group.
 
 ### 3.10 Dependabot alerts
 

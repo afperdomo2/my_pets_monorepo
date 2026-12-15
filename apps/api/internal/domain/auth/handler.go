@@ -3,6 +3,7 @@ package auth
 import (
 	"errors"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -54,15 +55,40 @@ func setAuthCookies(c *gin.Context, access, refresh string, secure bool) {
 	})
 }
 
+// isSecureRequest detecta si la petición original llegó por HTTPS. Detrás de CloudFront/ALB
+// la conexión hasta la API es HTTP, así que además de TLS se revisan los headers del proxy y
+// APP_URL como último fallback.
+func isSecureRequest(c *gin.Context, cfg *config.Config) bool {
+	if c.Request != nil && c.Request.TLS != nil {
+		return true
+	}
+
+	if strings.EqualFold(strings.TrimSpace(c.GetHeader("CloudFront-Forwarded-Proto")), "https") {
+		return true
+	}
+
+	if proto := c.GetHeader("X-Forwarded-Proto"); proto != "" {
+		if first, _, _ := strings.Cut(proto, ","); strings.EqualFold(strings.TrimSpace(first), "https") {
+			return true
+		}
+	}
+
+	return cfg != nil && strings.HasPrefix(strings.ToLower(cfg.AppURL), "https://")
+}
+
 // clearAuthCookies removes both auth cookies by setting MaxAge to -1.
 // The Path of each cookie must match exactly what was used when setting it.
-func clearAuthCookies(c *gin.Context) {
+func clearAuthCookies(c *gin.Context, secure bool) {
+	sameSite := http.SameSiteLaxMode
+
 	http.SetCookie(c.Writer, &http.Cookie{
 		Name:     "access_token",
 		Value:    "",
 		Path:     "/",
 		MaxAge:   -1,
 		HttpOnly: true,
+		Secure:   secure,
+		SameSite: sameSite,
 	})
 	http.SetCookie(c.Writer, &http.Cookie{
 		Name:     "refresh_token",
@@ -70,6 +96,8 @@ func clearAuthCookies(c *gin.Context) {
 		Path:     "/api/v1/auth/refresh",
 		MaxAge:   -1,
 		HttpOnly: true,
+		Secure:   secure,
+		SameSite: sameSite,
 	})
 }
 
@@ -130,7 +158,7 @@ func (h *Handler) Login(c *gin.Context) {
 //	@Failure	401	{object}	map[string]string	"autenticación requerida"
 //	@Router		/api/v1/auth/logout [post]
 func (h *Handler) Logout(c *gin.Context) {
-	clearAuthCookies(c)
+	clearAuthCookies(c, isSecureRequest(c, h.cfg))
 	c.JSON(http.StatusOK, gin.H{"message": "logged out"})
 }
 
@@ -152,7 +180,7 @@ func (h *Handler) Refresh(c *gin.Context) {
 
 	claims, err := ValidateClaims(h.cfg, cookie)
 	if err != nil {
-		clearAuthCookies(c)
+		clearAuthCookies(c, isSecureRequest(c, h.cfg))
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid or expired refresh token"})
 		return
 	}
@@ -315,7 +343,7 @@ func (h *Handler) issueTokensAndRespond(c *gin.Context, u models.User) {
 		return
 	}
 
-	secure := c.Request.TLS != nil
+	secure := isSecureRequest(c, h.cfg)
 	setAuthCookies(c, access, refresh, secure)
 
 	c.JSON(http.StatusOK, gin.H{

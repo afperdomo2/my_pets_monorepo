@@ -37,6 +37,7 @@ caracteres** y la principal ya quedó cerca del límite.
 | `my-pets-tf-ci-policy` | State S3 (`afperdomo-my-pets-tfstate`), red EC2, ECR, RDS, Secrets Manager, ECS, ELB, CloudWatch Logs, roles IAM `my-pets-*`, `iam:PassRole` a roles ECS, alarmas CloudWatch y `sts:GetCallerIdentity` |
 | `my-pets-tf-ci-elb-policy` | `elasticloadbalancing:Modify*`, `ec2:ValidateSecurityGroupQuotasForInterface` y creación del service-linked role de ELB |
 | `my-pets-tf-ci-observability-policy` | Dashboards y alarmas de CloudWatch, topics/suscripciones SNS `my-pets-*` y AWS Budgets |
+| `my-pets-tf-ci-cloudfront-policy` | Distribuciones y response headers policies de CloudFront (recursos globales) y lectura de prefix lists administrados |
 
 Todas las policies con servicios regionales están acotadas a `us-east-2`. Las acciones de Budgets
 son globales y se permiten sobre `*` porque es un presupuesto account-wide.

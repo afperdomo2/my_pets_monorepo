@@ -44,12 +44,14 @@ Detalle completo de recursos, datos y flujos de staging:
 </picture>
 
 CloudFront entrega HTTPS con su dominio por defecto y reenvía por HTTP al ALB (el origen no tiene
-dominio ni certificado propio). El ALB enruta `/` a ECS web y `/api/*` a ECS api. La API habla con
+dominio ni certificado propio); el security group del ALB solo acepta tráfico desde el prefix list
+de CloudFront. El ALB enruta `/` a ECS web y `/api/*` a ECS api. La API habla con
 RDS PostgreSQL en subred privada; ECS sale a internet por el NAT Gateway, usa el S3 Gateway Endpoint
 para S3 y lee sus secretos desde Secrets Manager. Cada servicio ECS corre 2 tareas en prod y los
-logs se retienen 30 días en CloudWatch. GitHub Actions publica las imágenes en ECR. El bloque
-punteado de observabilidad y costos muestra CloudWatch, SNS y email, más AWS Budgets hacia email;
-las alarmas y el presupuesto notifican sin SQS.
+logs se retienen 30 días en CloudWatch. `APP_URL` y `FRONTEND_URL` usan la URL HTTPS de CloudFront,
+y las cookies de autenticación detectan HTTPS detrás de CloudFront/ALB. GitHub Actions publica las
+imágenes en ECR. El bloque punteado de observabilidad y costos muestra CloudWatch, SNS y email, más
+AWS Budgets hacia email; las alarmas y el presupuesto notifican sin SQS.
 
 *Fuente editable: [`diagrams/architecture-prod-detail.html`](diagrams/architecture-prod-detail.html).*
 
@@ -102,8 +104,7 @@ La infraestructura vive en [`../infra/terraform/`](../infra/terraform/README.md)
 - El bucket se crea con `infra/terraform/bootstrap/state` (state local, una sola vez).
 - `allowed_account_ids` y `default_tags` en el provider.
 - Los `terraform.tfvars` reales están ignorados; se versionan los `.example`.
-- Módulos: `ecr`, `network`, `rds`, `alb`, `ecs` y `observability` implementados; `cloudfront`
-  previsto para la Fase 5.
+- Módulos: `ecr`, `network`, `rds`, `alb`, `ecs`, `observability` y `cloudfront` implementados.
 - Red por entorno: VPC `10.20.0.0/16` (staging) y `10.30.0.0/16` (prod), 2 subredes públicas para
   ALB/NAT, 2 privadas para ECS/RDS, NAT Gateway con EIP, S3 Gateway Endpoint y security groups
   `alb`, `ecs` y `rds`.
@@ -112,7 +113,8 @@ La infraestructura vive en [`../infra/terraform/`](../infra/terraform/README.md)
   `db.t4g.small` y 7 días), `deletion_protection` y snapshot final en prod. La contraseña se genera
   con `random_password` y el `DATABASE_URL` se guarda en Secrets Manager (`my-pets-<env>-database-url`).
 - Cómputo: ECS Fargate en subredes privadas (`api` en :8080 y `web` en :80) detrás de un ALB HTTP
-  público que enruta `/` a web y `/api/*` a api. Roles `my-pets-<env>-ecs-execution` y
+  que enruta `/` a web y `/api/*` a api; en prod el ALB solo acepta tráfico de CloudFront, que
+  termina HTTPS. Roles `my-pets-<env>-ecs-execution` y
   `my-pets-<env>-ecs-task`; logs en `/ecs/my-pets-<env>-api` y `/ecs/my-pets-<env>-web`; secreto
   `my-pets-<env>-app-secrets` con `JWT_SECRET` y credenciales opcionales de Google OAuth.
 - Observabilidad: topic SNS `my-pets-<env>-alarms` con suscripciones de email, alarmas de

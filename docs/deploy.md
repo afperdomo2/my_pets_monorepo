@@ -25,7 +25,7 @@ promoción a `main`, aprobación de producción y despliegue en prod.
 | Deploy automático a ECS | Operativo (Fase 4) | `deploy-staging.yml` y `deploy-prod.yml` publican en ECR y actualizan task definitions y servicios ECS; prod requiere aprobación del environment `production` |
 | Producción | Aplicado en AWS | Red, RDS, Secrets Manager, ALB, ECS Fargate (2 tareas por servicio), roles IAM y logs; aplicación accesible por ALB |
 | Observabilidad 2.7 | Implementado | Módulo `observability`: SNS por email, alarmas CloudWatch, dashboard por entorno y presupuesto mensual de $25 USD |
-| CloudFront prod | Pendiente Fase 5 | HTTPS con dominio por defecto de CloudFront |
+| CloudFront prod | Implementado en Terraform (Fase 5) | HTTPS con dominio por defecto de CloudFront, ALB restringido al prefix list de CloudFront y cookies `Secure`; queda aplicar/validar al recrear prod |
 | Google OAuth | Pendiente de credenciales | Campos vacíos en `my-pets-<env>-app-secrets` |
 
 > **Nota del plan Free de AWS:** la cuenta está en plan Free, por lo que RDS de prod usa
@@ -48,7 +48,8 @@ El pipeline tiene dos ideas centrales:
 - **Los workflows de aplicación** construyen y publican imágenes en ECR y actualizan las task
   definitions y servicios ECS.
 - El deploy automático a ECS está implementado en la **Fase 4**.
-- CloudFront en prod es la **Fase 5**.
+- CloudFront en prod está implementado en Terraform en la **Fase 5**; falta aplicarlo y validarlo al
+  recrear prod.
 
 ## Etapas del despliegue
 
@@ -170,8 +171,9 @@ aprobación antes de ejecutar el plan y el apply.
 El deploy de prod ya actualiza ECS. Si el merge cambia `infra/terraform/**`, `terraform-prod` pide
 aprobación y aplica los cambios; si cambia la aplicación, `deploy-prod` publica imágenes y actualiza
 ECS. Ambos workflows son independientes y pueden correr en paralelo si el merge toca app e
-infraestructura; conviene coordinarlos cuando el deploy dependa del cambio de infraestructura.
-CloudFront y el endurecimiento de producción quedan para la Fase 5.
+infraestructura; conviene coordinarlos cuando el deploy dependa del cambio de infraestructura. Al
+recrear prod desde cero, aplicar primero la infraestructura y después ejecutar el deploy de
+imágenes (por ejemplo con `workflow_dispatch` de `deploy-prod.yml`).
 
 ### Deploy ECS desde GitHub Actions
 
@@ -315,8 +317,7 @@ deployment**. Se pueden migrar a environment más adelante sin cambiar los workf
 | Lock | `use_lockfile = true` | `use_lockfile = true` |
 | Root module | `infra/terraform/environments/staging` | `infra/terraform/environments/prod` |
 
-Módulos actuales: `ecr`, `network`, `rds`, `alb`, `ecs` y `observability`. `cloudfront` está
-previsto para la Fase 5.
+Módulos actuales: `ecr`, `network`, `rds`, `alb`, `ecs`, `observability` y `cloudfront`.
 
 ### Variables de Terraform
 
@@ -389,7 +390,8 @@ contenedor al arrancar la tarea.
 
 ## Pendientes y próximos pasos
 
-1. Preparar CloudFront en Fase 5; al pasar a plan Paid, subir RDS de prod a `db.t4g.small` y 7 días de backup.
+1. Aplicar y validar CloudFront y el endurecimiento de prod al recrear el entorno; al pasar a plan
+   Paid, subir RDS de prod a `db.t4g.small`, backup de 7 días y evaluar Multi-AZ.
 2. Completar credenciales de Google OAuth en `my-pets-<env>-app-secrets`.
 3. Decidir si `terraform-plan` será required check o quedará informativo.
 

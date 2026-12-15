@@ -382,8 +382,8 @@ Además de los IDs de red y RDS, el root module expone:
 - **Un solo NAT Gateway** en la subred pública 1: reduce costo y es aceptable para staging; es un
   punto único de falla.
 - **RDS single-AZ** en staging para ahorrar costo; en prod se evalúa Multi-AZ en la Fase 5.
-- **Sin CloudFront ni HTTPS en staging**: el ALB recibe HTTP directo; CloudFront se agrega en prod
-  en la Fase 5.
+- **Sin CloudFront ni HTTPS en staging**: el ALB recibe HTTP directo; CloudFront HTTPS se usa solo
+  en prod (Fase 5).
 - **Tareas privadas sin IP pública**: todo ingreso pasa por el ALB y la salida a internet por NAT.
 - **Imágenes por SHA inmutable**: nunca `latest`; el tag `a17c624` es la imagen inicial desplegada en staging.
 - **Terraform crea la base de ECS; CI actualiza el deploy**: los `ignore_changes` en task
@@ -394,8 +394,8 @@ Además de los IDs de red y RDS, el root module expone:
 
 ## Próximos pasos
 
-1. Recrear los entornos con Terraform cuando se vayan a usar y validar el deploy automático a ECS.
-2. Preparar CloudFront en Fase 5; al pasar a plan Paid, subir RDS de prod a `db.t4g.small` y 7 días
-   de backup.
+1. Validar el deploy automático a ECS en staging con las imágenes publicadas por CI.
+2. Aplicar y validar prod con CloudFront (Fase 5); al pasar a plan Paid, subir RDS de prod a
+   `db.t4g.small`, backup de 7 días y evaluar Multi-AZ.
 
 Volver al resumen de entornos: [`architecture.md`](architecture.md).

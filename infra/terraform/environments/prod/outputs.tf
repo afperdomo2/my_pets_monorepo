@@ -163,14 +163,29 @@ output "alb_zone_id" {
   value       = module.alb.alb_zone_id
 }
 
+output "cloudfront_distribution_id" {
+  description = "ID de la distribución de CloudFront de prod."
+  value       = module.cloudfront.distribution_id
+}
+
+output "cloudfront_domain_name" {
+  description = "Dominio HTTPS por defecto de CloudFront de prod."
+  value       = module.cloudfront.domain_name
+}
+
+output "cloudfront_hosted_zone_id" {
+  description = "Hosted zone ID de CloudFront para futuros alias DNS."
+  value       = module.cloudfront.hosted_zone_id
+}
+
 output "api_url" {
-  description = "URL pública de la API de prod."
-  value       = "http://${module.alb.alb_dns_name}"
+  description = "URL pública HTTPS de la API de prod."
+  value       = "https://${module.cloudfront.domain_name}"
 }
 
 output "frontend_url" {
-  description = "URL pública del frontend de prod."
-  value       = "http://${module.alb.alb_dns_name}"
+  description = "URL pública HTTPS del frontend de prod."
+  value       = "https://${module.cloudfront.domain_name}"
 }
 
 output "ecs_cluster_name" {

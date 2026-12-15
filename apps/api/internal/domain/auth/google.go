@@ -57,7 +57,7 @@ func (h *GoogleHandler) Initiate(c *gin.Context) {
 		Path:     "/",
 		MaxAge:   300, // 5 minutes
 		HttpOnly: true,
-		Secure:   h.cfg.GinMode == "release",
+		Secure:   isSecureRequest(c, h.cfg),
 		SameSite: http.SameSiteLaxMode,
 	})
 	url := h.oauth.AuthCodeURL(state, oauth2.AccessTypeOnline)
@@ -82,7 +82,13 @@ func (h *GoogleHandler) Callback(c *gin.Context) {
 	}
 	// Clear state cookie.
 	http.SetCookie(c.Writer, &http.Cookie{
-		Name: oauthStateCookieName, Value: "", Path: "/", MaxAge: -1, HttpOnly: true,
+		Name:     oauthStateCookieName,
+		Value:    "",
+		Path:     "/",
+		MaxAge:   -1,
+		HttpOnly: true,
+		Secure:   isSecureRequest(c, h.cfg),
+		SameSite: http.SameSiteLaxMode,
 	})
 
 	code := c.Query("code")
@@ -134,7 +140,7 @@ func (h *GoogleHandler) Callback(c *gin.Context) {
 		return
 	}
 
-	secure := h.cfg.GinMode == "release"
+	secure := isSecureRequest(c, h.cfg)
 	setAuthCookies(c, access, refresh, secure)
 
 	c.Redirect(http.StatusTemporaryRedirect, h.cfg.FrontendURL+"/")

@@ -9,7 +9,7 @@ regiones).
 infra/terraform/
 ├── bootstrap/state/             # Bucket S3 de state (se ejecuta una vez)
 │   └── README.md
-├── modules/                     # Módulos reutilizables: ecr, network, rds, alb, ecs, observability
+├── modules/                     # Módulos reutilizables: ecr, network, rds, alb, ecs, observability, cloudfront
 └── environments/
     ├── staging/
     │   ├── README.md
@@ -80,8 +80,10 @@ No commitees `terraform.tfvars` ni `terraform.tfstate`; ya están ignorados. El 
 | prod | `10.30.0.0/16` | `10.30.0.0/24`, `10.30.1.0/24` | `10.30.10.0/24`, `10.30.11.0/24` | `us-east-2a`, `us-east-2b` |
 
 Cada entorno tiene un NAT Gateway con Elastic IP en la primera subred pública, un S3 Gateway
-Endpoint adjunto a la route table privada y los security groups `alb`, `ecs` y `rds`. El módulo
-detallado está en [`modules/network/README.md`](modules/network/README.md).
+Endpoint adjunto a la route table privada y los security groups `alb`, `ecs` y `rds`. En prod el
+ingreso HTTP al ALB se restringe al prefix list `com.amazonaws.global.cloudfront.origin-facing`;
+staging mantiene el ALB HTTP abierto. El módulo detallado está en
+[`modules/network/README.md`](modules/network/README.md).
 
 ## Base de datos
 
@@ -112,7 +114,11 @@ completo (`DATABASE_URL`) en Secrets Manager. El detalle está en
   (sin permisos AWS por ahora). Coinciden con los permisos de `my-pets-ci`.
 - Secreto `${name}-app-secrets` con `JWT_SECRET` generado, y `GOOGLE_CLIENT_ID` /
   `GOOGLE_CLIENT_SECRET` vacíos para completar después.
-- La URL inicial de `APP_URL` y `FRONTEND_URL` apunta al DNS del ALB.
+- En staging `APP_URL` y `FRONTEND_URL` apuntan al DNS del ALB HTTP.
+- En prod CloudFront publica HTTPS con su dominio por defecto y origen HTTP al ALB; el ALB solo
+  acepta tráfico desde el prefix list de CloudFront y tiene `drop_invalid_header_fields = true`.
+  `APP_URL` y `FRONTEND_URL` apuntan a `https://<dominio-cloudfront>` (módulo
+  [`cloudfront`](modules/cloudfront/README.md)).
 - Detalle en [`modules/alb/README.md`](modules/alb/README.md) y
   [`modules/ecs/README.md`](modules/ecs/README.md).
 
