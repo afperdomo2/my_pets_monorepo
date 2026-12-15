@@ -99,8 +99,8 @@ completo (`DATABASE_URL`) en Secrets Manager. El detalle está en
 
 | Entorno | Cluster ECS | Servicios | CPU/memoria | Tareas | Logs | Imagen inicial |
 |---|---|---|---|---|---|---|
-| staging | `my-pets-staging` | `my-pets-staging-api`, `my-pets-staging-web` | `256` / `512` | 1 por servicio | 7 días | `496b790` |
-| prod | `my-pets-prod` | `my-pets-prod-api`, `my-pets-prod-web` | `512` / `1024` | 2 por servicio | 30 días | `5f8ef7b` |
+| staging | `my-pets-staging` | `my-pets-staging-api`, `my-pets-staging-web` | `256` / `512` | 1 por servicio | 7 días | `a17c624` |
+| prod | `my-pets-prod` | `my-pets-prod-api`, `my-pets-prod-web` | `512` / `1024` | 2 por servicio | 30 días | `a17c624` |
 
 - ALB HTTP :80 en subredes públicas: `/` → target group web (puerto 80) y `/api/*` → target group
   api (puerto 8080). Health checks `/` y `/health`.

@@ -62,7 +62,7 @@ module "ecs" {
   ecs_security_group_id       = module.network.ecs_security_group_id
   api_repository_url          = module.ecr_api.repository_url
   web_repository_url          = module.ecr_web.repository_url
-  image_tag                   = "496b790"
+  image_tag                   = "a17c624"
   db_secret_arn               = module.rds.db_secret_arn
   app_url                     = "http://${module.alb.alb_dns_name}"
   frontend_url                = "http://${module.alb.alb_dns_name}"
