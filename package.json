@@ -9,6 +9,7 @@
     "dev:api": "make dev-api",
     "build:api": "make build-api",
     "test:api": "make test-api",
+    "test:web": "make test-web",
     "bundle-size": "node scripts/check-bundle-size.mjs",
     "prepare": "lefthook install"
   },

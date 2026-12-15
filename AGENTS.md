@@ -72,11 +72,12 @@ Usar **siempre** para librerías nuevas o dudas de API:
 |---|---|
 | `pnpm dev` | Vite dev server `:3000` (proxy `/api/*` → `:8080`) |
 | `pnpm type-check` | `vue-tsc --build` (**obligatorio** tras cambios `.ts`/`.vue`) |
+| `pnpm test` | Vitest (lógica pura, entorno node sin jsdom) |
 | `pnpm lint` | `run-s lint:*` (oxlint primero, eslint después) |
 | `pnpm build` | `run-p type-check "build-only"` |
 
 Atajos desde la raíz (Makefile): `make dev-web`, `make build-web`, `make lint-web`,
-`make type-check-web` (delegan en `pnpm --filter web`).
+`make type-check-web` y `make test-web` (delegan en `pnpm --filter web`).
 
 ### Raíz
 
@@ -171,7 +172,8 @@ Los repo tests solo se ejecutan si cambió algún `gorm_repo.go`. Config: `lefth
 
 ### Frontend
 
-Vitest no configurado.
+Vitest configurado para lógica pura (`pnpm --filter web test`); tests colocalizados en
+`apps/web/src/utils/*.test.ts` (entorno `node`, sin jsdom).
 
 ## Docker Compose
 

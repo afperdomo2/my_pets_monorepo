@@ -20,7 +20,7 @@ COMPOSE      = docker compose -f $(COMPOSE_FILE)
 TEST_FLAGS   ?= -v
 
 .PHONY: help dev-api build-api test-api test-api-integration seed-dev lint-api tidy swag clean \
-        dev-web build-web lint-web type-check-web \
+        dev-web build-web lint-web type-check-web test-web \
         docker-dev docker-down docker-logs \
         tf-fmt tf-validate tf-bootstrap-plan tf-bootstrap-apply \
         tf-plan-staging tf-apply-staging tf-destroy-staging \
@@ -90,6 +90,9 @@ lint-web: ## Oxlint + ESLint del frontend
 
 type-check-web: ## Chequeo de tipos con vue-tsc
 	@pnpm --filter web type-check
+
+test-web: ## Tests unitarios del frontend (Vitest, lógica pura)
+	@pnpm --filter web test
 
 ##@ Docker
 

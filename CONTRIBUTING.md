@@ -48,6 +48,7 @@ ejecutan los checks que correspondan según los archivos modificados:
 | `test-api-integration` | `apps/api/**/gorm_repo.go` |
 | `lint-web` | `apps/web/**/*.{ts,vue}` |
 | `type-check` | `apps/web/**/*.{ts,vue}` |
+| `test-web` | `apps/web/**/*.{ts,vue}` |
 | `lint-terraform` | `infra/terraform/**/*.{tf,tfvars}` |
 
 Si un hook falla, corregí el problema antes de commitear. No uses `--no-verify` salvo una
@@ -113,7 +114,7 @@ gh pr create --base develop --head main \
 | Check | Qué valida | Dónde corre |
 |---|---|---|
 | `backend` | `go vet` + tests de handler/unit con `-race` + `govulncheck` informativo | `develop` y `main` |
-| `frontend` | lint + type-check + build + presupuesto de bundle | `develop` y `main` |
+| `frontend` | lint + type-check + test + build + presupuesto de bundle | `develop` y `main` |
 | `gitleaks` | Escaneo de secretos en el historial | `develop` y `main` |
 | `only-from-develop` | El PR a `main` viene de `develop` | solo `main` |
 
@@ -158,10 +159,12 @@ make test-api-integration     # repo tests con Postgres (Docker, ~5 min)
 ```bash
 pnpm --filter web lint
 pnpm --filter web type-check
+pnpm --filter web test
 pnpm --filter web build
 ```
 
 El type-check es **obligatorio** después de cambios en `.ts`/`.vue`; no alcanza con el linter.
+Los tests de lógica pura del frontend corren con Vitest (`src/utils/*.test.ts`, entorno `node`).
 
 ## 🧱 Convenciones
 
@@ -207,8 +210,8 @@ Un cambio se considera terminado cuando cumple todo lo aplicable a su alcance:
 - [ ] Tiene tests para la lógica nueva o modificada (handler/unit en backend; lógica pura en
   frontend cuando aplique).
 - [ ] `make test-api` y `make lint-api` pasan en verde (backend).
-- [ ] `pnpm --filter web lint`, `pnpm --filter web type-check` y `pnpm --filter web build` pasan en
-  verde (frontend).
+- [ ] `pnpm --filter web lint`, `pnpm --filter web type-check`, `pnpm --filter web test` y
+  `pnpm --filter web build` pasan en verde (frontend).
 - [ ] Si se creó, modificó o eliminó un endpoint, se regeneró Swagger con `make swag`.
 - [ ] La documentación afectada quedó actualizada (`README`, `docs/`, `RUNBOOK.md`, ADR si cambia
   una decisión).
@@ -224,7 +227,7 @@ Un cambio se considera terminado cuando cumple todo lo aplicable a su alcance:
 
 - [ ] El PR apunta a `develop` (salvo la promoción `develop → main`).
 - [ ] `make test-api` en verde.
-- [ ] `pnpm --filter web lint` y `pnpm --filter web type-check` en verde.
+- [ ] `pnpm --filter web lint`, `pnpm --filter web type-check` y `pnpm --filter web test` en verde.
 - [ ] La lógica nueva trae tests.
 - [ ] Actualicé la documentación afectada.
 - [ ] Si toqué infraestructura, revisé `terraform plan`.

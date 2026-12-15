@@ -241,9 +241,10 @@ Detalle de state remoto, credenciales y buenas prácticas: [`infra/terraform/REA
 | `pnpm build` | Build producción |
 | `pnpm lint` | Oxlint + ESLint |
 | `pnpm type-check` | `vue-tsc --build` |
+| `pnpm test` | Vitest (lógica pura, sin jsdom) |
 
 También disponible desde la raíz vía Makefile: `make dev-web`, `make build-web`,
-`make lint-web` y `make type-check-web` (delegan en `pnpm --filter web`).
+`make lint-web`, `make type-check-web` y `make test-web` (delegan en `pnpm --filter web`).
 
 ### 📦 Raíz del monorepo
 
@@ -313,7 +314,7 @@ protección: [`docs/github/workflows.md`](docs/github/workflows.md).
 | [`terraform-prod.yml`](.github/workflows/terraform-prod.yml) | Push a `main` o manual | `infra/terraform/**`, workflow |
 
 - Backend: `go vet` + `go test -race` (handler + unit, sin Docker) + `govulncheck` informativo.
-- Frontend: `pnpm install` → `lint` → `type-check` → `build` → presupuesto de bundle (300 KB gzip).
+- Frontend: `pnpm install` → `lint` → `type-check` → `test` → `build` → presupuesto de bundle (300 KB gzip).
 - Security: `gitleaks` escanea secretos en el historial de git.
 - Branch guard: un PR a `main` solo puede venir de `develop`.
 - Dependabot: **solo alertas de seguridad**. No abre PRs ni ramas; las correcciones se hacen a mano
@@ -337,6 +338,7 @@ Al hacer `git commit`, se ejecutan validaciones según los archivos modificados:
 | `test-api-integration` | `apps/api/**/gorm_repo.go` |
 | `lint-web` | `apps/web/**/*.{ts,vue}` |
 | `type-check` | `apps/web/**/*.{ts,vue}` |
+| `test-web` | `apps/web/**/*.{ts,vue}` |
 | `lint-terraform` | `infra/terraform/**/*.{tf,tfvars}` |
 
 Config: [`lefthook.yml`](lefthook.yml)

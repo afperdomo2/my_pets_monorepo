@@ -52,7 +52,7 @@
 ## 🧪 5. Testing
 
 - [ ] 🟢 Tests de componentes críticos — los que sostienen la navegación y los formularios.
-- [ ] 🟢 Tests de lógica pura — utils, hooks y transformaciones sin renderizar.
+- [x] 🟢 Tests de lógica pura — utils, hooks y transformaciones sin renderizar.
 - [ ] 🔵 Tests de integración de flujos — Testing Library sobre el comportamiento del usuario.
 - [ ] 🔵 E2E de los 3 flujos principales — Playwright con datos controlados.
 - [ ] 🔵 Mocks de red deterministas — MSW en vez de depender de una API real.
@@ -86,7 +86,7 @@
 ## ⚙️ 8. Build, CI/CD y despliegue
 
 - [x] 🟢 Build reproducible — versión de runtime y gestor de paquetes fijadas.
-- [ ] 🟢 CI: lint + typecheck + tests + build — cada push se valida solo.
+- [x] 🟢 CI: lint + typecheck + tests + build — cada push se valida solo.
 - [ ] 🔵 Preview deploy por PR — revisar la UI antes de mergear.
 - [x] 🔵 Variables por entorno — sin secretos en el repo ni en el bundle.
 - [ ] 🔵 Rollback y cache invalidation — volver atrás sin usuarios con assets viejos.
