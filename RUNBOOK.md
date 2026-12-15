@@ -375,6 +375,15 @@ pnpm --filter web type-check
 
 > No actives automated security fixes: volvería a crear ramas y PRs automáticos.
 
+### 3.11 Alarmas y dashboard de CloudWatch
+
+- Dashboard: consola CloudWatch → Dashboards → `my-pets-staging` o `my-pets-prod`.
+- Topic SNS: `my-pets-<env>-alarms`; confirmar el email de suscripción la primera vez.
+- Alarmas principales: CPU/memoria de ECS, 5xx del ALB, hosts no saludables de los target groups y
+  CPU/espacio libre de RDS.
+- Ante una alarma, revisar el dashboard y los logs `/ecs/my-pets-<env>-api` y
+  `/ecs/my-pets-<env>-web`; el presupuesto mensual se consulta en AWS Budgets.
+
 ## 4. Comandos de rescate
 
 ```bash
@@ -456,7 +465,9 @@ Reglas:
   - Pausar/destruir prod cuando no se use.
   - Mantener retención de logs baja (7–30 días).
   - Revisar imágenes y snapshots viejos.
-- `TODO` Fase 2: agregar un presupuesto con alarma en Terraform.
+- Presupuesto en AWS Budgets: `my-pets-monthly-budget`, límite **$25 USD/mes** (account-wide, creado solo desde prod).
+  - Avisos al 50%, 80% y 100% real y 100% proyectado a los emails de `TF_ALARM_EMAILS`.
+  - Ajustar el límite con `monthly_budget_usd` en prod y aplicar Terraform.
 
 ## 8. Mantenimiento del runbook
 

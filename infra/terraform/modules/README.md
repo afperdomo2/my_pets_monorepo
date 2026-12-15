@@ -1,8 +1,8 @@
 # Módulos Terraform
 
-`ecr`, `network`, `rds`, `alb` y `ecs` están implementados (subfases 2.3–2.6). El resto se
-incorpora en 2.7 y 5. Cada módulo debe ser reutilizable entre staging y prod, recibir el entorno
-por variable y no declarar providers.
+`ecr`, `network`, `rds`, `alb`, `ecs` y `observability` están implementados (subfases 2.3–2.7).
+El módulo `cloudfront` se incorpora en la Fase 5. Cada módulo debe ser reutilizable entre staging y
+prod, recibir el entorno por variable y no declarar providers.
 
 | Módulo | Responsabilidad | Subfase |
 |---|---|---|
@@ -11,7 +11,7 @@ por variable y no declarar providers.
 | `rds` | PostgreSQL 16, subnet group privado, Secrets Manager | 2.5 ✅ |
 | `ecs` | Cluster, task definitions, services y CloudWatch Logs | 2.6 ✅ |
 | `alb` | ALB, target groups y listener rules | 2.6 ✅ |
-| `observability` | Alarmas CloudWatch y presupuesto | 2.7 |
+| `observability` | Alarmas CloudWatch, dashboard, SNS y presupuesto | 2.7 ✅ |
 | `cloudfront` | Distribución HTTPS sin dominio propio (prod) | 5 |
 
 El usuario IAM de CI se creó manualmente en 2.2; no vive en un módulo Terraform.

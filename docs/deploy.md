@@ -8,6 +8,7 @@ promoción a `main`, aprobación de producción y despliegue en prod.
 >
 > - Gobierno de ramas, PRs, checks obligatorios y protección: [`github/workflows.md`](github/workflows.md).
 > - Arquitectura AWS detallada: [`architecture.md`](architecture.md) y [`architecture-staging.md`](architecture-staging.md).
+> - Usuarios, policies y permisos de AWS: [`aws/iam.md`](aws/iam.md).
 > - Operación, incidentes y recuperación: [`../RUNBOOK.md`](../RUNBOOK.md).
 > - Infraestructura y comandos de Terraform: [`../infra/terraform/README.md`](../infra/terraform/README.md).
 > - Diagramas y convenciones visuales: [`diagrams/style.md`](diagrams/style.md).
@@ -23,6 +24,7 @@ promoción a `main`, aprobación de producción y despliegue en prod.
 | Staging 2.4–2.6 | Aplicado en AWS | Red, RDS, Secrets Manager, ALB, ECS Fargate, roles IAM y logs; aplicación accesible por ALB |
 | Deploy automático a ECS | Operativo (Fase 4) | `deploy-staging.yml` y `deploy-prod.yml` publican en ECR y actualizan task definitions y servicios ECS; prod requiere aprobación del environment `production` |
 | Producción | Aplicado en AWS | Red, RDS, Secrets Manager, ALB, ECS Fargate (2 tareas por servicio), roles IAM y logs; aplicación accesible por ALB |
+| Observabilidad 2.7 | Implementado | Módulo `observability`: SNS por email, alarmas CloudWatch, dashboard por entorno y presupuesto mensual de $25 USD |
 | CloudFront prod | Pendiente Fase 5 | HTTPS con dominio por defecto de CloudFront |
 | Google OAuth | Pendiente de credenciales | Campos vacíos en `my-pets-<env>-app-secrets` |
 
@@ -263,6 +265,7 @@ y variables de repositorio están disponibles para todos los jobs del repositori
 | `TF_PROJECT_NAME` | `my-pets` | Prefijo de recursos |
 | `TF_OWNER` | `afperdomo2` | Tags de Terraform |
 | `TF_REPOSITORY` | `afperdomo2/my_pets_monorepo` | Tags de Terraform |
+| `TF_ALARM_EMAILS` | `["alvarado0925@gmail.com"]` | JSON array de emails para SNS y Budgets |
 
 **Environments:**
 
@@ -278,13 +281,16 @@ y variables de repositorio están disponibles para todos los jobs del repositori
 | `my-pets-ci` | Build/push a ECR y deploy a ECS (registrar task definitions y actualizar servicios) | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` |
 | `my-pets-tf-ci` | `terraform plan` / `apply` de staging y prod | `TF_AWS_ACCESS_KEY_ID` / `TF_AWS_SECRET_ACCESS_KEY` |
 
-Los usuarios son distintos a propósito: el usuario de aplicación no tiene permisos para modificar
-red, IAM, RDS o el state de Terraform. La policy de `my-pets-tf-ci` está acotada a los recursos
-`my-pets-*`, a la región `us-east-2` y al bucket de state.
+Los usuarios son distintos a propósito por mínimo privilegio: el usuario de aplicación solo puede
+publicar imágenes y actualizar servicios ECS, mientras que el de Terraform administra red, RDS,
+IAM, state y observabilidad. Las policies de `my-pets-tf-ci` están separadas en
+`my-pets-tf-ci-policy`, `my-pets-tf-ci-elb-policy` y `my-pets-tf-ci-observability-policy` para no
+superar el límite de 6144 caracteres de IAM.
 
 Las access keys están fuera del repositorio. La copia local de la clave de Terraform se guarda en
 `/home/felipe/Descargas/my-pets-tf-ci-access-key.json` con permisos `600` y no debe commitearse ni
-compartirse.
+compartirse. El detalle de permisos, rotación y el equivalente en un entorno real (OIDC/Identity
+Center/stack de bootstrap) está en [`aws/iam.md`](aws/iam.md).
 
 ### Cuándo mover un valor a environment
 
@@ -309,8 +315,8 @@ deployment**. Se pueden migrar a environment más adelante sin cambiar los workf
 | Lock | `use_lockfile = true` | `use_lockfile = true` |
 | Root module | `infra/terraform/environments/staging` | `infra/terraform/environments/prod` |
 
-Módulos actuales: `ecr`, `network`, `rds`, `alb` y `ecs`. `observability` y `cloudfront` están
-previstos para fases posteriores.
+Módulos actuales: `ecr`, `network`, `rds`, `alb`, `ecs` y `observability`. `cloudfront` está
+previsto para la Fase 5.
 
 ### Variables de Terraform
 
@@ -322,9 +328,24 @@ previstos para fases posteriores.
 | `environment` | Fijo por workflow | `staging` o `prod` |
 | `owner` | `vars.TF_OWNER` | Tags |
 | `repository` | `vars.TF_REPOSITORY` | Tags |
+| `alarm_emails` | `vars.TF_ALARM_EMAILS` (JSON array) | Emails de SNS y presupuesto |
+| `monthly_budget_usd` | Default `25` en prod | Límite mensual del presupuesto account-wide |
 
 Los workflows generan `terraform.tfvars` en el runner. En local se copia
 `terraform.tfvars.example` a `terraform.tfvars`; el archivo real está ignorado por Git.
+
+### Observabilidad y presupuesto
+
+- Cada entorno crea el topic SNS `my-pets-<env>-alarms` y suscribe los emails de `alarm_emails`.
+  Hay que confirmar el correo de suscripción de SNS la primera vez.
+- Dashboard de CloudWatch: `my-pets-staging` y `my-pets-prod` (consola CloudWatch → Dashboards).
+- Alarmas: CPU/memoria de ECS, 5xx del ALB, hosts no saludables de los target groups y CPU/espacio
+  libre de RDS. Todas publican en el topic SNS del entorno.
+- Presupuesto mensual account-wide `my-pets-monthly-budget` de **$25 USD**, creado solo desde prod,
+  con avisos al 50%, 80% y 100% real y 100% proyectado. Se configura con
+  `monthly_budget_usd` (default `25`).
+- Las variables de email viven en GitHub (`TF_ALARM_EMAILS`, JSON array) y en los
+  `terraform.tfvars` reales ignorados por Git.
 
 ### Flujo Terraform en CI
 
@@ -368,10 +389,9 @@ contenedor al arrancar la tarea.
 
 ## Pendientes y próximos pasos
 
-1. Implementar 2.7: alarmas y presupuesto.
-2. Preparar CloudFront en Fase 5; al pasar a plan Paid, subir RDS de prod a `db.t4g.small` y 7 días de backup.
-3. Completar credenciales de Google OAuth en `my-pets-<env>-app-secrets`.
-4. Decidir si `terraform-plan` será required check o quedará informativo.
+1. Preparar CloudFront en Fase 5; al pasar a plan Paid, subir RDS de prod a `db.t4g.small` y 7 días de backup.
+2. Completar credenciales de Google OAuth en `my-pets-<env>-app-secrets`.
+3. Decidir si `terraform-plan` será required check o quedará informativo.
 
 ## Fuentes canónicas
 

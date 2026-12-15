@@ -15,7 +15,7 @@ cuenta `537695480579`). El pipeline global de despliegue está en [`deploy.md`](
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/architecture-staging-detail-dark.png">
-  <img src="diagrams/architecture-staging-detail.png" alt="Detalle de staging: AWS Cloud us-east-2 con VPC 10.20.0.0/16 en 2 AZ; subred pública con ALB HTTP y NAT Gateway; subred privada con ECS Fargate web/api y RDS PostgreSQL; Internet Gateway, VPC Endpoint S3, ECR, Secrets Manager, CloudWatch Logs, roles IAM de ECS y GitHub Actions publicando imágenes en ECR.">
+  <img src="diagrams/architecture-staging-detail.png" alt="Detalle de staging: AWS Cloud us-east-2 con VPC 10.20.0.0/16 en 2 AZ; subred pública con ALB HTTP y NAT Gateway; subred privada con ECS Fargate web/api y RDS PostgreSQL; Internet Gateway, VPC Endpoint S3, ECR, Secrets Manager, roles IAM de ECS, bloque punteado de observabilidad y costos (CloudWatch logs · alarmas · dashboard → SNS → email) y GitHub Actions publicando imágenes en ECR.">
 </picture>
 
 *Fuente editable: [`diagrams/architecture-staging-detail.html`](diagrams/architecture-staging-detail.html)
@@ -327,7 +327,10 @@ por lo que no hace falta modificar el usuario de CI para 2.6.
 | Driver de logs | `awslogs` desde las task definitions, prefijos `api` y `web` |
 | RDS logs | Exportación de `postgresql` y `upgrade` a CloudWatch Logs |
 | ALB access logs | No habilitados por ahora |
-| Alarmas / presupuesto | Se agregan en la subfase 2.7 (`observability`) |
+| Topic SNS | `my-pets-staging-alarms` con una suscripción por cada email de `alarm_emails` |
+| Alarmas | CPU/memoria ECS (API/web), 5xx ELB/target del ALB, hosts no saludables de API/web, CPU y espacio libre de RDS |
+| Dashboard | `my-pets-staging` con widgets de ALB, ECS y RDS |
+| Presupuesto | No en staging: el presupuesto account-wide `my-pets-monthly-budget` se crea solo en prod |
 
 ## Terraform
 
@@ -341,7 +344,7 @@ por lo que no hace falta modificar el usuario de CI para 2.6.
 | Cuenta | `537695480579` (`allowed_account_ids`) |
 | Backend | S3 `afperdomo-my-pets-tfstate`, key `staging/terraform.tfstate`, `encrypt = true`, `use_lockfile = true` |
 | Tags comunes | `Project=my-pets`, `Environment=staging`, `ManagedBy=terraform`, `Owner=afperdomo2`, `Repository=afperdomo2/my_pets_monorepo` |
-| Variables (`tfvars`) | `aws_region`, `aws_account_id`, `project_name`, `environment`, `owner`, `repository`; el `terraform.tfvars` real está ignorado por git |
+| Variables (`tfvars`) | `aws_region`, `aws_account_id`, `project_name`, `environment`, `owner`, `repository`, `alarm_emails`; el `terraform.tfvars` real está ignorado por git |
 
 ### Módulos
 
@@ -352,6 +355,7 @@ por lo que no hace falta modificar el usuario de CI para 2.6.
 | `rds` | 2.5 | DB subnet group, `random_password`, RDS PostgreSQL 16, secreto `DATABASE_URL` |
 | `alb` | 2.6 | ALB, target groups web/api, listener HTTP :80, regla `/api/*` |
 | `ecs` | 2.6 | Cluster, roles IAM, secreto de app, log groups, task definitions y servicios Fargate |
+| `observability` | 2.7 | Topic SNS, suscripciones de email, alarmas CloudWatch y dashboard (el presupuesto se crea en prod) |
 
 Detalle de cada módulo en [`infra/terraform/modules/`](../infra/terraform/modules/) y comandos en
 [`infra/terraform/README.md`](../infra/terraform/README.md).
@@ -364,6 +368,7 @@ Además de los IDs de red y RDS, el root module expone:
 - `ecs_cluster_name`, `ecs_cluster_arn`, `ecs_api_service_name`, `ecs_web_service_name` (2.6, al aplicar)
 - `ecs_api_log_group_name`, `ecs_web_log_group_name` (2.6, al aplicar)
 - `app_secret_arn`, `app_secret_name` (2.6, al aplicar)
+- `alarm_topic_arn`, `alarm_topic_name`, `cloudwatch_dashboard_name`, `alarm_names`, `budget_name` (2.7; `budget_name` es null en staging)
 - `db_instance_id`, `db_address`, `db_endpoint`, `db_port`, `db_name`, `db_username`,
   `db_secret_arn`, `db_secret_name`, `db_subnet_group_name`
 - `vpc_id`, `vpc_cidr`, `public_subnet_ids`, `private_subnet_ids`, `alb_security_group_id`,
@@ -390,8 +395,7 @@ Además de los IDs de red y RDS, el root module expone:
 ## Próximos pasos
 
 1. Recrear los entornos con Terraform cuando se vayan a usar y validar el deploy automático a ECS.
-2. Implementar 2.7: alarmas y presupuesto.
-3. Preparar CloudFront en Fase 5; al pasar a plan Paid, subir RDS de prod a `db.t4g.small` y 7 días
+2. Preparar CloudFront en Fase 5; al pasar a plan Paid, subir RDS de prod a `db.t4g.small` y 7 días
    de backup.
 
 Volver al resumen de entornos: [`architecture.md`](architecture.md).

@@ -103,10 +103,10 @@ my_pets_monorepo/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-prod-detail-dark.png">
-  <img src="docs/diagrams/architecture-prod-detail.png" alt="Detalle de producción: usuario → CloudFront HTTPS → ALB HTTP origin en subred pública con NAT Gateway; subred privada con ECS Fargate web/api (2 tareas cada uno) y RDS PostgreSQL; Internet Gateway, VPC Endpoint S3, ECR, Secrets Manager, CloudWatch Logs, roles IAM de ECS y GitHub Actions publicando imágenes en ECR.">
+  <img src="docs/diagrams/architecture-prod-detail.png" alt="Detalle de producción: usuario → CloudFront HTTPS → ALB HTTP origin en subred pública con NAT Gateway; subred privada con ECS Fargate web/api (2 tareas cada uno) y RDS PostgreSQL; Internet Gateway, VPC Endpoint S3, ECR, Secrets Manager, roles IAM de ECS, bloque punteado de observabilidad y costos (CloudWatch logs · alarmas · dashboard → SNS → email y AWS Budgets → email) y GitHub Actions publicando imágenes en ECR.">
 </picture>
 
-En **prod**, CloudFront entrega HTTPS sin dominio propio y reenvía por HTTP al ALB; el ALB enruta `/` a ECS web y `/api/*` a ECS api. La API habla con RDS PostgreSQL en subred privada, ECS sale a internet por NAT Gateway, usa Secrets Manager para sus secretos, escribe logs en CloudWatch y el tráfico a S3 usa un Gateway Endpoint. GitHub Actions publica las imágenes en ECR.
+En **prod**, CloudFront entrega HTTPS sin dominio propio y reenvía por HTTP al ALB; el ALB enruta `/` a ECS web y `/api/*` a ECS api. La API habla con RDS PostgreSQL en subred privada, ECS sale a internet por NAT Gateway, usa Secrets Manager para sus secretos, escribe logs en CloudWatch y el tráfico a S3 usa un Gateway Endpoint. Un bloque punteado de observabilidad y costos muestra CloudWatch, SNS y email, más AWS Budgets hacia email. GitHub Actions publica las imágenes en ECR.
 
 En **local** con `pnpm dev`, Vite sirve la SPA en `:3000` y hace proxy de `/api/*` a la API en `:8080`; con `make docker-dev`, el stack completo se levanta en Docker Compose. En **staging** se usa la misma topología que prod pero con ALB HTTP directo, sin CloudFront.
 

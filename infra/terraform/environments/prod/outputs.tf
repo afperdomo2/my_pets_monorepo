@@ -212,3 +212,28 @@ output "app_secret_name" {
   description = "Nombre del secreto de Secrets Manager de la app de prod."
   value       = module.ecs.app_secret_name
 }
+
+output "alarm_topic_arn" {
+  description = "ARN del topic SNS de alarmas de prod."
+  value       = module.observability.alarm_topic_arn
+}
+
+output "alarm_topic_name" {
+  description = "Nombre del topic SNS de alarmas de prod."
+  value       = module.observability.alarm_topic_name
+}
+
+output "cloudwatch_dashboard_name" {
+  description = "Nombre del dashboard de CloudWatch de prod."
+  value       = module.observability.dashboard_name
+}
+
+output "alarm_names" {
+  description = "Nombres de las alarmas de CloudWatch de prod."
+  value       = module.observability.alarm_names
+}
+
+output "budget_name" {
+  description = "Nombre del presupuesto mensual account-wide de AWS Budgets."
+  value       = module.observability.budget_name
+}

@@ -2,9 +2,10 @@
 
 Entorno de producción de My Pets. Se despliega desde `main` con promoción desde `develop`.
 
-> **Alcance actual (2.6):** provider, backend remoto, tags, ECR, red, RDS PostgreSQL 16 con su
-> secreto `DATABASE_URL`, ALB HTTP, cluster ECS Fargate (api + web), secretos de aplicación y
-> CloudWatch Logs. La observabilidad, CloudFront y el endurecimiento se agregan en 2.7 y la Fase 5.
+> **Alcance actual (2.7):** provider, backend remoto, tags, ECR, red, RDS PostgreSQL 16 con su
+> secreto `DATABASE_URL`, ALB HTTP, cluster ECS Fargate (api + web), secretos de aplicación,
+> CloudWatch Logs, alarmas, dashboard, topic SNS, suscripciones de email y presupuesto mensual de
+> AWS Budgets. CloudFront y el endurecimiento se agregan en la Fase 5.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../../../docs/diagrams/architecture-prod-detail-dark.png">
@@ -95,6 +96,20 @@ Los servicios ECS se crean con Terraform; cada merge a `main` publica nuevas im�
 actualiza automáticamente la task definition y el servicio ECS con el SHA del commit, con
 aprobación del environment `production` (ver [`docs/deploy.md`](../../../../docs/deploy.md)).
 
+## Observabilidad y presupuesto
+
+| Recurso | Valor |
+|---|---|
+| Topic SNS | `my-pets-prod-alarms` |
+| Suscripciones | Una por cada email de `alarm_emails` (requiere confirmar el correo) |
+| Alarmas | CPU/memoria ECS, 5xx ALB, hosts no saludables y CPU/espacio libre RDS |
+| Dashboard | `my-pets-prod` en CloudWatch → Dashboards |
+| Presupuesto | `my-pets-monthly-budget`, account-wide, `monthly_budget_usd = 25` por defecto |
+| Notificaciones | 50%, 80% y 100% real; 100% proyectado |
+
+El presupuesto es account-wide: se crea una sola vez desde prod (`create_budget = true`) y staging
+no lo duplica. Al pasar a plan Paid se puede ajustar `monthly_budget_usd` o filtrar por tag.
+
 ## Variables
 
 | Variable | Tipo | Default | Valor en prod | Descripción |
@@ -105,6 +120,8 @@ aprobación del environment `production` (ver [`docs/deploy.md`](../../../../doc
 | `environment` | string | — | `prod` | Entorno; solo `staging` o `prod` |
 | `owner` | string | `afperdomo2` | `afperdomo2` | Owner para tags |
 | `repository` | string | `afperdomo2/my_pets_monorepo` | igual | Repositorio de origen para tags |
+| `alarm_emails` | list(string) | `[]` | email real en `terraform.tfvars` | Emails suscriptos a SNS y al presupuesto |
+| `monthly_budget_usd` | number | `25` | `25` | Límite mensual account-wide en USD |
 
 `terraform.tfvars` está **ignorado por git**. Se versiona solo `terraform.tfvars.example`:
 
@@ -159,7 +176,8 @@ protección primero. El ALB tiene `deletion_protection = true`; habrá que desac
 | 2.4 | VPC, subredes, NAT Gateway, S3 Gateway Endpoint, security groups ✅ |
 | 2.5 | RDS PostgreSQL, Secrets Manager ✅ |
 | 2.6 | ECS Fargate, ALB, CloudWatch Logs ✅ |
-| 5 | CloudFront, alarmas y backups de producción |
+| 2.7 | SNS, alarmas CloudWatch, dashboard y presupuesto mensual ✅ |
+| 5 | CloudFront, endurecimiento y backups de producción |
 
 El detalle de state, credenciales y convenciones está en
 [`../../README.md`](../../README.md).

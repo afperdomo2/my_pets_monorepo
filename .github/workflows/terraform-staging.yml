@@ -57,6 +57,7 @@ jobs:
           environment    = "staging"
           owner          = "${{ vars.TF_OWNER }}"
           repository     = "${{ vars.TF_REPOSITORY }}"
+          alarm_emails   = ${{ vars.TF_ALARM_EMAILS || '[]' }}
           EOF
 
       - name: Terraform init

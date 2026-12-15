@@ -1,5 +1,5 @@
-# Red, RDS, ECR, ALB y ECS de prod.
-# La observabilidad, CloudFront y el endurecimiento se agregan en 2.7 y 5.
+# Red, RDS, ECR, ALB, ECS y observabilidad de prod.
+# CloudFront y el endurecimiento se agregan en la Fase 5.
 
 module "network" {
   source = "../../modules/network"
@@ -75,4 +75,23 @@ module "ecs" {
   memory                      = 1024
   log_retention_days          = 30
   secret_recovery_window_days = 7
+}
+
+module "observability" {
+  source = "../../modules/observability"
+
+  name                            = local.name_prefix
+  aws_region                      = var.aws_region
+  alarm_emails                    = var.alarm_emails
+  ecs_cluster_name                = module.ecs.cluster_name
+  ecs_api_service_name            = module.ecs.api_service_name
+  ecs_web_service_name            = module.ecs.web_service_name
+  alb_arn_suffix                  = module.alb.alb_arn_suffix
+  alb_api_target_group_arn_suffix = module.alb.api_target_group_arn_suffix
+  alb_web_target_group_arn_suffix = module.alb.web_target_group_arn_suffix
+  db_identifier                   = module.rds.db_identifier
+
+  create_budget    = true
+  budget_name      = "${var.project_name}-monthly-budget"
+  budget_limit_usd = var.monthly_budget_usd
 }

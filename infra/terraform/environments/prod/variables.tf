@@ -51,3 +51,27 @@ variable "repository" {
   type        = string
   default     = "afperdomo2/my_pets_monorepo"
 }
+
+variable "alarm_emails" {
+  description = "Emails que reciben alertas de CloudWatch y del presupuesto."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition = alltrue([
+      for email in var.alarm_emails : can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", email))
+    ])
+    error_message = "alarm_emails debe contener direcciones de email válidas."
+  }
+}
+
+variable "monthly_budget_usd" {
+  description = "Límite mensual en USD del presupuesto account-wide de AWS Budgets."
+  type        = number
+  default     = 25
+
+  validation {
+    condition     = var.monthly_budget_usd > 0
+    error_message = "monthly_budget_usd debe ser mayor que 0."
+  }
+}

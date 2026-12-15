@@ -3,9 +3,10 @@
 Entorno de integración de My Pets. Se despliega desde `develop` y se puede destruir después de
 probar para ahorrar crédito.
 
-> **Alcance actual (2.6):** provider, backend remoto, tags, ECR, red, RDS PostgreSQL 16 con su
-> secreto `DATABASE_URL`, ALB HTTP, cluster ECS Fargate (api + web), secretos de aplicación y
-> CloudWatch Logs. La observabilidad y alarmas se agregan en la subfase 2.7.
+> **Alcance actual (2.7):** provider, backend remoto, tags, ECR, red, RDS PostgreSQL 16 con su
+> secreto `DATABASE_URL`, ALB HTTP, cluster ECS Fargate (api + web), secretos de aplicación,
+> CloudWatch Logs, alarmas, dashboard, topic SNS y suscripciones de email. El presupuesto mensual
+> es account-wide y se crea solo en prod.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../../../docs/diagrams/architecture-staging-detail-dark.png">
@@ -94,6 +95,16 @@ Los servicios ECS se crean con Terraform; cada merge a `develop` publica nuevas 
 actualiza automáticamente la task definition y el servicio ECS con el SHA del commit (ver
 [`docs/deploy.md`](../../../../docs/deploy.md)).
 
+## Observabilidad
+
+| Recurso | Valor |
+|---|---|
+| Topic SNS | `my-pets-staging-alarms` |
+| Suscripciones | Una por cada email de `alarm_emails` (requiere confirmar el correo) |
+| Alarmas | CPU/memoria ECS, 5xx ALB, hosts no saludables y CPU/espacio libre RDS |
+| Dashboard | `my-pets-staging` en CloudWatch → Dashboards |
+| Presupuesto | No en staging; el presupuesto account-wide se crea desde prod |
+
 ## Variables
 
 | Variable | Tipo | Default | Valor en staging | Descripción |
@@ -104,6 +115,7 @@ actualiza automáticamente la task definition y el servicio ECS con el SHA del c
 | `environment` | string | — | `staging` | Entorno; solo `staging` o `prod` |
 | `owner` | string | `afperdomo2` | `afperdomo2` | Owner para tags |
 | `repository` | string | `afperdomo2/my_pets_monorepo` | igual | Repositorio de origen para tags |
+| `alarm_emails` | list(string) | `[]` | emails reales en `terraform.tfvars` | Emails suscriptos a SNS (y al presupuesto en prod) |
 
 `terraform.tfvars` está **ignorado por git**. Se versiona solo `terraform.tfvars.example`:
 
@@ -154,6 +166,7 @@ que no haya un deploy en curso.
 | 2.4 | VPC, subredes, NAT Gateway, S3 Gateway Endpoint, security groups ✅ |
 | 2.5 | RDS PostgreSQL, Secrets Manager ✅ |
 | 2.6 | ECS Fargate, ALB, CloudWatch Logs ✅ |
+| 2.7 | SNS, alarmas CloudWatch y dashboard (sin presupuesto) ✅ |
 
 El detalle de state, credenciales y convenciones está en
 [`../../README.md`](../../README.md).

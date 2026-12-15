@@ -21,7 +21,11 @@ El repositorio usa dos generadores:
 Cada HTML es autocontenido: fuentes, iconos y estilos van embebidos como data URIs. El tema oscuro
 se renderiza con `data-theme="dark"` sobre el mismo HTML; no hay una fuente oscura separada.
 
-Los PNG se generan con Chromium headless a 2x:
+Los PNG se generan con Chromium/Playwright a 2x capturando **solo el diagrama** (el `.canvas` de
+stack-diagram o el `<svg>` de Diagram Design), nunca una captura del viewport completo de la página.
+El encabezado y el lede siguen presentes en el HTML, pero no se incluyen en el PNG; así los cambios
+de texto fuera del diagrama no recortan la parte inferior. Para el tema oscuro se usa
+`data-theme="dark"` en stack-diagram o el archivo `-dark.html` en Diagram Design. Tamaños:
 
 - Local: **2000×1080** (`1000×540`).
 - Staging, prod y flujos CI/CD: **2560×1440** (`1280×720`).
@@ -47,9 +51,13 @@ stack-diagram.
   Google OAuth); RDS solo recibe tráfico desde ECS por `5432`.
 - Las aristas internas de AWS usan `class="aws"` y el arrowhead abierto; las de deploy, `aws dash`.
 - No se usa leyenda para las aristas AWS.
-- Los diagramas detallados de staging y prod agregan Secrets Manager, CloudWatch Logs, roles IAM de
-  ECS, tag SHA de ECR y la flecha `web S3` hacia el VPC Endpoint. El de prod suma CloudFront
-  (`HTTPS edge`) fuera de la VPC, `origin HTTP` hacia el ALB, tareas `x2` y logs de 30 días.
+- Los diagramas detallados de staging y prod agregan Secrets Manager, CloudWatch (logs · alarmas ·
+  dashboard), roles IAM de ECS, tag SHA de ECR, la flecha `web S3` hacia el VPC Endpoint y un bloque
+  punteado `Observabilidad y costos` dentro de AWS Cloud, separado del flujo de request, con
+  CloudWatch → SNS → Email (prod suma AWS Budgets → Email). No hay nodo SQS: las alarmas notifican
+  por SNS y el presupuesto por AWS Budgets.
+- El detalle de prod suma CloudFront (`HTTPS edge`) fuera de la VPC, `origin HTTP` hacia el ALB,
+  tareas `x2` y logs de 30 días; su lede menciona observabilidad y presupuesto.
 - Las reglas exactas de SGs quedan en `docs/architecture-staging.md` para no saturar el dibujo.
 
 ## Flujos de ramas y CI/CD (Diagram Design)

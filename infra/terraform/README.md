@@ -9,7 +9,7 @@ regiones).
 infra/terraform/
 ├── bootstrap/state/             # Bucket S3 de state (se ejecuta una vez)
 │   └── README.md
-├── modules/                     # Módulos reutilizables: ecr, network, rds, alb, ecs
+├── modules/                     # Módulos reutilizables: ecr, network, rds, alb, ecs, observability
 └── environments/
     ├── staging/
     │   ├── README.md
@@ -18,7 +18,7 @@ infra/terraform/
     │   ├── versions.tf          # Versiones de Terraform y provider
     │   ├── variables.tf
     │   ├── locals.tf
-    │   ├── main.tf              # Recursos del entorno (red + RDS + ECR + ALB + ECS en 2.6)
+    │   ├── main.tf              # Recursos del entorno (red + RDS + ECR + ALB + ECS + observabilidad)
     │   ├── outputs.tf
     │   ├── terraform.tfvars.example
     │   └── .terraform.lock.hcl
@@ -31,8 +31,8 @@ Cada entorno es un **root module independiente**. No se usan workspaces: el stat
 directorio y por key de S3.
 
 Los `terraform.tfvars` reales están ignorados por git; se versionan solo los `.example`. Los
-`.example` usan placeholders: copialos a `terraform.tfvars` y reemplazá `aws_account_id` y
-`state_bucket_name` por los valores reales de tu cuenta. El state del bootstrap es local
+`.example` usan placeholders: copialos a `terraform.tfvars` y reemplazá `aws_account_id`,
+`state_bucket_name` y `alarm_emails` por los valores reales de tu cuenta. El state del bootstrap es local
 (`bootstrap/state/terraform.tfstate`, ignorado) porque todavía no existe el bucket que va a crear.
 
 ## State remoto
@@ -116,6 +116,18 @@ completo (`DATABASE_URL`) en Secrets Manager. El detalle está en
 - Detalle en [`modules/alb/README.md`](modules/alb/README.md) y
   [`modules/ecs/README.md`](modules/ecs/README.md).
 
+## Observabilidad y presupuesto
+
+El módulo [`observability`](modules/observability/README.md) agrega por entorno:
+
+- Topic SNS `${name}-alarms` con suscripciones de email desde `alarm_emails` (array en `tfvars`).
+- Alarmas de CloudWatch para ECS (CPU y memoria), ALB (5xx del ELB, 5xx de targets y hosts no
+  saludables) y RDS (CPU y espacio libre).
+- Dashboard de CloudWatch `${name}` con widgets de ALB, ECS y RDS.
+- Presupuesto mensual account-wide `my-pets-monthly-budget` de **$25 USD** (variable
+  `monthly_budget_usd` en prod), con notificaciones al 50%, 80% y 100% real y 100% proyectado.
+  Se crea solo desde prod (`create_budget = true`); staging no lo duplica.
+
 ## Comandos por entorno
 
 ```bash
@@ -189,5 +201,6 @@ eval "$(aws configure export-credentials --format env)"
 aws sts get-caller-identity
 ```
 
-No se guardan access keys en el repositorio. El usuario de CI `my-pets-ci` se crea en 2.2 y se
-configura como GitHub Secret, no como archivo local.
+No se guardan access keys en el repositorio. Los usuarios `my-pets-ci` (ECR/ECS) y
+`my-pets-tf-ci` (Terraform) se crean en el bootstrap y se configuran como GitHub Secrets. El
+detalle de permisos y policies está en [`../../docs/aws/iam.md`](../../docs/aws/iam.md).
