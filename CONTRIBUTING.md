@@ -183,7 +183,7 @@ El type-check es **obligatorio** después de cambios en `.ts`/`.vue`; no alcanza
 ## 🗄️ Base de datos
 
 - GORM `AutoMigrate` corre al iniciar la API (`internal/database/`).
-- En local podés usar el Postgres de `docker-compose.local.yml` o uno propio.
+- En local podés usar el Postgres de `docker-compose.prod.yml` o uno propio.
 - No ejecutes migraciones destructivas contra staging/prod sin backup y ventana acordada.
 - Datos de prueba: ver `FAKE_DATA.md` (ignorado por git).
 

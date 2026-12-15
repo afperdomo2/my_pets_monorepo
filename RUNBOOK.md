@@ -164,7 +164,7 @@ Local:
 
 ```bash
 make docker-logs
-docker compose -f docker-compose.local.yml logs -f api
+docker compose -f docker-compose.prod.yml logs -f api
 ```
 
 AWS (`TODO` Fase 3):
@@ -242,8 +242,8 @@ pnpm --filter web type-check
 ls -la .env apps/api/.env
 
 # 2. ¿Postgres está sano?
-docker compose -f docker-compose.local.yml ps
-docker compose -f docker-compose.local.yml logs db
+docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml logs db
 
 # 3. ¿El puerto está ocupado?
 ss -ltnp | grep 8080
@@ -416,9 +416,9 @@ pnpm --filter web type-check
 pnpm --filter web build
 
 # --- Docker local ---
-docker compose -f docker-compose.local.yml ps
-docker compose -f docker-compose.local.yml logs -f
-docker compose -f docker-compose.local.yml down
+docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml logs -f
+docker compose -f docker-compose.prod.yml down
 
 # --- AWS (TODO Fase 2+) ---
 aws sts get-caller-identity
@@ -432,7 +432,7 @@ aws rds describe-db-instances --region us-east-2
 ### Local
 
 ```bash
-docker compose -f docker-compose.local.yml exec -T db \
+docker compose -f docker-compose.prod.yml exec -T db \
   pg_dump -U my_pets_user my_pets > backup.sql
 ```
 

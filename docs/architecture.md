@@ -82,7 +82,6 @@ my_pets_monorepo/
 ├── docs/           # Documentación (api, web, github, adr, diagrams)
 ├── infra/terraform/    # Infraestructura AWS: staging y prod
 ├── docker-compose.prod.yml  # Stack local tipo producción
-├── docker-compose.aws.yml   # Legado: deploy EC2 con imágenes de ECR
 ├── Makefile        # Comandos Go, frontend, Docker y Terraform
 ├── package.json    # pnpm workspaces root + Turborepo
 ├── pnpm-workspace.yaml
@@ -196,10 +195,7 @@ Comandos: [`../infra/terraform/README.md`](../infra/terraform/README.md). README
 
 `docker-compose.prod.yml` define un stack local tipo producción: `db` (Postgres 16-alpine), `api`
 (build multi-stage con `Dockerfile.prod`) y `web` (build con `Dockerfile.prod` + nginx). `web`
-publica el puerto `80`; `api` y `db` quedan en la red interna. Se usará para pruebas locales; en AWS
+publica el puerto `80`; `api` y `db` quedan en la red interna. Se usa para pruebas locales; en AWS
 staging/prod se usa ECS + RDS, no Compose.
-
-`docker-compose.aws.yml` es el flujo legado de EC2 con imágenes de ECR. Se retira cuando ECS esté
-validado (Fase 6).
 
 En desarrollo, Vite corre en `:3000` y hace proxy de `/api/*` a la API en `:8080`.

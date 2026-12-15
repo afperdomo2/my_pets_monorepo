@@ -37,8 +37,7 @@ help: ## Mostrar esta ayuda (target por defecto)
 	@printf "  %-22s %s\n" "TEST_FLAGS" "Flags extra para go test (actual: $(TEST_FLAGS))"
 	@printf "  %-22s %s\n" "TF_DIR" "Directorio Terraform (actual: $(TF_DIR))"
 	@printf "\nEjemplos:\n"
-	@printf "  make test-api TEST_FLAGS=\"-run TestLogin -v\"\n"
-	@printf "  make docker-dev COMPOSE_FILE=docker-compose.aws.yml\n\n"
+	@printf "  make test-api TEST_FLAGS=\"-run TestLogin -v\"\n\n"
 
 ##@ Backend (Go)
 

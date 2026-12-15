@@ -78,10 +78,9 @@ my_pets_monorepo/
 │   ├── library-vetting.md   # Checklist para nuevas librerías
 │   └── rules.md             # Reglas del proyecto
 ├── infra/terraform/         # Terraform: staging y prod
-├── scripts/                 # build-and-push.sh
+├── scripts/                 # Utilidades de CI (check-bundle-size.mjs)
 ├── AGENTS.md                # Guía para agentes IA
 ├── docker-compose.prod.yml  # Producción local (build multi-stage)
-├── docker-compose.aws.yml   # AWS EC2 (imágenes desde ECR)
 ├── lefthook.yml             # Pre-commit hooks
 ├── Makefile                 # Comandos de backend y Docker
 ├── .env.example             # Variables de entorno
@@ -172,90 +171,17 @@ docker compose -f docker-compose.prod.yml down
 
 ---
 
-## ☁️ AWS EC2 con ECR
+## ☁️ AWS (Terraform + ECS Fargate + RDS)
 
-> **Nota:** esta sección describe el despliegue anterior en EC2. El proyecto está migrando a
-> **Terraform + ECS Fargate + RDS**; la infraestructura nueva vive en
-> [`infra/terraform/`](infra/terraform/) y se implementa por fases. La sección queda como referencia
-> del flujo manual anterior hasta completar la Fase 6.
+El despliegue en AWS usa **Terraform + ECS Fargate + RDS**, no Docker Compose ni EC2. Los
+workflows de GitHub Actions publican las imágenes por SHA en ECR y actualizan las task definitions
+y servicios ECS: staging desde `develop` y prod desde `main` con aprobación del environment
+`production`. En prod, CloudFront publica por HTTPS delante del ALB.
 
-Deploy en un EC2 usando imágenes pre-construidas desde Amazon ECR.
-**No se compila en el servidor** — se evita el OOM por RAM limitada (t3.micro).
-
-### 📋 Prerrequisitos
-
-| Recurso | Descripción |
-|---|---|
-| Repos ECR | `my-pets-api` y `my-pets-web` creados en AWS |
-| GitHub Secrets | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` |
-| EC2 | Docker instalado y autenticado contra ECR |
-
-**Ruta:** Settings → Secrets and variables → Actions → Repository secrets (la pestaña por defecto, no "Environment secrets").
-
-```bash
-# Crear repos en ECR (una vez)
-aws ecr create-repository --repository-name my-pets-api
-aws ecr create-repository --repository-name my-pets-web
-```
-
-### 🏗️ Build & push manual
-
-Desde tu máquina local (no en EC2):
-
-```bash
-export AWS_ACCOUNT_ID=123456789012
-export AWS_REGION=us-east-1
-export IMAGE_TAG=$(git rev-parse --short HEAD)
-
-bash scripts/build-and-push.sh
-```
-
-Esto construye las imágenes, las tagea con el SHA del commit + `latest`, y las sube a ECR.
-
-### 🤖 CI/CD automático
-
-Los workflows [`deploy-staging.yml`](.github/workflows/deploy-staging.yml) y
-[`deploy-prod.yml`](.github/workflows/deploy-prod.yml) construyen y publican imágenes con tag SHA en
-ECR y actualizan las task definitions y servicios ECS: staging desde `develop` y prod desde `main`
-con aprobación del environment `production`.
-
-### 🚀 Deploy en EC2
-
-```bash
-# 1. Configurar variables
-cp .env.example .env
-# Editar POSTGRES_PASSWORD, JWT_SECRET, APP_URL, FRONTEND_URL
-# y AWS_ACCOUNT_ID, AWS_REGION
-# APP_URL=http://<ip-publica-ec2>
-# FRONTEND_URL=http://<ip-publica-ec2>
-
-# 2. Cargar variables y autenticar contra ECR
-set -a; . ./.env; set +a
-aws ecr get-login-password --region "$AWS_REGION" \
-  | docker login --username AWS --password-stdin \
-      "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
-
-# 3. Descargar última versión y levantar
-docker compose -f docker-compose.aws.yml pull
-docker compose -f docker-compose.aws.yml up -d
-```
-
-### ⏪ Rollback
-
-Si una versión falla, volvés al SHA anterior:
-
-```bash
-IMAGE_TAG=sha-anterior docker compose -f docker-compose.aws.yml pull
-IMAGE_TAG=sha-anterior docker compose -f docker-compose.aws.yml up -d
-```
-
-### 📦 Servicios
-
-| Servicio | Imagen | Expuesto |
-|---|---|---|
-| `db` | `postgres:16-alpine` (Docker Hub) | Solo red interna |
-| `api` | ECR `my-pets-api` | Solo red interna |
-| `web` | ECR `my-pets-web` | Puerto `80` en el host |
+- Arquitectura: [`docs/architecture.md`](docs/architecture.md)
+- Pipeline de despliegue: [`docs/deploy.md`](docs/deploy.md)
+- Infraestructura: [`infra/terraform/README.md`](infra/terraform/README.md)
+- Operación y rollback: [`RUNBOOK.md`](RUNBOOK.md)
 
 ---
 
@@ -287,8 +213,7 @@ Ver detalle en [`docs/api/commands.md`](docs/api/commands.md).
 | `make docker-down` | Detener y eliminar los contenedores |
 | `make docker-logs` | Seguir logs de los servicios |
 
-Se puede usar otro compose con `COMPOSE_FILE`, por ejemplo:
-`make docker-dev COMPOSE_FILE=docker-compose.aws.yml`.
+El compose por defecto es `docker-compose.prod.yml`; se puede cambiar con `COMPOSE_FILE`.
 
 ### ☁️ Terraform (desde la raíz)
 
@@ -446,8 +371,6 @@ Config: [`lefthook.yml`](lefthook.yml)
 | [`docs/rules.md`](docs/rules.md) | Reglas del proyecto |
 | [`docs/library-vetting.md`](docs/library-vetting.md) | Checklist para nuevas librerías |
 | [`AGENTS.md`](AGENTS.md) | Guía para agentes IA |
-| [`docker-compose.aws.yml`](docker-compose.aws.yml) | Deploy EC2 con ECR |
-| [`scripts/build-and-push.sh`](scripts/build-and-push.sh) | Build + push local a ECR |
 | [`.github/workflows/deploy-staging.yml`](.github/workflows/deploy-staging.yml) | Build + push a ECR y deploy a ECS de staging |
 | [`.github/workflows/deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Build + push a ECR y deploy a ECS de prod |
 

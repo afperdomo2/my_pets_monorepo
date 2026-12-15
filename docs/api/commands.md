@@ -24,7 +24,7 @@ Los comandos `make` se ejecutan desde la **raíz del monorepo**. Los comandos `g
 | `make docker-down` | Detener y eliminar contenedores |
 | `make docker-logs` | Seguir logs de los servicios |
 
-Usar otro compose: `make docker-dev COMPOSE_FILE=docker-compose.aws.yml`.
+El compose por defecto es `docker-compose.prod.yml`; se puede cambiar con `COMPOSE_FILE`.
 
 ## Tests
 
