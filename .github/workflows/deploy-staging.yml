@@ -64,6 +64,8 @@ jobs:
           context: .
           file: apps/api/Dockerfile.aws
           push: true
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
           tags: |
             ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_API_REPOSITORY }}:${{ env.IMAGE_TAG }}
 
@@ -73,6 +75,8 @@ jobs:
           context: .
           file: apps/web/Dockerfile.prod
           push: true
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
           tags: |
             ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_WEB_REPOSITORY }}:${{ env.IMAGE_TAG }}
 

@@ -66,8 +66,8 @@
 - [ ] 🔵 OIDC del CI al cloud — credenciales temporales, sin claves fijas.
 - [x] 🔵 Aprobación manual en prod — staging va solo; prod espera.
 - [x] 🔵 Rollback documentado — volver atrás, y probarlo alguna vez. _(RUNBOOK §2.7 y docs/deploy §7; circuit breaker de ECS con rollback automático)_
-- [ ] 🔵 Conventional Commits + releases — versión y changelog automáticos.
-- [ ] 🟣 Caché de dependencias y capas — CI más rápido.
+- [x] 🔵 Conventional Commits + releases — versión y changelog automáticos. _(release-please en release.yml)_
+- [x] 🟣 Caché de dependencias y capas — CI más rápido. _(cache de Go/pnpm y cache GHA de capas Docker)_
 - [ ] 🟣 SBOM y firma de imagen — qué lleva y quién la construyó.
 
 ## 🔐 5. Seguridad (DevSecOps)
