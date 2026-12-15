@@ -103,19 +103,19 @@ Prueban los **queries reales** contra PostgreSQL usando `testcontainers-go`.
 | [`health`](/apps/api/internal/domain/health/) | 3 | — | — | **3** |
 | [`health_catalog`](/apps/api/internal/domain/health_catalog/) | 23 | — | 7 | **30** |
 | [`health_record`](/apps/api/internal/domain/health_record/) | 19 | — | 8 | **27** |
-| [`middleware`](/apps/api/internal/middleware/) | — | 15 | — | **15** |
+| [`middleware`](/apps/api/internal/middleware/) | — | 18 | — | **18** |
 | [`medication`](/apps/api/internal/domain/medication/) | 20 | 7 | — | **27** |
-| [`pet`](/apps/api/internal/domain/pet/) | 14 | 40 | 11 | **65** |
+| [`pet`](/apps/api/internal/domain/pet/) | 14 | 40 | 12 | **66** |
 | [`report`](/apps/api/internal/domain/report/) | 6 | 12 | 3 | **21** |
 | [`server`](/apps/api/internal/server/) | — | 6 | — | **6** |
 | [`setup`](/apps/api/internal/domain/setup/) | 9 | — | — | **9** |
 | [`user`](/apps/api/internal/domain/user/) | 21 | — | 11 | **32** |
-| [`vaccine_application`](/apps/api/internal/domain/vaccine_application/) | 20 | — | 8 | **28** |
+| [`vaccine_application`](/apps/api/internal/domain/vaccine_application/) | 21 | — | 8 | **29** |
 | [`validation`](/apps/api/internal/validation/) | — | 9 | — | **9** |
 | [`weight`](/apps/api/internal/domain/weight/) | 13 | — | — | **13** |
-| **Total** | **223** | **104** | **60** | **387** |
+| **Total** | **224** | **107** | **61** | **392** |
 
-> Conteo por caso de prueba (incluye subtests de tablas): `make test-api` ejecuta 327 y `make test-api-integration` 387.
+> Conteo por caso de prueba (incluye subtests de tablas): `make test-api` ejecuta 331 y `make test-api-integration` 392.
 
 ```text
 📈 Cobertura por tipo:

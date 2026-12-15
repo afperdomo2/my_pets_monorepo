@@ -260,3 +260,27 @@ func (r *gormRepo) CountByOwner(ctx context.Context, userID string) (int64, erro
 	}
 	return count, nil
 }
+
+func (r *gormRepo) CountByOwners(ctx context.Context, ownerIDs []string) (map[string]int64, error) {
+	counts := make(map[string]int64, len(ownerIDs))
+	if len(ownerIDs) == 0 {
+		return counts, nil
+	}
+
+	var rows []struct {
+		UserID string
+		Count  int64
+	}
+	if err := r.db.WithContext(ctx).
+		Model(&models.Pet{}).
+		Select("user_id, COUNT(*) AS count").
+		Where("user_id IN ?", ownerIDs).
+		Group("user_id").
+		Scan(&rows).Error; err != nil {
+		return nil, fmt.Errorf("pet.CountByOwners: %w", err)
+	}
+	for _, row := range rows {
+		counts[row.UserID] = row.Count
+	}
+	return counts, nil
+}

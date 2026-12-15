@@ -12,7 +12,7 @@ import (
 	"github.com/my-pets/api/internal/validation"
 )
 
-type PetCountFn func(ctx context.Context, ownerID string) (int64, error)
+type PetCountsFn func(ctx context.Context, ownerIDs []string) (map[string]int64, error)
 
 type UserWithPetCount struct {
 	models.User
@@ -21,13 +21,13 @@ type UserWithPetCount struct {
 
 // Handler holds the dependencies for user HTTP handlers.
 type Handler struct {
-	repo       Repository
-	petCountFn PetCountFn
+	repo        Repository
+	petCountsFn PetCountsFn
 }
 
 // NewHandler constructs a Handler with the given Repository.
-func NewHandler(repo Repository, petCountFn PetCountFn) *Handler {
-	return &Handler{repo: repo, petCountFn: petCountFn}
+func NewHandler(repo Repository, petCountsFn PetCountsFn) *Handler {
+	return &Handler{repo: repo, petCountsFn: petCountsFn}
 }
 
 // parseID extracts and validates the :id path parameter.
@@ -89,12 +89,20 @@ func (h *Handler) GetUsers(c *gin.Context) {
 		return
 	}
 
+	userIDs := make([]string, len(users))
+	for i, u := range users {
+		userIDs[i] = u.ID
+	}
+	petCounts, err := h.petCountsFn(c.Request.Context(), userIDs)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch users"})
+		return
+	}
 	usersWithCount := make([]UserWithPetCount, len(users))
 	for i, u := range users {
-		petCount, _ := h.petCountFn(c.Request.Context(), u.ID)
 		usersWithCount[i] = UserWithPetCount{
 			User:     u,
-			PetCount: petCount,
+			PetCount: petCounts[u.ID],
 		}
 	}
 
@@ -144,10 +152,14 @@ func (h *Handler) GetUser(c *gin.Context) {
 		return
 	}
 
-	petCount, _ := h.petCountFn(c.Request.Context(), u.ID)
+	petCounts, err := h.petCountsFn(c.Request.Context(), []string{u.ID})
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch user"})
+		return
+	}
 	userWithCount := UserWithPetCount{
 		User:     u,
-		PetCount: petCount,
+		PetCount: petCounts[u.ID],
 	}
 	c.JSON(http.StatusOK, gin.H{"data": userWithCount})
 }

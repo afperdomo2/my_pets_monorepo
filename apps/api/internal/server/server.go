@@ -186,10 +186,7 @@ func newRouter(cfg *config.Config, db *gorm.DB) *gin.Engine {
 		domainPet.RegisterRoutes(protected, petHandler)
 
 		// User domain
-		petCountFn := func(ctx context.Context, ownerID string) (int64, error) {
-			return petRepo.CountByOwner(ctx, ownerID)
-		}
-		userHandler := domainUser.NewHandler(userRepo, petCountFn)
+		userHandler := domainUser.NewHandler(userRepo, petRepo.CountByOwners)
 		domainUser.RegisterRoutes(protected, userHandler)
 
 		// Health catalog domain (solo usuario sistema para mutaciones)

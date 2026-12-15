@@ -214,3 +214,32 @@ func TestGormRepo_CountByOwner(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, int64(0), count)
 }
+
+func TestGormRepo_CountByOwners(t *testing.T) {
+	db, cleanup := testutil.NewPostgres(t)
+	defer cleanup()
+
+	userID := uid(11)
+	otherID := uid(12)
+	seedUser(t, db, userID, "CountOwner", "countowner@test.com")
+	seedUser(t, db, otherID, "CountOther", "countother@test.com")
+
+	for _, p := range []models.Pet{
+		{ID: uid(71), UserID: userID, Name: "One", Species: "dog"},
+		{ID: uid(72), UserID: userID, Name: "Two", Species: "cat"},
+		{ID: uid(73), UserID: otherID, Name: "Three", Species: "bird"},
+	} {
+		require.NoError(t, db.Create(&p).Error)
+	}
+
+	repo := NewGormRepo(db)
+	counts, err := repo.CountByOwners(context.Background(), []string{userID, otherID, uid(13)})
+	require.NoError(t, err)
+	require.Equal(t, int64(2), counts[userID])
+	require.Equal(t, int64(1), counts[otherID])
+	require.Equal(t, int64(0), counts[uid(13)])
+
+	empty, err := repo.CountByOwners(context.Background(), nil)
+	require.NoError(t, err)
+	require.Empty(t, empty)
+}

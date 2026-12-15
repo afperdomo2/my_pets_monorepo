@@ -52,6 +52,12 @@ func (m *mockRepo) CountByOwner(ctx context.Context, ownerID string) (int64, err
 	return args.Get(0).(int64), args.Error(1)
 }
 
+func (m *mockRepo) CountByOwners(ctx context.Context, ownerIDs []string) (map[string]int64, error) {
+	args := m.Called(ctx, ownerIDs)
+	counts, _ := args.Get(0).(map[string]int64)
+	return counts, args.Error(1)
+}
+
 type mockUserRepo struct {
 	mock.Mock
 }

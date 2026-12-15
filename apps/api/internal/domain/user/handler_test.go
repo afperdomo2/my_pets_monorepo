@@ -90,15 +90,15 @@ func setupGin() (*gin.Context, *httptest.ResponseRecorder) {
 }
 
 type userTestCase struct {
-	name     string
-	method   string
-	path     string
-	body     string
-	ownerID  string
-	isSystem bool
+	name      string
+	method    string
+	path      string
+	body      string
+	ownerID   string
+	isSystem  bool
 	urlParams gin.Params
-	setup    func(*mockRepo)
-	check    func(*testing.T, *httptest.ResponseRecorder)
+	setup     func(*mockRepo)
+	check     func(*testing.T, *httptest.ResponseRecorder)
 }
 
 func routeFromPath(path string) string {
@@ -114,17 +114,19 @@ func (tc *userTestCase) exec(t *testing.T) {
 	t.Helper()
 
 	m := new(mockRepo)
-	petCountFn := func(_ context.Context, userID string) (int64, error) {
-		switch userID {
-		case "user-1":
-			return 3, nil
-		case "user-2":
-			return 0, nil
-		default:
-			return 0, nil
+	petCountsFn := func(_ context.Context, userIDs []string) (map[string]int64, error) {
+		counts := make(map[string]int64, len(userIDs))
+		for _, userID := range userIDs {
+			switch userID {
+			case "user-1":
+				counts[userID] = 3
+			default:
+				counts[userID] = 0
+			}
 		}
+		return counts, nil
 	}
-	handler := NewHandler(m, petCountFn)
+	handler := NewHandler(m, petCountsFn)
 
 	c, w := setupGin()
 	c.Request = httptest.NewRequest(tc.method, tc.path, bytes.NewBufferString(tc.body))
@@ -217,11 +219,11 @@ func TestUserHandler(t *testing.T) {
 		},
 		// ── GET /users/:id ───────────────────────────────────────────
 		{
-			name:     "GetUser success",
-			method:   "GET",
-			path:     "/users/:id",
-			ownerID:  "admin-1",
-			isSystem: true,
+			name:      "GetUser success",
+			method:    "GET",
+			path:      "/users/:id",
+			ownerID:   "admin-1",
+			isSystem:  true,
 			urlParams: gin.Params{{Key: "id", Value: "user-1"}},
 			setup: func(m *mockRepo) {
 				m.On("GetByID", mock.Anything, "user-1").Return(defaultUser, nil)
@@ -235,23 +237,23 @@ func TestUserHandler(t *testing.T) {
 			},
 		},
 		{
-			name:     "GetUser forbidden (non-system)",
-			method:   "GET",
-			path:     "/users/:id",
-			ownerID:  "user-1",
-			isSystem: false,
+			name:      "GetUser forbidden (non-system)",
+			method:    "GET",
+			path:      "/users/:id",
+			ownerID:   "user-1",
+			isSystem:  false,
 			urlParams: gin.Params{{Key: "id", Value: "user-1"}},
-			setup:    func(_ *mockRepo) {},
+			setup:     func(_ *mockRepo) {},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
 				require.Equal(t, http.StatusForbidden, w.Code)
 			},
 		},
 		{
-			name:     "GetUser not found",
-			method:   "GET",
-			path:     "/users/:id",
-			ownerID:  "admin-1",
-			isSystem: true,
+			name:      "GetUser not found",
+			method:    "GET",
+			path:      "/users/:id",
+			ownerID:   "admin-1",
+			isSystem:  true,
 			urlParams: gin.Params{{Key: "id", Value: "user-404"}},
 			setup: func(m *mockRepo) {
 				m.On("GetByID", mock.Anything, "user-404").Return(models.User{}, ErrNotFound)
@@ -261,11 +263,11 @@ func TestUserHandler(t *testing.T) {
 			},
 		},
 		{
-			name:     "GetUser repo error",
-			method:   "GET",
-			path:     "/users/:id",
-			ownerID:  "admin-1",
-			isSystem: true,
+			name:      "GetUser repo error",
+			method:    "GET",
+			path:      "/users/:id",
+			ownerID:   "admin-1",
+			isSystem:  true,
 			urlParams: gin.Params{{Key: "id", Value: "user-1"}},
 			setup: func(m *mockRepo) {
 				m.On("GetByID", mock.Anything, "user-1").Return(models.User{}, errTest)
@@ -350,12 +352,12 @@ func TestUserHandler(t *testing.T) {
 		},
 		// ── PUT /users/:id ───────────────────────────────────────────
 		{
-			name:     "UpdateUser own profile",
-			method:   "PUT",
-			path:     "/users/:id",
-			body:     `{"name":"Updated","email":"updated@test.com"}`,
-			ownerID:  "user-1",
-			isSystem: false,
+			name:      "UpdateUser own profile",
+			method:    "PUT",
+			path:      "/users/:id",
+			body:      `{"name":"Updated","email":"updated@test.com"}`,
+			ownerID:   "user-1",
+			isSystem:  false,
 			urlParams: gin.Params{{Key: "id", Value: "user-1"}},
 			setup: func(m *mockRepo) {
 				m.On("Update", mock.Anything, "user-1", mock.MatchedBy(func(p UpdateUserPayload) bool {
@@ -367,12 +369,12 @@ func TestUserHandler(t *testing.T) {
 			},
 		},
 		{
-			name:     "UpdateUser system updates pet_limit",
-			method:   "PUT",
-			path:     "/users/:id",
-			body:     `{"name":"User","email":"user@test.com","pet_limit":10}`,
-			ownerID:  "admin-1",
-			isSystem: true,
+			name:      "UpdateUser system updates pet_limit",
+			method:    "PUT",
+			path:      "/users/:id",
+			body:      `{"name":"User","email":"user@test.com","pet_limit":10}`,
+			ownerID:   "admin-1",
+			isSystem:  true,
 			urlParams: gin.Params{{Key: "id", Value: "user-2"}},
 			setup: func(m *mockRepo) {
 				m.On("Update", mock.Anything, "user-2", mock.MatchedBy(func(p UpdateUserPayload) bool {
@@ -384,25 +386,25 @@ func TestUserHandler(t *testing.T) {
 			},
 		},
 		{
-			name:     "UpdateUser forbidden (different user, not system)",
-			method:   "PUT",
-			path:     "/users/:id",
-			body:     `{"name":"Hacker","email":"hacker@test.com"}`,
-			ownerID:  "user-1",
-			isSystem: false,
+			name:      "UpdateUser forbidden (different user, not system)",
+			method:    "PUT",
+			path:      "/users/:id",
+			body:      `{"name":"Hacker","email":"hacker@test.com"}`,
+			ownerID:   "user-1",
+			isSystem:  false,
 			urlParams: gin.Params{{Key: "id", Value: "user-2"}},
-			setup:    func(_ *mockRepo) {},
+			setup:     func(_ *mockRepo) {},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
 				require.Equal(t, http.StatusForbidden, w.Code)
 			},
 		},
 		{
-			name:     "UpdateUser not found",
-			method:   "PUT",
-			path:     "/users/:id",
-			body:     `{"name":"Ghost","email":"ghost@test.com"}`,
-			ownerID:  "user-404",
-			isSystem: true,
+			name:      "UpdateUser not found",
+			method:    "PUT",
+			path:      "/users/:id",
+			body:      `{"name":"Ghost","email":"ghost@test.com"}`,
+			ownerID:   "user-404",
+			isSystem:  true,
 			urlParams: gin.Params{{Key: "id", Value: "user-404"}},
 			setup: func(m *mockRepo) {
 				m.On("Update", mock.Anything, "user-404", mock.Anything).Return(models.User{}, ErrNotFound)
@@ -413,11 +415,11 @@ func TestUserHandler(t *testing.T) {
 		},
 		// ── DELETE /users/:id ────────────────────────────────────────
 		{
-			name:     "DeleteUser own profile (non-system)",
-			method:   "DELETE",
-			path:     "/users/:id",
-			ownerID:  "user-1",
-			isSystem: false,
+			name:      "DeleteUser own profile (non-system)",
+			method:    "DELETE",
+			path:      "/users/:id",
+			ownerID:   "user-1",
+			isSystem:  false,
 			urlParams: gin.Params{{Key: "id", Value: "user-1"}},
 			setup: func(m *mockRepo) {
 				m.On("GetByID", mock.Anything, "user-1").Return(models.User{ID: "user-1", Name: "User", IsSystemUser: false}, nil)
@@ -428,11 +430,11 @@ func TestUserHandler(t *testing.T) {
 			},
 		},
 		{
-			name:     "DeleteUser system user cannot delete system user",
-			method:   "DELETE",
-			path:     "/users/:id",
-			ownerID:  "admin-1",
-			isSystem: true,
+			name:      "DeleteUser system user cannot delete system user",
+			method:    "DELETE",
+			path:      "/users/:id",
+			ownerID:   "admin-1",
+			isSystem:  true,
 			urlParams: gin.Params{{Key: "id", Value: "admin-1"}},
 			setup: func(m *mockRepo) {
 				m.On("GetByID", mock.Anything, "admin-1").Return(models.User{ID: "admin-1", IsSystemUser: true}, nil)
@@ -442,23 +444,23 @@ func TestUserHandler(t *testing.T) {
 			},
 		},
 		{
-			name:     "DeleteUser forbidden (different user, not system)",
-			method:   "DELETE",
-			path:     "/users/:id",
-			ownerID:  "user-1",
-			isSystem: false,
+			name:      "DeleteUser forbidden (different user, not system)",
+			method:    "DELETE",
+			path:      "/users/:id",
+			ownerID:   "user-1",
+			isSystem:  false,
 			urlParams: gin.Params{{Key: "id", Value: "user-2"}},
-			setup:    func(_ *mockRepo) {},
+			setup:     func(_ *mockRepo) {},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
 				require.Equal(t, http.StatusForbidden, w.Code)
 			},
 		},
 		{
-			name:     "DeleteUser not found",
-			method:   "DELETE",
-			path:     "/users/:id",
-			ownerID:  "user-404",
-			isSystem: false,
+			name:      "DeleteUser not found",
+			method:    "DELETE",
+			path:      "/users/:id",
+			ownerID:   "user-404",
+			isSystem:  false,
 			urlParams: gin.Params{{Key: "id", Value: "user-404"}},
 			setup: func(m *mockRepo) {
 				m.On("GetByID", mock.Anything, "user-404").Return(models.User{}, ErrNotFound)
