@@ -150,6 +150,7 @@ func newRouter(cfg *config.Config, db *gorm.DB) *gin.Engine {
 	r.Use(gin.LoggerWithFormatter(requestLogFormatter))
 	r.Use(gin.Recovery())
 	r.Use(middleware.RequestID())
+	r.Use(middleware.SecurityHeaders())
 	r.Use(middleware.CORS(cfg.FrontendURL))
 
 	// Health checks (no versioning prefix)

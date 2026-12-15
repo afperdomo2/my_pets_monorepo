@@ -78,7 +78,7 @@
 - [ ] 🔵 Trivy — CVEs en la imagen y en las dependencias.
 - [ ] 🔵 SAST — CodeQL, Semgrep o gosec sobre el código.
 - [x] 🔵 Mínimo privilegio — solo lo necesario, nada de admin.
-- [ ] 🔵 Headers de seguridad — HSTS, CSP y nosniff.
+- [x] 🔵 Headers de seguridad — HSTS, CSP y nosniff. _(HSTS vía CloudFront en prod; CSP y nosniff en API y nginx)_
 - [ ] 🔵 Access token corto + refresh rotativo — revocable al reuso.
 - [ ] 🔵 RBAC/ABAC — permisos en cada endpoint, no en el frontend.
 - [ ] 🔵 OWASP API Top 10 — checklist antes de cerrar el proyecto.

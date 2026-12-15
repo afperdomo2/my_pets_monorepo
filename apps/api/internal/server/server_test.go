@@ -63,6 +63,21 @@ func TestNewRouter_AppliesCORSFromConfig(t *testing.T) {
 	require.Equal(t, "http://localhost:3000", w.Header().Get("Access-Control-Allow-Origin"))
 }
 
+func TestNewRouter_SetsSecurityHeaders(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := newRouter(&config.Config{JWTSecret: "test-secret"}, nil)
+	req := httptest.NewRequest(http.MethodGet, "/health", nil)
+	w := httptest.NewRecorder()
+
+	r.ServeHTTP(w, req)
+
+	require.Equal(t, http.StatusOK, w.Code)
+	require.Equal(t, "nosniff", w.Header().Get("X-Content-Type-Options"))
+	require.Equal(t, "DENY", w.Header().Get("X-Frame-Options"))
+	require.Equal(t, "strict-origin-when-cross-origin", w.Header().Get("Referrer-Policy"))
+	require.NotEmpty(t, w.Header().Get("Content-Security-Policy"))
+}
+
 func TestServe_GracefulShutdownWaitsForInFlightRequest(t *testing.T) {
 	started := make(chan struct{})
 	release := make(chan struct{})

@@ -76,7 +76,7 @@
 
 - [x] 🟢 Sin secretos ni tokens en el bundle — todo lo que se envía al navegador es público.
 - [x] 🟢 Dependencias escaneadas — Dependabot alerts + `npm audit`; correcciones manuales en una rama normal.
-- [ ] 🔵 CSP y headers de seguridad — XSS mitigado desde la respuesta, no desde el componente.
+- [x] 🔵 CSP y headers de seguridad — XSS mitigado desde la respuesta, no desde el componente.
 - [x] 🔵 Sanitización de HTML y URLs — dangerouslySetInnerHTML solo con sanitizador.
 - [x] 🔵 Sesión en cookie httpOnly — no tokens de larga vida en localStorage.
 - [x] 🔵 Validación también en el servidor — el front valida por UX, no por seguridad.
