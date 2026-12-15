@@ -436,9 +436,16 @@ docker compose -f docker-compose.prod.yml exec -T db \
   pg_dump -U my_pets_user my_pets > backup.sql
 ```
 
-### RDS (`TODO` Fase 2)
+Prueba de restore local automatizada (verificada el 2026-12-15):
 
-- Backups automáticos configurados en Terraform (`backup_retention_period`).
+```bash
+./scripts/test-db-restore.sh
+```
+
+### RDS
+
+- Backups automáticos configurados en Terraform (`backup_retention_period = 1` en plan Free; 7 en Paid).
+- RPO objetivo actual: 24 h (plan Free); RTO objetivo: 1 h.
 - Antes de un cambio riesgoso, crear snapshot manual:
 
 ```bash
@@ -449,7 +456,7 @@ aws rds create-db-snapshot \
 ```
 
 - Restauración: crear una instancia desde el snapshot y actualizar el secreto `DATABASE_URL`.
-- Documentar el RTO/RPO real después de la Fase 5.
+- Tras cada restore real, actualizar este RUNBOOK con la fecha, duración y validaciones realizadas.
 
 ## 6. Secretos y rotación
 

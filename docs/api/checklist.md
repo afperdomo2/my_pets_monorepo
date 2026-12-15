@@ -139,9 +139,9 @@
 - [x] 🟢 Makefile o Taskfile — make test, make run, make deploy.
 - [x] 🔵 Pooling de conexiones — reutilizar, no abrir una por petición.
 - [x] 🔵 Prevención de N+1 — Preload/JOIN y verificar queries por request en los listados. _(GET /users usa CountByOwners en una consulta agregada; listados con Preload/JOIN)_
-- [ ] 🔵 Backup y restore probado — restaurar también se prueba.
+- [x] 🔵 Backup y restore probado — restaurar también se prueba. _(script scripts/test-db-restore.sh ejecutado; RPO/RTO en RUNBOOK §5)_
 - [ ] 🔵 Datos anonimizados — fuera de producción, nunca datos reales.
-- [ ] 🟣 Índices revisados — EXPLAIN ANALYZE a las consultas lentas.
+- [x] 🟣 Índices revisados — EXPLAIN ANALYZE a las consultas lentas. _(índices compuestos y guía EXPLAIN en docs/api/indices.md)_
 
 ## 🧰 11. Higiene del repositorio
 

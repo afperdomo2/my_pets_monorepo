@@ -40,8 +40,8 @@ type MedicationLog struct {
 	ID             string    `json:"id"              gorm:"primaryKey;type:uuid;default:gen_random_uuid()"`
 	MedicationID   string    `json:"medication_id"   gorm:"type:uuid;not null;uniqueIndex:idx_med_log_slot,priority:1;constraint:OnDelete:CASCADE"`
 	PetID          string    `json:"pet_id"          gorm:"type:uuid;not null;index;constraint:OnDelete:CASCADE"`
-	UserID         string    `json:"user_id"         gorm:"type:uuid;not null;index;constraint:OnDelete:CASCADE"`
-	ScheduledDate  time.Time `json:"scheduled_date"  gorm:"type:date;not null;uniqueIndex:idx_med_log_slot,priority:2"`
+	UserID         string    `json:"user_id"         gorm:"type:uuid;not null;index;index:idx_med_logs_user_date,priority:1;constraint:OnDelete:CASCADE"`
+	ScheduledDate  time.Time `json:"scheduled_date"  gorm:"type:date;not null;uniqueIndex:idx_med_log_slot,priority:2;index:idx_med_logs_user_date,priority:2"`
 	ScheduledTime  string    `json:"scheduled_time"  gorm:"type:varchar(5);not null;uniqueIndex:idx_med_log_slot,priority:3"`
 	Status         string    `json:"status"          gorm:"type:varchar(10);not null"`
 	AdministeredAt time.Time `json:"administered_at" gorm:"type:timestamptz;not null;default:now()"`
