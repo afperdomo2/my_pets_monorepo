@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { RouterView } from 'vue-router'
 import { IconDroplet, IconMenu2 } from '@tabler/icons-vue'
+import AppErrorBoundary from './AppErrorBoundary.vue'
 import AppSidebar from './AppSidebar.vue'
 
 const sidebarOpen = ref(false)
@@ -35,7 +36,9 @@ function closeSidebar() {
 
     <!-- Main content -->
     <main id="main-content" class="app-main" tabindex="-1">
-      <RouterView />
+      <AppErrorBoundary>
+        <RouterView />
+      </AppErrorBoundary>
     </main>
   </div>
 </template>

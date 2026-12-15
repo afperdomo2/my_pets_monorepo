@@ -11,6 +11,10 @@ import { useAuthStore } from '@/stores/auth'
 const app = createApp(App)
 const pinia = createPinia()
 
+app.config.errorHandler = (error, _instance, info) => {
+  console.error('[Vue] Error no capturado:', error, info)
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

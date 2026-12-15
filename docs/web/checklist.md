@@ -21,7 +21,7 @@
 - [x] 🔵 Estado explícito y sin duplicar — local para lo local, global solo para lo global.
 - [x] 🔵 Tipado estricto — TypeScript en modo strict y sin any en el contrato de props.
 - [x] 🔵 Rutas declarativas con lazy loading — cada ruta carga solo lo que necesita.
-- [ ] 🔵 Manejo de errores de render — error boundaries por sección, no una pantalla en blanco.
+- [x] 🔵 Manejo de errores de render — error boundaries por sección, no una pantalla en blanco.
 - [ ] 🟣 Feature flags — desacoplar despliegue de release.
 - [ ] 🟣 Design tokens compartidos — la misma fuente de verdad que el design system.
 - [ ] 🟣 SSR o SSG justificado — SEO o primera carga real, no por moda.
