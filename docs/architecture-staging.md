@@ -2,7 +2,7 @@
 
 Documento complementario de [`architecture.md`](architecture.md). Explica en detalle los recursos
 Terraform, los datos de configuración y los flujos del entorno **staging** en AWS (`us-east-2`,
-cuenta `537695480579`).
+cuenta `537695480579`). El pipeline global de despliegue está en [`deploy.md`](deploy.md).
 
 > **Estado actual (diciembre 2026)**
 >

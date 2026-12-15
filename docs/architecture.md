@@ -63,6 +63,7 @@ logs se retienen 30 días en CloudWatch. GitHub Actions publica las imágenes en
 | Logs | Consola / Docker | CloudWatch Logs | CloudWatch Logs |
 
 El estilo y las fuentes de los diagramas están en [`diagrams/style.md`](diagrams/style.md).
+El pipeline completo de despliegue y la configuración de GitHub están en [`deploy.md`](deploy.md).
 
 ## Estructura general
 

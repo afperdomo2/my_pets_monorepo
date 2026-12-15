@@ -18,6 +18,7 @@ Leé también:
 
 - [`README.md`](README.md) — arranque, arquitectura y comandos.
 - [`RUNBOOK.md`](RUNBOOK.md) — operación, deploy, rollback e incidentes.
+- [`docs/deploy.md`](docs/deploy.md) — pipeline completo, Terraform, GitHub Environments y secrets/variables.
 - [`AGENTS.md`](AGENTS.md) — guía compacta para agentes de IA.
 
 ## 🚀 Puesta en marcha
@@ -62,7 +63,8 @@ Hay dos ramas permanentes:
 </picture>
 
 *Fuente editable: [`docs/diagrams/gitflow.html`](docs/diagrams/gitflow.html). Detalle de checks y
-protección: [`docs/github/workflows.md`](docs/github/workflows.md).*
+protección: [`docs/github/workflows.md`](docs/github/workflows.md). Pipeline de despliegue:
+[`docs/deploy.md`](docs/deploy.md).*
 
 | Rama | Recibe cambios | Protección |
 |---|---|---|
@@ -115,7 +117,8 @@ gh pr create --base develop --head main \
 | `only-from-develop` | El PR a `main` viene de `develop` | solo `main` |
 
 Los checks de `backend` y `frontend` corren en **todos los PR** para que la protección de ramas
-no quede esperando un check que nunca se ejecutó.
+no quede esperando un check que nunca se ejecutó. `Terraform Plan` corre solo si cambia
+`infra/terraform/**` y hoy es informativo.
 
 ## 📝 Commits
 
@@ -189,6 +192,7 @@ El type-check es **obligatorio** después de cambios en `.ts`/`.vue`; no alcanza
 - `docs/api/`, `docs/web/`: convenciones y comandos por capa.
 - `docs/architecture.md`: arquitectura por entorno (local, staging, prod).
 - `docs/github/workflows.md`: flujo de ramas, checks, plantillas y protección.
+- `docs/deploy.md`: pipeline completo de despliegue y configuración de GitHub/Terraform.
 - `docs/adr/`: decisiones de arquitectura y proceso.
 - `docs/diagrams/`: diagramas editables y sus exports; el estilo está en `docs/diagrams/style.md`.
 - `RUNBOOK.md`: operación e incidentes.
@@ -228,22 +232,15 @@ Este repositorio usa **Dependabot solo para alertas**:
 
 ## 🚀 Releases y despliegue
 
-### Estado actual
+El pipeline completo —desde el commit local y Lefthook hasta staging y producción, incluyendo
+Terraform, GitHub Environments, secrets y variables— está en [`docs/deploy.md`](docs/deploy.md).
 
-- `deploy-staging.yml` construye y publica imágenes de staging en ECR al pushear a `develop`.
-- `deploy-prod.yml` construye y publica imágenes de prod en ECR al pushear a `main`.
-- El despliegue en ECS se implementa en la siguiente fase (ver `RUNBOOK.md`).
+Resumen:
 
-### Flujo objetivo
-
-| Rama | Entorno | Disparador |
-|---|---|---|
-| `develop` | Staging | merge de un PR a `develop` |
-| `main` | Prod | merge de `develop` a `main` + aprobación |
-
-- No se despliega desde ramas de trabajo.
-- El deploy de prod requiere que el PR `develop → main` esté en verde y aprobado.
-- Si un deploy falla, seguí el procedimiento de rollback del `RUNBOOK.md`.
+- `develop` dispara build/push a ECR staging y apply de Terraform staging.
+- `main` dispara build/push a ECR prod y Terraform prod con aprobación del environment `production`.
+- El deploy automático a ECS llega en la Fase 4.
+- Si un deploy falla, seguí el rollback del [`RUNBOOK.md`](RUNBOOK.md).
 
 ## ☁️ AWS y Terraform
 

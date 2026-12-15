@@ -5,7 +5,7 @@ El repositorio usa dos generadores:
 - **Arquitectura** — [stack-diagram](https://github.com/caru-ini/stack-diagram), con el tema
   engineered-paper: fondo de papel cuadriculado, logos oficiales en tiles, grupos etiquetados y
   flechas ortogonales con labels mono.
-- **Flujos de ramas y CI/CD** — [Diagram Design](https://github.com/cathrynlavery/diagram-design),
+- **Flujos de ramas, CI/CD y despliegue** — [Diagram Design](https://github.com/cathrynlavery/diagram-design),
   con el perfil de proyecto **`my-pets`**.
 
 ## Arquitectura (stack-diagram)
@@ -27,6 +27,8 @@ Los PNG se generan con Chromium headless a 2x:
 - Staging, prod y flujos CI/CD: **2560×1440** (`1280×720`).
 - Staging detalle: **3200×2100** (`1600×1050`).
 - Prod detalle: **3360×2100** (`1680×1050`).
+- Pipeline de despliegue: **3200×1800** (`1600×900`).
+- Configuración GitHub: **2560×1440** (`1280×720`).
 
 Los logos de AWS salen de **AWS Architecture Icons**; los de Vue, Go, PostgreSQL, Google, Swagger y
 Docker, de **svgl**; GitHub Actions, de **gilbarbara/logos**; el usuario, del set genérico de
@@ -90,6 +92,12 @@ marcador `.diagram-design` con `profile: my-pets`. Esta tabla permite recrear el
 | [`github-actions-staging-dark.html`](github-actions-staging-dark.html) | Fuente editable del flujo CI/CD de staging, tema oscuro |
 | [`github-actions-staging.png`](github-actions-staging.png) | Export 2x del flujo CI/CD de staging |
 | [`github-actions-staging-dark.png`](github-actions-staging-dark.png) | Export 2x en modo oscuro |
+| [`deploy-pipeline.html`](deploy-pipeline.html) | Pipeline completo de despliegue, tema claro |
+| [`deploy-pipeline-dark.html`](deploy-pipeline-dark.html) | Pipeline completo de despliegue, tema oscuro |
+| [`deploy-pipeline.png`](deploy-pipeline.png) / [`deploy-pipeline-dark.png`](deploy-pipeline-dark.png) | Export 2x del pipeline |
+| [`deploy-github-config.html`](deploy-github-config.html) | Secrets, variables y environments, tema claro |
+| [`deploy-github-config-dark.html`](deploy-github-config-dark.html) | Secrets, variables y environments, tema oscuro |
+| [`deploy-github-config.png`](deploy-github-config.png) / [`deploy-github-config-dark.png`](deploy-github-config-dark.png) | Export 2x de la configuración |
 
 ### Flujos de staging
 
@@ -110,6 +118,20 @@ marcador `.diagram-design` con `profile: my-pets`. Esta tabla permite recrear el
 - Los tags de deploy van sobre el commit que dispara staging/prod.
 - La sincronización `main → develop` se documenta en la leyenda como PR aparte; no se dibuja como
   una cuarta rama para no saturar el gráfico.
+
+### Reglas del pipeline de despliegue
+
+- Siete etapas: local, PR develop, merge develop, staging, PR main, merge main y prod.
+- La etapa `Merge → develop` es focal; el resto usa tinta/muted.
+- Muestra `Terraform` y `ECR` como responsabilidades separadas.
+- Las fases 4 y 5 se documentan como pendientes en los paneles inferiores.
+
+### Reglas de la configuración de GitHub
+
+- Tres grupos: repositorio, environments y workflows.
+- Variables y secrets del repositorio se muestran como tarjetas separadas.
+- `production` es el único environment con aprobación.
+- Las flechas indican consumo de variables/secrets y protección por environment.
 
 ### Reglas de los flujos de staging
 

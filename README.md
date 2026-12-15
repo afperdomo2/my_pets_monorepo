@@ -58,7 +58,7 @@ my_pets_monorepo/
 │   │   ├── internal/        # Config, dominios, middleware, server
 │   │   └── docs/            # Swagger generado
 │   └── web/                 # Frontend — Vue 3 + Vite 7 + TS
-├── .github/workflows/       # CI, branch guard y deploy a ECR
+├── .github/workflows/       # CI, deploy a ECR y Terraform
 ├── .github/ISSUE_TEMPLATE/  # Plantillas de bug y propuesta
 ├── CONTRIBUTING.md          # Guía de contribución
 ├── RUNBOOK.md               # Operación, deploy e incidentes
@@ -110,7 +110,7 @@ En **prod**, CloudFront entrega HTTPS sin dominio propio y reenvía por HTTP al 
 
 En **local** con `pnpm dev`, Vite sirve la SPA en `:3000` y hace proxy de `/api/*` a la API en `:8080`; con `make docker-dev`, el stack completo se levanta en Docker Compose. En **staging** se usa la misma topología que prod pero con ALB HTTP directo, sin CloudFront.
 
-Los diagramas de los tres entornos están en [`docs/architecture.md`](docs/architecture.md). La fuente editable del diagrama detallado de prod es [`docs/diagrams/architecture-prod-detail.html`](docs/diagrams/architecture-prod-detail.html). El detalle de recursos y flujos de staging está en [`docs/architecture-staging.md`](docs/architecture-staging.md).
+Los diagramas de los tres entornos están en [`docs/architecture.md`](docs/architecture.md). La fuente editable del diagrama detallado de prod es [`docs/diagrams/architecture-prod-detail.html`](docs/diagrams/architecture-prod-detail.html). El detalle de recursos y flujos de staging está en [`docs/architecture-staging.md`](docs/architecture-staging.md). El ciclo completo de despliegue, Terraform, GitHub Environments y secrets/variables está en [`docs/deploy.md`](docs/deploy.md).
 
 ---
 
@@ -375,14 +375,19 @@ protección: [`docs/github/workflows.md`](docs/github/workflows.md).
 | [`branch-guard.yml`](.github/workflows/branch-guard.yml) | PR a `main` | siempre |
 | [`deploy-staging.yml`](.github/workflows/deploy-staging.yml) | Push a `develop` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow |
 | [`deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Push a `main` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow |
+| [`terraform-plan.yml`](.github/workflows/terraform-plan.yml) | PR a `develop`/`main` o manual | `infra/terraform/**`, workflows de Terraform |
+| [`terraform-staging.yml`](.github/workflows/terraform-staging.yml) | Push a `develop` o manual | `infra/terraform/**`, workflow |
+| [`terraform-prod.yml`](.github/workflows/terraform-prod.yml) | Push a `main` o manual | `infra/terraform/**`, workflow |
 
 - Backend: `go vet` + `go test` (handler + unit, sin Docker).
 - Frontend: `pnpm install` → `lint` → `type-check` → `build`.
 - Branch guard: un PR a `main` solo puede venir de `develop`.
 - Dependabot: **solo alertas de seguridad**. No abre PRs ni ramas; las correcciones se hacen a mano
   en una rama normal. Ver `Security → Dependabot alerts`.
-- Deploy: por ahora solo build y push de imágenes a ECR (`develop` → staging, `main` → prod); el
-  despliegue en ECS se implementa en la siguiente fase.
+- Deploy: build y push de imágenes a ECR (`develop` → staging, `main` → prod); el despliegue en
+  ECS se implementa en la siguiente fase.
+- Terraform: plan en PR; apply de staging al mergear a `develop`; apply de prod con aprobación del
+  environment `production`. El flujo completo está en [`docs/deploy.md`](docs/deploy.md).
 - Los repo tests con Docker solo se ejecutan localmente bajo pedido.
 
 ---
@@ -415,6 +420,7 @@ Config: [`lefthook.yml`](lefthook.yml)
 | [`docs/web/conventions.md`](docs/web/conventions.md) | Convenciones Vue/TS |
 | [`docs/web/pitfalls.md`](docs/web/pitfalls.md) | Pitfalls del frontend |
 | [`docs/architecture.md`](docs/architecture.md) | Arquitectura por entorno (local, staging, prod) |
+| [`docs/deploy.md`](docs/deploy.md) | Pipeline completo: local, PR, workflows, Terraform, environments y despliegue |
 | [`infra/terraform/README.md`](infra/terraform/README.md) | Terraform, state remoto y comandos |
 | [`infra/terraform/environments/staging/README.md`](infra/terraform/environments/staging/README.md) | Variables, state y comandos de staging |
 | [`infra/terraform/environments/prod/README.md`](infra/terraform/environments/prod/README.md) | Variables, state y comandos de prod |
