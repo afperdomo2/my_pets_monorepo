@@ -79,6 +79,17 @@ variable "alb_5xx_threshold" {
   default     = 5
 }
 
+variable "alb_latency_threshold_seconds" {
+  description = "Latencia promedio máxima (segundos) del ALB antes de alertar."
+  type        = number
+  default     = 1.5
+
+  validation {
+    condition     = var.alb_latency_threshold_seconds > 0
+    error_message = "alb_latency_threshold_seconds debe ser mayor que 0."
+  }
+}
+
 variable "rds_cpu_threshold" {
   description = "Umbral de CPU promedio (%) para la alarma de RDS."
   type        = number

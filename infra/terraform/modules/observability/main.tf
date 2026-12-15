@@ -137,6 +137,30 @@ resource "aws_cloudwatch_metric_alarm" "alb_target_5xx" {
   }
 }
 
+resource "aws_cloudwatch_metric_alarm" "alb_latency" {
+  alarm_name          = "${var.name}-alb-latency"
+  alarm_description   = "Latencia promedio del ALB por encima de ${var.alb_latency_threshold_seconds}s."
+  namespace           = "AWS/ApplicationELB"
+  metric_name         = "TargetResponseTime"
+  statistic           = "Average"
+  period              = 300
+  evaluation_periods  = 2
+  datapoints_to_alarm = 2
+  threshold           = var.alb_latency_threshold_seconds
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+
+  dimensions = {
+    LoadBalancer = var.alb_arn_suffix
+  }
+
+  alarm_actions = [aws_sns_topic.alarms.arn]
+
+  tags = {
+    Name = "${var.name}-alb-latency"
+  }
+}
+
 resource "aws_cloudwatch_metric_alarm" "alb_unhealthy_hosts" {
   for_each = local.target_groups
 

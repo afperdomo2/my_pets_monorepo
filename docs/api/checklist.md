@@ -95,10 +95,10 @@
 - [ ] 🔵 Prometheus — RED por endpoint, USE en recursos.
 - [ ] 🔵 Loki — logs JSON con campos consultables.
 - [x] 🔵 Grafana versionado — dashboards como código, en el repo. _(equivalente CloudWatch: dashboard y alarmas definidos en Terraform, sin Grafana)_
-- [x] 🔵 Alertas básicas — error rate, latencia y caídas. _(CloudWatch: 5xx, hosts no saludables, CPU/mem ECS y RDS; latencia solo en dashboard)_
+- [x] 🔵 Alertas básicas — error rate, latencia y caídas. _(CloudWatch: 5xx, latencia ALB, hosts no saludables, CPU/mem ECS y RDS)_
 - [ ] 🔵 Error tracking — Sentry agrupa excepciones con contexto.
 - [ ] 🟣 Tempo — trazas de una petición entre servicios.
-- [ ] 🟣 SLIs/SLOs — objetivo numérico y error budget.
+- [x] 🟣 SLIs/SLOs — objetivo numérico y error budget. _(disponibilidad 99.5%, latencia < 1.5 s y error budget documentados en RUNBOOK §7.1)_
 
 ## 🐳 7. Contenedores y entorno local
 

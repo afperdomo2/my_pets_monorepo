@@ -26,6 +26,7 @@ output "alarm_names" {
     [
       aws_cloudwatch_metric_alarm.alb_elb_5xx.alarm_name,
       aws_cloudwatch_metric_alarm.alb_target_5xx.alarm_name,
+      aws_cloudwatch_metric_alarm.alb_latency.alarm_name,
       aws_cloudwatch_metric_alarm.rds_cpu.alarm_name,
       aws_cloudwatch_metric_alarm.rds_free_storage.alarm_name,
     ],

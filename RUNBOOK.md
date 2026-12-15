@@ -392,8 +392,8 @@ corrigen por este mismo flujo manual. Cuando el reporte quede limpio, quitale el
 
 - Dashboard: consola CloudWatch → Dashboards → `my-pets-staging` o `my-pets-prod`.
 - Topic SNS: `my-pets-<env>-alarms`; confirmar el email de suscripción la primera vez.
-- Alarmas principales: CPU/memoria de ECS, 5xx del ALB, hosts no saludables de los target groups y
-  CPU/espacio libre de RDS.
+- Alarmas principales: CPU/memoria de ECS, 5xx del ALB, latencia del ALB, hosts no saludables de
+  los target groups y CPU/espacio libre de RDS.
 - Ante una alarma, revisar el dashboard y los logs `/ecs/my-pets-<env>-api` y
   `/ecs/my-pets-<env>-web`; el presupuesto mensual se consulta en AWS Budgets.
 
@@ -481,6 +481,20 @@ Reglas:
 - Presupuesto en AWS Budgets: `my-pets-monthly-budget`, límite **$25 USD/mes** (account-wide, creado solo desde prod).
   - Avisos al 50%, 80% y 100% real y 100% proyectado a los emails de `TF_ALARM_EMAILS`.
   - Ajustar el límite con `monthly_budget_usd` en prod y aplicar Terraform.
+
+## 7.1 SLIs/SLOs básicos
+
+Objetivos operativos por entorno (medidos con CloudWatch mensualmente):
+
+| SLI | SLO objetivo | Señal / alarma |
+|---|---|---|
+| Disponibilidad web+API | 99.5% de requests exitosas | hosts no saludables, 5xx del ALB |
+| Latencia API/ALB | promedio < 1.5 s en ventanas de 5 min | `*-alb-latency` |
+| Tasa de errores 5xx | < 1% de requests | `*-alb-target-5xx` y `*-alb-elb-5xx` |
+| Salud de base de datos | CPU < 80%, almacenamiento libre > 2 GiB | alarmas RDS |
+
+El error budget mensual se deriva de 99.5% de disponibilidad (~3.6 h/mes). Si se agota, priorizar
+correcciones y revisar despliegues recientes antes de nuevas funcionalidades.
 
 ## 8. Mantenimiento del runbook
 
