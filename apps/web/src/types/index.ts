@@ -16,6 +16,7 @@ export * from './vaccineApplication'
 export * from './exam'
 export * from './report'
 export * from './weight'
+export * from './medication'
 // Auth se exporta al final para evitar conflictos con user.ts
 export type {
   LoginCredentials,

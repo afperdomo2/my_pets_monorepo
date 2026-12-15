@@ -99,6 +99,23 @@ type WeightReport struct {
 	Notes       *string   `json:"notes"`
 }
 
+// MedicationReport representa un medicamento o tratamiento dentro del informe.
+type MedicationReport struct {
+	ID            string     `json:"id"`
+	Name          string     `json:"name"`
+	Dose          string     `json:"dose"`
+	Route         string     `json:"route"`
+	FrequencyType string     `json:"frequency_type"`
+	IntervalValue *int       `json:"interval_value"`
+	Times         []string   `json:"times"`
+	StartDate     time.Time  `json:"start_date"`
+	EndDate       *time.Time `json:"end_date"`
+	Status        string     `json:"status"`
+	Reason        *string    `json:"reason"`
+	Prescriber    *string    `json:"prescriber"`
+	Instructions  *string    `json:"instructions"`
+}
+
 // ApplicationReport representa una dosis aplicada dentro del informe.
 type ApplicationReport struct {
 	ID              string    `json:"id"`
@@ -149,4 +166,5 @@ type PetHealthReport struct {
 	HealthRecords []HealthRecordReport `json:"health_records"`
 	Exams         []ExamReport         `json:"exams"`
 	Weights       []WeightReport       `json:"weights"`
+	Medications   []MedicationReport   `json:"medications"`
 }

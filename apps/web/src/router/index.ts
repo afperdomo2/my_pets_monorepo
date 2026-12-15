@@ -77,6 +77,11 @@ const router = createRouter({
               component: () => import('../views/pet-detail/PetExamsView.vue'),
             },
             {
+              path: 'medications',
+              name: 'pet-detail-medications',
+              component: () => import('../views/pet-detail/PetMedicationsView.vue'),
+            },
+            {
               path: 'weight',
               name: 'pet-detail-weight',
               component: () => import('../views/pet-detail/PetWeightView.vue'),

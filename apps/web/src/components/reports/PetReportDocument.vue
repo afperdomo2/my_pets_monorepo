@@ -3,6 +3,11 @@ import { computed } from 'vue'
 import CoverageStatusBadge from '@/components/reports/CoverageStatusBadge.vue'
 import WeightChart from '@/components/pet-detail/WeightChart.vue'
 import { getPetSexLabel } from '@/constants/petProfile'
+import {
+  describeMedicationSchedule,
+  getMedicationRouteLabel,
+  getMedicationStatusLabel,
+} from '@/constants/medication'
 import { getHealthCatalogCategoryLabel } from '@/constants/healthRecord'
 import { getExamStatusLabel } from '@/constants/exam'
 import { getLifeStageLabel } from '@/constants/lifeStage'
@@ -308,6 +313,30 @@ function lastDoseText(record: ReportHealthRecord): string {
               </li>
             </ul>
           </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Medicamentos y tratamientos -->
+    <section class="report-section">
+      <h2 class="section-title">Medicamentos y tratamientos</h2>
+      <p v-if="!report.medications || report.medications.length === 0" class="empty-text">
+        Sin medicamentos registrados.
+      </p>
+      <ul v-else class="record-list">
+        <li v-for="med in report.medications" :key="med.id" class="record-item">
+          <div class="record-head">
+            <h3 class="record-name">{{ med.name }}</h3>
+            <span class="record-dose">{{ getMedicationStatusLabel(med.status) }}</span>
+          </div>
+          <div class="record-meta">
+            <span>{{ med.dose }} · {{ getMedicationRouteLabel(med.route) }}</span>
+            <span>{{ describeMedicationSchedule(med) }}</span>
+            <span>{{ formatDateOnly(med.start_date) }} — {{ med.end_date ? formatDateOnly(med.end_date) : 'sin fecha de fin' }}</span>
+            <span v-if="med.prescriber">Indicado por {{ med.prescriber }}</span>
+          </div>
+          <p v-if="med.reason" class="record-notes">Motivo: {{ med.reason }}</p>
+          <p v-if="med.instructions" class="record-notes">Indicaciones: {{ med.instructions }}</p>
         </li>
       </ul>
     </section>

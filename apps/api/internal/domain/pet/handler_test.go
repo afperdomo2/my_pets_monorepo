@@ -10,8 +10,8 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	"github.com/my-pets/api/internal/models"
 	"github.com/my-pets/api/internal/domain/user"
+	"github.com/my-pets/api/internal/models"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 )
@@ -117,14 +117,14 @@ func (m *mockUserRepo) UpdatePassword(ctx context.Context, id string, newHash st
 }
 
 type petTestCase struct {
-	name     string
-	method   string
-	path     string
-	body     string
-	ownerID  string
+	name      string
+	method    string
+	path      string
+	body      string
+	ownerID   string
 	urlParams gin.Params
-	setup    func(*mockRepo, *mockUserRepo)
-	check    func(*testing.T, *httptest.ResponseRecorder)
+	setup     func(*mockRepo, *mockUserRepo)
+	check     func(*testing.T, *httptest.ResponseRecorder)
 }
 
 func setupGin() (*gin.Context, *httptest.ResponseRecorder) {
@@ -227,10 +227,10 @@ func TestPetHandler(t *testing.T) {
 			},
 		},
 		{
-			name:    "GetPet success",
-			method:  "GET",
-			path:    "/pets/:id",
-			ownerID: "user-1",
+			name:      "GetPet success",
+			method:    "GET",
+			path:      "/pets/:id",
+			ownerID:   "user-1",
 			urlParams: gin.Params{{Key: "id", Value: "pet-1"}},
 			setup: func(m *mockRepo, _ *mockUserRepo) {
 				m.On("GetByID", mock.Anything, "pet-1", "user-1").Return(models.Pet{ID: "pet-1", Name: "Firulais"}, nil)
@@ -243,10 +243,10 @@ func TestPetHandler(t *testing.T) {
 			},
 		},
 		{
-			name:    "GetPet not found",
-			method:  "GET",
-			path:    "/pets/:id",
-			ownerID: "user-1",
+			name:      "GetPet not found",
+			method:    "GET",
+			path:      "/pets/:id",
+			ownerID:   "user-1",
 			urlParams: gin.Params{{Key: "id", Value: "pet-404"}},
 			setup: func(m *mockRepo, _ *mockUserRepo) {
 				m.On("GetByID", mock.Anything, "pet-404", "user-1").Return(models.Pet{}, ErrNotFound)
@@ -256,10 +256,10 @@ func TestPetHandler(t *testing.T) {
 			},
 		},
 		{
-			name:    "GetPet repo error",
-			method:  "GET",
-			path:    "/pets/:id",
-			ownerID: "user-1",
+			name:      "GetPet repo error",
+			method:    "GET",
+			path:      "/pets/:id",
+			ownerID:   "user-1",
 			urlParams: gin.Params{{Key: "id", Value: "pet-1"}},
 			setup: func(m *mockRepo, _ *mockUserRepo) {
 				m.On("GetByID", mock.Anything, "pet-1", "user-1").Return(models.Pet{}, errTest)
@@ -339,10 +339,10 @@ func TestPetHandler(t *testing.T) {
 			},
 		},
 		{
-			name:    "DeletePet success",
-			method:  "DELETE",
-			path:    "/pets/:id",
-			ownerID: "user-1",
+			name:      "DeletePet success",
+			method:    "DELETE",
+			path:      "/pets/:id",
+			ownerID:   "user-1",
 			urlParams: gin.Params{{Key: "id", Value: "pet-1"}},
 			setup: func(m *mockRepo, _ *mockUserRepo) {
 				m.On("Delete", mock.Anything, "pet-1", "user-1").Return(nil)
@@ -352,10 +352,10 @@ func TestPetHandler(t *testing.T) {
 			},
 		},
 		{
-			name:    "DeletePet not found",
-			method:  "DELETE",
-			path:    "/pets/:id",
-			ownerID: "user-1",
+			name:      "DeletePet not found",
+			method:    "DELETE",
+			path:      "/pets/:id",
+			ownerID:   "user-1",
 			urlParams: gin.Params{{Key: "id", Value: "pet-404"}},
 			setup: func(m *mockRepo, _ *mockUserRepo) {
 				m.On("Delete", mock.Anything, "pet-404", "user-1").Return(ErrNotFound)

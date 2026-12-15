@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PetAvatar from '@/components/pets/PetAvatar.vue'
+import TodayMedicationsPanel from '@/components/dashboard/TodayMedicationsPanel.vue'
 import { useDashboardSummary } from '@/composables/useDashboard'
 import { useGetUpcomingRecordsPaged } from '@/composables/useHealthRecords'
 import { getSpeciesLabel } from '@/constants/species'
@@ -261,6 +262,8 @@ function isOverdue(dueDate: string): boolean {
           <RouterLink to="/vaccines" class="btn-secondary"> Ver vacunación </RouterLink>
         </div>
       </div>
+
+      <TodayMedicationsPanel />
     </div>
   </div>
 </template>

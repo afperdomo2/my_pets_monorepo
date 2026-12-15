@@ -237,6 +237,139 @@ definitions:
     - category
     - name
     type: object
+  medication.CreatePayload:
+    properties:
+      dose:
+        maxLength: 100
+        minLength: 1
+        type: string
+      end_date:
+        type: string
+      frequency_type:
+        enum:
+        - daily
+        - every_days
+        - as_needed
+        type: string
+      instructions:
+        maxLength: 1000
+        type: string
+      interval_value:
+        maximum: 365
+        minimum: 1
+        type: integer
+      name:
+        maxLength: 100
+        minLength: 1
+        type: string
+      pet_id:
+        type: string
+      prescriber:
+        maxLength: 100
+        type: string
+      reason:
+        maxLength: 1000
+        type: string
+      route:
+        enum:
+        - oral
+        - topical
+        - injection
+        - other
+        type: string
+      start_date:
+        type: string
+      times:
+        items:
+          type: string
+        type: array
+    required:
+    - dose
+    - frequency_type
+    - name
+    - pet_id
+    - start_date
+    type: object
+  medication.LogPayload:
+    properties:
+      notes:
+        maxLength: 500
+        type: string
+      scheduled_date:
+        type: string
+      scheduled_time:
+        type: string
+      status:
+        enum:
+        - given
+        - skipped
+        type: string
+    required:
+    - scheduled_date
+    - scheduled_time
+    - status
+    type: object
+  medication.StatusPayload:
+    properties:
+      status:
+        enum:
+        - active
+        - paused
+        - finished
+        type: string
+    required:
+    - status
+    type: object
+  medication.UpdatePayload:
+    properties:
+      dose:
+        maxLength: 100
+        minLength: 1
+        type: string
+      end_date:
+        type: string
+      frequency_type:
+        enum:
+        - daily
+        - every_days
+        - as_needed
+        type: string
+      instructions:
+        maxLength: 1000
+        type: string
+      interval_value:
+        maximum: 365
+        minimum: 1
+        type: integer
+      name:
+        maxLength: 100
+        minLength: 1
+        type: string
+      prescriber:
+        maxLength: 100
+        type: string
+      reason:
+        maxLength: 1000
+        type: string
+      route:
+        enum:
+        - oral
+        - topical
+        - injection
+        - other
+        type: string
+      start_date:
+        type: string
+      times:
+        items:
+          type: string
+        type: array
+    required:
+    - dose
+    - frequency_type
+    - name
+    - start_date
+    type: object
   pet.CreatePetPayload:
     properties:
       allergies:
@@ -1818,6 +1951,339 @@ paths:
       summary: Listar próximos registros pendientes
       tags:
       - health-records
+  /api/v1/medication-logs/{id}:
+    delete:
+      description: Elimina un registro de toma para permitir corregir el estado.
+      parameters:
+      - description: ID del registro de toma
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: mensaje de confirmación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Deshacer registro de toma
+      tags:
+      - medications
+  /api/v1/medications:
+    get:
+      description: Lista los medicamentos del usuario autenticado, opcionalmente filtrados
+        por mascota y estado.
+      parameters:
+      - description: ID de la mascota
+        in: query
+        name: pet_id
+        type: string
+      - description: Estado (active, paused, finished)
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: []Medication'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: mensaje de error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Listar medicamentos del usuario
+      tags:
+      - medications
+    post:
+      consumes:
+      - application/json
+      description: Crea un medicamento con su pauta de administración.
+      parameters:
+      - description: Datos del medicamento
+        in: body
+        name: medication
+        required: true
+        schema:
+          $ref: '#/definitions/medication.CreatePayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 'data: Medication'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: mascota no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Crear medicamento o tratamiento
+      tags:
+      - medications
+  /api/v1/medications/{id}:
+    delete:
+      description: Elimina un medicamento y su historial de tomas.
+      parameters:
+      - description: ID del medicamento
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: mensaje de confirmación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Eliminar medicamento
+      tags:
+      - medications
+    get:
+      description: Obtiene un medicamento del usuario autenticado.
+      parameters:
+      - description: ID del medicamento
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: Medication'
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Obtener medicamento por ID
+      tags:
+      - medications
+    put:
+      consumes:
+      - application/json
+      description: Actualiza los datos de un medicamento existente.
+      parameters:
+      - description: ID del medicamento
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Datos actualizados
+        in: body
+        name: medication
+        required: true
+        schema:
+          $ref: '#/definitions/medication.UpdatePayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: Medication'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Actualizar medicamento
+      tags:
+      - medications
+  /api/v1/medications/{id}/logs:
+    get:
+      description: Lista los registros de tomas administradas u omitidas.
+      parameters:
+      - description: ID del medicamento
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: []MedicationLog'
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Historial de tomas de un medicamento
+      tags:
+      - medications
+    post:
+      consumes:
+      - application/json
+      description: Registra una toma como administrada u omitida.
+      parameters:
+      - description: ID del medicamento
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Datos de la toma
+        in: body
+        name: log
+        required: true
+        schema:
+          $ref: '#/definitions/medication.LogPayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 'data: MedicationLog'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: toma inválida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: toma ya registrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Registrar toma de medicamento
+      tags:
+      - medications
+  /api/v1/medications/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      description: Pausa, reanuda o finaliza un tratamiento.
+      parameters:
+      - description: ID del medicamento
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Nuevo estado
+        in: body
+        name: status
+        required: true
+        schema:
+          $ref: '#/definitions/medication.StatusPayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: Medication'
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Cambiar estado de un medicamento
+      tags:
+      - medications
+  /api/v1/medications/today:
+    get:
+      description: Devuelve las tomas programadas para la fecha indicada y los medicamentos
+        a demanda activos.
+      parameters:
+      - description: Fecha YYYY-MM-DD (por defecto hoy)
+        in: query
+        name: date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: TodayResponse'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: fecha inválida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Agenda de medicamentos del día
+      tags:
+      - medications
   /api/v1/pets:
     get:
       description: Obtiene todas las mascotas del usuario autenticado con paginación.

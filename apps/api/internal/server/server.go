@@ -14,6 +14,7 @@ import (
 	"github.com/my-pets/api/internal/domain/health"
 	healthCatalog "github.com/my-pets/api/internal/domain/health_catalog"
 	healthRecord "github.com/my-pets/api/internal/domain/health_record"
+	"github.com/my-pets/api/internal/domain/medication"
 	domainPet "github.com/my-pets/api/internal/domain/pet"
 	"github.com/my-pets/api/internal/domain/report"
 	domainSetup "github.com/my-pets/api/internal/domain/setup"
@@ -117,6 +118,11 @@ func Run(cfg *config.Config, db *gorm.DB) {
 		weightRepo := weight.NewGormRepo(db)
 		weightHandler := weight.NewHandler(weightRepo)
 		weight.RegisterRoutes(protected, weightHandler)
+
+		// Medication domain (medicamentos, tratamientos y toma de dosis)
+		medicationRepo := medication.NewGormRepo(db)
+		medicationHandler := medication.NewHandler(medicationRepo)
+		medication.RegisterRoutes(protected, medicationHandler)
 	}
 
 	log.Printf("Server running on :%s", cfg.Port)

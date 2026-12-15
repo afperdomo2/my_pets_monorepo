@@ -97,6 +97,23 @@ export interface ReportWeight {
   notes: string | null
 }
 
+/** Medicamento o tratamiento dentro del informe. */
+export interface ReportMedication {
+  id: string
+  name: string
+  dose: string
+  route: string
+  frequency_type: string
+  interval_value: number | null
+  times: string[]
+  start_date: string
+  end_date: string | null
+  status: string
+  reason: string | null
+  prescriber: string | null
+  instructions: string | null
+}
+
 /**
  * Aplicación de dosis dentro del informe.
  */
@@ -157,6 +174,7 @@ export interface PetHealthReport {
   health_records: ReportHealthRecord[]
   exams: ReportExam[]
   weights: ReportWeight[]
+  medications: ReportMedication[]
 }
 
 export type CoverageReportResponse = ApiResponse<CoverageReport>

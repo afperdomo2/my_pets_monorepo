@@ -78,6 +78,14 @@ func (r *gormRepo) GetPetHealthReport(ctx context.Context, petID, ownerID string
 		return PetHealthReport{}, fmt.Errorf("report.GetPetHealthReport weights: %w", err)
 	}
 
+	var medications []models.Medication
+	if err := r.db.WithContext(ctx).
+		Where("pet_id = ? AND user_id = ?", petID, ownerID).
+		Order("CASE status WHEN 'active' THEN 0 WHEN 'paused' THEN 1 ELSE 2 END, start_date DESC, created_at DESC").
+		Find(&medications).Error; err != nil {
+		return PetHealthReport{}, fmt.Errorf("report.GetPetHealthReport medications: %w", err)
+	}
+
 	var catalog []models.HealthCatalog
 	if err := r.db.WithContext(ctx).
 		Where("is_mandatory = ? AND category IN ?", true, []string{"vaccine", "deworming"}).
@@ -139,7 +147,34 @@ func (r *gormRepo) GetPetHealthReport(ctx context.Context, petID, ownerID string
 		HealthRecords: healthRecordReportsFromModels(records),
 		Exams:         examReportsFromModels(exams, resultsByExam),
 		Weights:       weightReportsFromModels(weights),
+		Medications:   medicationReportsFromModels(medications),
 	}, nil
+}
+
+func medicationReportsFromModels(meds []models.Medication) []MedicationReport {
+	result := make([]MedicationReport, 0, len(meds))
+	for _, med := range meds {
+		times := []string(med.Times)
+		if times == nil {
+			times = []string{}
+		}
+		result = append(result, MedicationReport{
+			ID:            med.ID,
+			Name:          med.Name,
+			Dose:          med.Dose,
+			Route:         med.Route,
+			FrequencyType: med.FrequencyType,
+			IntervalValue: med.IntervalValue,
+			Times:         times,
+			StartDate:     med.StartDate,
+			EndDate:       med.EndDate,
+			Status:        med.Status,
+			Reason:        med.Reason,
+			Prescriber:    med.Prescriber,
+			Instructions:  med.Instructions,
+		})
+	}
+	return result
 }
 
 func weightReportsFromModels(weights []models.WeightEntry) []WeightReport {
