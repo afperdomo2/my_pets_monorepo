@@ -106,19 +106,20 @@ Prueban los **queries reales** contra PostgreSQL usando `testcontainers-go`.
 | [`medication`](/apps/api/internal/domain/medication/) | 20 | 7 | — | **27** |
 | [`pet`](/apps/api/internal/domain/pet/) | 14 | 40 | 11 | **65** |
 | [`report`](/apps/api/internal/domain/report/) | 6 | 12 | 3 | **21** |
+| [`server`](/apps/api/internal/server/) | — | 3 | — | **3** |
 | [`setup`](/apps/api/internal/domain/setup/) | 9 | — | — | **9** |
 | [`user`](/apps/api/internal/domain/user/) | 21 | — | 11 | **32** |
 | [`vaccine_application`](/apps/api/internal/domain/vaccine_application/) | 20 | — | 8 | **28** |
 | [`validation`](/apps/api/internal/validation/) | — | 9 | — | **9** |
 | [`weight`](/apps/api/internal/domain/weight/) | 13 | — | — | **13** |
-| **Total** | **221** | **83** | **60** | **364** |
+| **Total** | **221** | **86** | **60** | **367** |
 
-> Conteo por caso de prueba (incluye subtests de tablas): `make test-api` ejecuta 304 y `make test-api-integration` 364.
+> Conteo por caso de prueba (incluye subtests de tablas): `make test-api` ejecuta 307 y `make test-api-integration` 367.
 
 ```text
 📈 Cobertura por tipo:
   ███████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Handler  (221 tests)
-  ██████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Pure unit (83 tests)
+  ██████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Pure unit (86 tests)
   ██████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Repo     (60 tests)
 ```
 
