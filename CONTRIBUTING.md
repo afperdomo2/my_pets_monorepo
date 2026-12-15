@@ -112,8 +112,9 @@ gh pr create --base develop --head main \
 
 | Check | Qué valida | Dónde corre |
 |---|---|---|
-| `backend` | `go vet` + tests de handler/unit | `develop` y `main` |
-| `frontend` | lint + type-check + build | `develop` y `main` |
+| `backend` | `go vet` + tests de handler/unit con `-race` + `govulncheck` informativo | `develop` y `main` |
+| `frontend` | lint + type-check + build + presupuesto de bundle | `develop` y `main` |
+| `gitleaks` | Escaneo de secretos en el historial | `develop` y `main` |
 | `only-from-develop` | El PR a `main` viene de `develop` | solo `main` |
 
 Los checks de `backend` y `frontend` corren en **todos los PR** para que la protección de ramas
@@ -197,6 +198,27 @@ El type-check es **obligatorio** después de cambios en `.ts`/`.vue`; no alcanza
 - `docs/diagrams/`: diagramas editables y sus exports; el estilo está en `docs/diagrams/style.md`.
 - `RUNBOOK.md`: operación e incidentes.
 - Si tu cambio agrega un procedimiento operativo, actualizá el RUNBOOK.
+
+## ✅ Definition of Done
+
+Un cambio se considera terminado cuando cumple todo lo aplicable a su alcance:
+
+- [ ] El código respeta las convenciones del proyecto y compila sin warnings nuevos.
+- [ ] Tiene tests para la lógica nueva o modificada (handler/unit en backend; lógica pura en
+  frontend cuando aplique).
+- [ ] `make test-api` y `make lint-api` pasan en verde (backend).
+- [ ] `pnpm --filter web lint`, `pnpm --filter web type-check` y `pnpm --filter web build` pasan en
+  verde (frontend).
+- [ ] Si se creó, modificó o eliminó un endpoint, se regeneró Swagger con `make swag`.
+- [ ] La documentación afectada quedó actualizada (`README`, `docs/`, `RUNBOOK.md`, ADR si cambia
+  una decisión).
+- [ ] La checklist correspondiente (`docs/api/checklist.md` o `docs/web/checklist.md`) se actualizó
+  si el cambio completa un ítem.
+- [ ] No se agregaron secretos, `.env` reales ni `terraform.tfvars` con valores reales.
+- [ ] Si cambió infraestructura, `terraform fmt -check` y `terraform validate` pasan y se revisó el
+  plan.
+- [ ] El CI está en verde y el PR cumple el checklist de Pull Request.
+- [ ] Si el cambio afecta operación o despliegue, el procedimiento quedó documentado en `RUNBOOK.md`.
 
 ## 🔍 Checklist de Pull Request
 

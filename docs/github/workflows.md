@@ -76,8 +76,9 @@ El ciclo completo de despliegue, Terraform, GitHub Environments y secrets/variab
 
 | Check | Workflow | Qué valida |
 |---|---|---|
-| `backend` | `.github/workflows/backend.yml` | `go vet` + `go test` (handler + unit) |
-| `frontend` | `.github/workflows/frontend.yml` | lint + type-check + build |
+| `backend` | `.github/workflows/backend.yml` | `go vet` + `go test -race` (handler + unit) + `govulncheck` informativo |
+| `frontend` | `.github/workflows/frontend.yml` | lint + type-check + build + presupuesto de bundle |
+| `gitleaks` | `.github/workflows/security.yml` | Escaneo de secretos en el historial de git |
 | `only-from-develop` | `.github/workflows/branch-guard.yml` | El PR a `main` viene de `develop` |
 | `Terraform Plan` | `.github/workflows/terraform-plan.yml` | Plan staging/prod; solo si cambia `infra/terraform/**`; no es required check |
 

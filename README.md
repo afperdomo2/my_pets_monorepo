@@ -18,6 +18,11 @@
 ![AWS](https://img.shields.io/badge/AWS-FF9900?style=flat-square)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
 
+[![Backend CI](https://github.com/afperdomo2/my_pets_monorepo/actions/workflows/backend.yml/badge.svg?branch=develop)](https://github.com/afperdomo2/my_pets_monorepo/actions/workflows/backend.yml)
+[![Frontend CI](https://github.com/afperdomo2/my_pets_monorepo/actions/workflows/frontend.yml/badge.svg?branch=develop)](https://github.com/afperdomo2/my_pets_monorepo/actions/workflows/frontend.yml)
+[![Security scan](https://github.com/afperdomo2/my_pets_monorepo/actions/workflows/security.yml/badge.svg?branch=develop)](https://github.com/afperdomo2/my_pets_monorepo/actions/workflows/security.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 > Gestión de mascotas — API REST con Go + Gin y frontend Vue 3 + TypeScript.
 
 ---
@@ -373,6 +378,7 @@ protección: [`docs/github/workflows.md`](docs/github/workflows.md).
 |---|---|---|
 | [`backend.yml`](.github/workflows/backend.yml) | Push/PR a `develop` o `main` | push: `apps/api/**`; PR: siempre |
 | [`frontend.yml`](.github/workflows/frontend.yml) | Push/PR a `develop` o `main` | push: `apps/web/**` y lockfiles; PR: siempre |
+| [`security.yml`](.github/workflows/security.yml) | Push/PR a `develop` o `main` | siempre (gitleaks sobre el historial) |
 | [`branch-guard.yml`](.github/workflows/branch-guard.yml) | PR a `main` | siempre |
 | [`deploy-staging.yml`](.github/workflows/deploy-staging.yml) | Push a `develop` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow, script de deploy ECS |
 | [`deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Push a `main` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow, script de deploy ECS |
@@ -380,8 +386,9 @@ protección: [`docs/github/workflows.md`](docs/github/workflows.md).
 | [`terraform-staging.yml`](.github/workflows/terraform-staging.yml) | Push a `develop` o manual | `infra/terraform/**`, workflow |
 | [`terraform-prod.yml`](.github/workflows/terraform-prod.yml) | Push a `main` o manual | `infra/terraform/**`, workflow |
 
-- Backend: `go vet` + `go test` (handler + unit, sin Docker).
-- Frontend: `pnpm install` → `lint` → `type-check` → `build`.
+- Backend: `go vet` + `go test -race` (handler + unit, sin Docker) + `govulncheck` informativo.
+- Frontend: `pnpm install` → `lint` → `type-check` → `build` → presupuesto de bundle (300 KB gzip).
+- Security: `gitleaks` escanea secretos en el historial de git.
 - Branch guard: un PR a `main` solo puede venir de `develop`.
 - Dependabot: **solo alertas de seguridad**. No abre PRs ni ramas; las correcciones se hacen a mano
   en una rama normal. Ver `Security → Dependabot alerts`.
@@ -416,8 +423,10 @@ Config: [`lefthook.yml`](lefthook.yml)
 |---|---|
 | [`docs/api/commands.md`](docs/api/commands.md) | Comandos de desarrollo y testing del backend |
 | [`docs/api/conventions.md`](docs/api/conventions.md) | Convenciones de código Go |
-| [`docs/api/testing.md`](docs/api/testing.md) | Guía completa de testing (256 tests) |
+| [`docs/api/testing.md`](docs/api/testing.md) | Guía completa de testing (277 tests) |
+| [`docs/api/requests.http`](docs/api/requests.http) | Colección HTTP de endpoints con variables |
 | [`docs/web/commands.md`](docs/web/commands.md) | Comandos del frontend |
+| [`docs/web/architecture.md`](docs/web/architecture.md) | Diagrama de componentes, capas y rutas del frontend |
 | [`docs/web/conventions.md`](docs/web/conventions.md) | Convenciones Vue/TS |
 | [`docs/web/pitfalls.md`](docs/web/pitfalls.md) | Pitfalls del frontend |
 | [`docs/architecture.md`](docs/architecture.md) | Arquitectura por entorno (local, staging, prod) |
@@ -429,7 +438,10 @@ Config: [`lefthook.yml`](lefthook.yml)
 | [`docs/diagrams/style.md`](docs/diagrams/style.md) | Paleta y tipografía de los diagramas |
 | [`docs/adr/0001-flujo-de-ramas-develop-main.md`](docs/adr/0001-flujo-de-ramas-develop-main.md) | Decisión: `develop` → `main` |
 | [`docs/adr/0002-dependabot-solo-alertas.md`](docs/adr/0002-dependabot-solo-alertas.md) | Decisión: Dependabot solo con alertas |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Ramas, commits, tests y checklist de PR |
+| [`docs/adr/0003-frontend-vue-pinia-tanstack-vue-router.md`](docs/adr/0003-frontend-vue-pinia-tanstack-vue-router.md) | Decisión: stack de frontend (Vue, Pinia, TanStack Query, Router) |
+| [`SECURITY.md`](SECURITY.md) | Política de reporte de vulnerabilidades y SLA |
+| [`LICENSE`](LICENSE) | Licencia MIT |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Ramas, commits, tests, Definition of Done y checklist de PR |
 | [`RUNBOOK.md`](RUNBOOK.md) | Deploy, rollback, incidentes y backups |
 | [`docs/rules.md`](docs/rules.md) | Reglas del proyecto |
 | [`docs/library-vetting.md`](docs/library-vetting.md) | Checklist para nuevas librerías |

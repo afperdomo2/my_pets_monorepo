@@ -30,9 +30,6 @@ apps/web/.vite/
 .DS_Store
 Thumbs.db
 
-# Docker
-.dockerignore
-
 .agents/
 .qwen/
 .kiro/

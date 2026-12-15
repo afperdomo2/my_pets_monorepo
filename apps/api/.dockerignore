@@ -1,0 +1,12 @@
+# Contexto de apps/api — usado por apps/api/Dockerfile.prod
+.git
+.gitignore
+.env
+.env.*
+tmp/
+bin/
+server
+*.swp
+*.swo
+*~
+.DS_Store

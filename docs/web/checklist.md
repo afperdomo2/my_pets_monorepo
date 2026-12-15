@@ -7,8 +7,8 @@
 
 - [x] 🟢 README con el "qué" en 2 líneas y cómo correrlo con un comando — qué problema resuelve y para quién.
 - [x] 🟢 Variables de entorno documentadas — .env.example con cada variable y su propósito.
-- [ ] 🔵 Diagrama de arquitectura de componentes y rutas — qué pinta qué y cómo se comunican.
-- [ ] 🔵 ADRs de UI y estado — por qué ese framework, esa librería de estado y ese router.
+- [x] 🔵 Diagrama de arquitectura de componentes y rutas — qué pinta qué y cómo se comunican.
+- [x] 🔵 ADRs de UI y estado — por qué ese framework, esa librería de estado y ese router.
 - [x] 🔵 Capturas o GIF del flujo principal — muestra el producto funcionando sin clonar.
 - [ ] 🟣 Storybook o catálogo publicado — componentes y estados navegables.
 - [x] 🟣 Guía de contribución y convenciones — nombres, carpetas y estilo de commits.
@@ -36,7 +36,7 @@
 - [ ] 🔵 Temas (claro/oscuro) sin duplicar estilos — variables, no dos hojas paralelas.
 - [ ] 🔵 Formularios con validación y feedback inmediato — mensajes junto al campo.
 - [ ] 🟣 Storybook con estados y props documentadas — el componente se revisa antes de integrarse.
-- [ ] 🟣 Animaciones respetando prefers-reduced-motion — movimiento opcional, nunca impuesto.
+- [x] 🟣 Animaciones respetando prefers-reduced-motion — movimiento opcional, nunca impuesto.
 
 ## ♿ 4. Accesibilidad (a11y)
 
@@ -64,7 +64,7 @@
 ## ⚡ 6. Rendimiento (Core Web Vitals)
 
 - [x] 🟢 Build de producción limpio — sin warnings críticos ni código muerto evidente.
-- [ ] 🟢 Presupuesto de bundle definido — un límite en KB que el CI respeta.
+- [x] 🟢 Presupuesto de bundle definido — un límite en KB que el CI respeta.
 - [ ] 🔵 LCP, CLS e INP medidos — con objetivo numérico, no "se siente rápido".
 - [x] 🔵 Code splitting y lazy loading — rutas y componentes pesados bajo demanda.
 - [ ] 🔵 Imágenes optimizadas — formato moderno, tamaño correcto y lazy loading.
@@ -85,7 +85,7 @@
 
 ## ⚙️ 8. Build, CI/CD y despliegue
 
-- [ ] 🟢 Build reproducible — versión de runtime y gestor de paquetes fijadas.
+- [x] 🟢 Build reproducible — versión de runtime y gestor de paquetes fijadas.
 - [ ] 🟢 CI: lint + typecheck + tests + build — cada push se valida solo.
 - [ ] 🔵 Preview deploy por PR — revisar la UI antes de mergear.
 - [x] 🔵 Variables por entorno — sin secretos en el repo ni en el bundle.

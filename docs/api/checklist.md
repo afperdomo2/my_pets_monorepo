@@ -7,11 +7,11 @@
 
 - [x] 🟢 README con el "qué" en 2 líneas — qué problema resuelve y para quién.
 - [x] 🟢 CONTRIBUTING.md — cómo contribuir y qué esperar del proceso.
-- [ ] 🟢 "Definition of Done" — cuándo está terminado, por escrito.
+- [x] 🟢 "Definition of Done" — cuándo está terminado, por escrito.
 - [x] 🔵 Diagrama de arquitectura (C4 o Mermaid) — componentes y cómo se hablan.
 - [x] 🔵 ADRs — decisiones técnicas y su porqué, en notas cortas.
 - [x] 🔵 RUNBOOK.md — qué hacer si el servicio falla.
-- [ ] 🔵 Badges — estado de CI, cobertura y licencia de un vistazo.
+- [x] 🔵 Badges — estado de CI, cobertura y licencia de un vistazo. _(CI y licencia; cobertura pendiente de Codecov)_
 - [ ] 🔵 README con capturas o GIF — muestra el flujo funcionando (Swagger, Postman o CLI).
 - [ ] 🟣 README en inglés o bilingüe — más alcance.
 
@@ -27,7 +27,7 @@
 - [x] 🟢 AuthN/AuthZ documentadas — JWT, OAuth2 o API key con scopes.
 - [ ] 🟢 Ejemplos request/response — camino feliz y errores comunes.
 - [x] 🔵 OpenAPI generado desde el código — el spec no se desincroniza.
-- [ ] 🔵 Colección Postman / Bruno / .http — con variables por entorno.
+- [x] 🔵 Colección Postman / Bruno / .http — con variables por entorno.
 - [ ] 🔵 Envelope único — mismo sobre {data, meta} en éxito y {error} en fallo, en todos los endpoints.
 - [x] 🔵 Convenciones de campos — snake_case, fechas ISO 8601 UTC y dinero en unidad mínima, nunca float.
 - [ ] 🔵 Versionado (/v1/...) y política de deprecación — la versión mayor en la ruta y un plan para apagarla.
@@ -47,7 +47,7 @@
 - [x] 🟢 Datos deterministas y tests aislados — cada uno crea sus datos, sin fallos aleatorios.
 - [ ] 🔵 Pruebas de contrato — el spec y la implementación coinciden.
 - [ ] 🔵 Pruebas E2E — un flujo completo como el usuario.
-- [ ] 🔵 Concurrencia (race detector) — si hay hilos o workers.
+- [x] 🔵 Concurrencia (race detector) — si hay hilos o workers.
 - [ ] 🔵 Autorización (BOLA/IDOR) — A no lee los datos de B.
 - [ ] 🔵 Cobertura (Codecov) — tendencia, no meta absoluta.
 - [ ] 🔵 Probar idempotencia — mismo Idempotency-Key devuelve la misma respuesta, sin duplicados.
@@ -73,7 +73,7 @@
 ## 🔐 5. Seguridad (DevSecOps)
 
 - [ ] 🟢 Dependabot alerts revisadas — sin PRs automáticos; correcciones manuales en una rama normal.
-- [ ] 🟢 gitleaks — secretos fuera del código y del historial.
+- [x] 🟢 gitleaks — secretos fuera del código y del historial.
 - [x] 🟢 .env.example + Secrets — variables documentadas, valores nunca.
 - [ ] 🔵 Trivy — CVEs en la imagen y en las dependencias.
 - [ ] 🔵 SAST — CodeQL, Semgrep o gosec sobre el código.
@@ -82,7 +82,7 @@
 - [ ] 🔵 Access token corto + refresh rotativo — revocable al reuso.
 - [ ] 🔵 RBAC/ABAC — permisos en cada endpoint, no en el frontend.
 - [ ] 🔵 OWASP API Top 10 — checklist antes de cerrar el proyecto.
-- [ ] 🔵 SECURITY.md — cómo reportar una vulnerabilidad y con qué SLA de respuesta.
+- [x] 🔵 SECURITY.md — cómo reportar una vulnerabilidad y con qué SLA de respuesta.
 - [ ] 🟣 Escaneo de IaC (tfsec/Checkov) — Terraform inseguro.
 
 ## 📊 6. Observabilidad
@@ -104,7 +104,7 @@
 
 - [x] 🟢 Multi-stage — compila en una etapa y ejecuta en otra.
 - [ ] 🟢 No root + imagen mínima — distroless o alpine.
-- [ ] 🟢 .dockerignore — no copiar node_modules, .git ni secretos.
+- [x] 🟢 .dockerignore — no copiar node_modules, .git ni secretos.
 - [x] 🟢 docker-compose — todo el stack local con un comando.
 - [ ] 🔵 Solo lectura, sin escalada — menos superficie de ataque.
 - [x] 🔵 HEALTHCHECK — el contenedor informa si está sano.
@@ -146,11 +146,11 @@
 ## 🧰 11. Higiene del repositorio
 
 - [x] 🟢 .gitignore — sin binarios, dependencias ni .env.
-- [ ] 🟢 LICENSE — sin licencia, nadie puede usarlo legalmente.
+- [x] 🟢 LICENSE — sin licencia, nadie puede usarlo legalmente.
 - [x] 🟢 Historial limpio — sin secretos ni datos personales.
-- [ ] 🔵 .editorconfig — mismo indentado y fin de línea.
+- [x] 🔵 .editorconfig — mismo indentado y fin de línea.
 - [x] 🔵 Plantillas de issue y PR — qué información hace falta.
 - [ ] 🔵 Releases + CHANGELOG con SemVer — versión y notas generadas de los commits.
 - [ ] 🟣 CODEOWNERS — quién revisa cada carpeta.
-- [ ] 🟣 .gitattributes — saltos de línea iguales en todo SO.
+- [x] 🟣 .gitattributes — saltos de línea iguales en todo SO.
 

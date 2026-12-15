@@ -17,6 +17,8 @@ function closeSidebar() {
 
 <template>
   <div class="app-layout">
+    <a class="skip-link" href="#main-content">Saltar al contenido</a>
+
     <!-- Mobile topbar -->
     <header class="mobile-topbar">
       <button class="hamburger" :aria-expanded="sidebarOpen" aria-label="Abrir menú" @click="openSidebar">
@@ -32,7 +34,7 @@ function closeSidebar() {
     <AppSidebar :open="sidebarOpen" @close="closeSidebar" />
 
     <!-- Main content -->
-    <main class="app-main">
+    <main id="main-content" class="app-main" tabindex="-1">
       <RouterView />
     </main>
   </div>
@@ -43,6 +45,28 @@ function closeSidebar() {
   display: flex;
   min-height: 100vh;
   background: var(--color-bg);
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: var(--space-4);
+  z-index: 200;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  transition: top var(--transition-fast);
+}
+
+.skip-link:focus {
+  top: var(--space-4);
+  color: var(--color-text-inverse);
+}
+
+.app-main:focus {
+  outline: none;
 }
 
 .app-main {

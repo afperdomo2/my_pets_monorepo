@@ -11,7 +11,11 @@ RUN GOGC=off CGO_ENABLED=0 GOOS=linux go build \
 # Run stage
 FROM alpine:3.20
 WORKDIR /app
-RUN apk add --no-cache ca-certificates wget
+RUN apk add --no-cache ca-certificates wget \
+    && addgroup -S app \
+    && adduser -S -G app app
 COPY --from=builder /app/server .
+RUN chown -R app:app /app
+USER app
 EXPOSE 8080
 CMD ["./server"]

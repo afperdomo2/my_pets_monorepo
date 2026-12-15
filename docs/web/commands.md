@@ -14,6 +14,7 @@ Desde la raíz del monorepo también hay atajos del Makefile: `make dev-web`, `m
 | `pnpm lint:oxlint` | `oxlint . --fix` (ejecutar **primero**) |
 | `pnpm lint:eslint` | `eslint . --fix --cache` (ejecutar **después**) |
 | `pnpm preview` | Vista previa del build |
+| `pnpm bundle-size` | Verifica el presupuesto del bundle (gzip; por defecto 300 KB) |
 
 ## Tests
 

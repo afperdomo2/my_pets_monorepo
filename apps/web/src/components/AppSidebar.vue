@@ -109,6 +109,7 @@ function isActive(itemName: string): boolean {
         :to="item.to"
         class="nav-item"
         :class="{ 'nav-item--active': isActive(item.name) }"
+        :aria-current="isActive(item.name) ? 'page' : undefined"
       >
         <span class="nav-icon"><component :is="item.icon" :size="20" :stroke-width="1.75" /></span>
         <span class="nav-label">{{ item.label }}</span>
@@ -125,6 +126,7 @@ function isActive(itemName: string): boolean {
         :to="item.to"
         class="nav-item"
         :class="{ 'nav-item--active': isActive(item.name) }"
+        :aria-current="isActive(item.name) ? 'page' : undefined"
       >
         <span class="nav-icon"><component :is="item.icon" :size="20" :stroke-width="1.75" /></span>
         <span class="nav-label">{{ item.label }}</span>
@@ -148,7 +150,12 @@ function isActive(itemName: string): boolean {
       <div class="sidebar-divider" />
 
       <!-- User profile -->
-      <RouterLink to="/profile" class="sidebar-user" :class="{ 'sidebar-user--active': isActive('profile') }">
+      <RouterLink
+        to="/profile"
+        class="sidebar-user"
+        :class="{ 'sidebar-user--active': isActive('profile') }"
+        :aria-current="isActive('profile') ? 'page' : undefined"
+      >
         <div class="user-avatar">{{ userInitials }}</div>
         <div class="user-info">
           <span class="user-name">{{ authStore.user?.name ?? '—' }}</span>

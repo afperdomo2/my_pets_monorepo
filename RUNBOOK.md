@@ -375,6 +375,11 @@ pnpm --filter web type-check
 
 > No actives automated security fixes: volvería a crear ramas y PRs automáticos.
 
+El check `backend` también ejecuta `govulncheck` de forma **informativa**
+(`continue-on-error: true`) porque hoy existen vulnerabilidades conocidas en dependencias que se
+corrigen por este mismo flujo manual. Cuando el reporte quede limpio, quitale el
+`continue-on-error` al paso en `.github/workflows/backend.yml` para que pase a bloquear.
+
 ### 3.11 Alarmas y dashboard de CloudWatch
 
 - Dashboard: consola CloudWatch → Dashboards → `my-pets-staging` o `my-pets-prod`.
