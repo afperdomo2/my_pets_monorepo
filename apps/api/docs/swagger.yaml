@@ -1,5 +1,39 @@
 basePath: /
 definitions:
+  activity.ActivityItem:
+    properties:
+      action:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      occurred_at:
+        type: string
+      pet_id:
+        type: string
+      pet_name:
+        type: string
+      title:
+        type: string
+      type:
+        type: string
+    type: object
+  activity.ActivityReport:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/activity.ActivityItem'
+        type: array
+      page:
+        type: integer
+      per_page:
+        type: integer
+      total:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
   auth.ChangePasswordPayload:
     properties:
       confirm_password:
@@ -40,6 +74,115 @@ definitions:
     required:
     - email
     - name
+    type: object
+  care.CreateTaskPayload:
+    properties:
+      category:
+        enum:
+        - feeding
+        - walk
+        - hygiene
+        - grooming
+        - training
+        - other
+        type: string
+      frequency_type:
+        enum:
+        - daily
+        - every_days
+        - weekly
+        type: string
+      interval_value:
+        maximum: 365
+        minimum: 1
+        type: integer
+      notes:
+        maxLength: 1000
+        type: string
+      pet_id:
+        type: string
+      times:
+        items:
+          type: string
+        type: array
+      title:
+        maxLength: 100
+        minLength: 1
+        type: string
+      weekdays:
+        items:
+          type: integer
+        type: array
+    required:
+    - frequency_type
+    - pet_id
+    - times
+    - title
+    type: object
+  care.LogPayload:
+    properties:
+      notes:
+        maxLength: 500
+        type: string
+      scheduled_date:
+        type: string
+      scheduled_time:
+        type: string
+      status:
+        enum:
+        - done
+        - skipped
+        type: string
+      task_id:
+        type: string
+    required:
+    - scheduled_date
+    - scheduled_time
+    - status
+    - task_id
+    type: object
+  care.UpdateTaskPayload:
+    properties:
+      active:
+        type: boolean
+      category:
+        enum:
+        - feeding
+        - walk
+        - hygiene
+        - grooming
+        - training
+        - other
+        type: string
+      frequency_type:
+        enum:
+        - daily
+        - every_days
+        - weekly
+        type: string
+      interval_value:
+        maximum: 365
+        minimum: 1
+        type: integer
+      notes:
+        maxLength: 1000
+        type: string
+      times:
+        items:
+          type: string
+        type: array
+      title:
+        maxLength: 100
+        minLength: 1
+        type: string
+      weekdays:
+        items:
+          type: integer
+        type: array
+    required:
+    - frequency_type
+    - times
+    - title
     type: object
   exam.CompletePayload:
     properties:
@@ -627,6 +770,51 @@ info:
   title: My Pets API
   version: "1.0"
 paths:
+  /api/v1/activity:
+    get:
+      description: Devuelve una línea de tiempo paginada de la actividad del usuario
+        y sus mascotas.
+      parameters:
+      - description: Número de página (por defecto 1)
+        in: query
+        name: page
+        type: integer
+      - description: Elementos por página (por defecto 10)
+        in: query
+        name: per_page
+        type: integer
+      - description: Filtrar por mascota
+        in: query
+        name: pet_id
+        type: string
+      - description: Filtrar por tipo de evento
+        in: query
+        name: type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/activity.ActivityReport'
+        "400":
+          description: parámetros inválidos
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Feed de actividad
+      tags:
+      - activity
   /api/v1/auth/google:
     get:
       description: Inicia el flujo de autenticación OAuth con Google. Redirige a la
@@ -838,6 +1026,266 @@ paths:
       summary: Renovar token de acceso usando la cookie de refresh
       tags:
       - auth
+  /api/v1/care-logs:
+    get:
+      description: Lista los registros de cumplimiento de tareas de rutina.
+      parameters:
+      - description: ID de la mascota
+        in: query
+        name: pet_id
+        type: string
+      - description: Fecha desde YYYY-MM-DD
+        in: query
+        name: from
+        type: string
+      - description: Fecha hasta YYYY-MM-DD
+        in: query
+        name: to
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: []CareLog'
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Historial de rutina
+      tags:
+      - care
+    post:
+      consumes:
+      - application/json
+      description: Marca una tarea de rutina como hecha u omitida.
+      parameters:
+      - description: Datos del registro
+        in: body
+        name: log
+        required: true
+        schema:
+          $ref: '#/definitions/care.LogPayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 'data: CareLog'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: registro inválido
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: registro ya existente
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Registrar cumplimiento de tarea
+      tags:
+      - care
+  /api/v1/care-logs/{id}:
+    delete:
+      description: Elimina un registro de cumplimiento para corregir su estado.
+      parameters:
+      - description: ID del registro
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: mensaje de confirmación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Deshacer registro de rutina
+      tags:
+      - care
+  /api/v1/care-tasks:
+    get:
+      description: Lista las tareas de rutina del usuario autenticado, opcionalmente
+        filtradas por mascota y estado activo.
+      parameters:
+      - description: ID de la mascota
+        in: query
+        name: pet_id
+        type: string
+      - description: Filtrar por activas/inactivas
+        in: query
+        name: active
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: []CareTask'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: parámetro inválido
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Listar tareas de rutina
+      tags:
+      - care
+    post:
+      consumes:
+      - application/json
+      description: Crea una tarea recurrente de cuidado diario para una mascota.
+      parameters:
+      - description: Datos de la tarea
+        in: body
+        name: task
+        required: true
+        schema:
+          $ref: '#/definitions/care.CreateTaskPayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 'data: CareTask'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: mascota no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Crear tarea de rutina
+      tags:
+      - care
+  /api/v1/care-tasks/{id}:
+    delete:
+      description: Elimina una tarea y su historial de cumplimiento.
+      parameters:
+      - description: ID de la tarea
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: mensaje de confirmación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Eliminar tarea de rutina
+      tags:
+      - care
+    put:
+      consumes:
+      - application/json
+      description: Actualiza una tarea de rutina existente.
+      parameters:
+      - description: ID de la tarea
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Datos actualizados
+        in: body
+        name: task
+        required: true
+        schema:
+          $ref: '#/definitions/care.UpdateTaskPayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: CareTask'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Actualizar tarea de rutina
+      tags:
+      - care
+  /api/v1/care-tasks/today:
+    get:
+      description: Devuelve las ocurrencias de tareas de rutina para la fecha indicada
+        con su estado.
+      parameters:
+      - description: Fecha YYYY-MM-DD (por defecto hoy)
+        in: query
+        name: date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: TodayResponse'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: fecha inválida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Tareas de rutina del día
+      tags:
+      - care
   /api/v1/dashboard/summary:
     get:
       description: Obtiene un resumen de los principales indicadores del dashboard

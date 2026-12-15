@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import PetAvatar from '@/components/pets/PetAvatar.vue'
 import TodayMedicationsPanel from '@/components/dashboard/TodayMedicationsPanel.vue'
+import ActivityFeedPanel from '@/components/dashboard/ActivityFeedPanel.vue'
 import { useDashboardSummary } from '@/composables/useDashboard'
 import { useGetUpcomingRecordsPaged } from '@/composables/useHealthRecords'
 import { getSpeciesLabel } from '@/constants/species'
@@ -264,6 +265,7 @@ function isOverdue(dueDate: string): boolean {
       </div>
 
       <TodayMedicationsPanel />
+      <ActivityFeedPanel class="activity-span" />
     </div>
   </div>
 </template>
@@ -457,6 +459,10 @@ function isOverdue(dueDate: string): boolean {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-6);
+}
+
+.activity-span {
+  grid-column: 1 / -1;
 }
 
 @media (max-width: 900px) {

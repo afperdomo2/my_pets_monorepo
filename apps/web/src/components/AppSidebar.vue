@@ -11,6 +11,7 @@ import {
   IconLogout,
   IconListCheck,
   IconDownload,
+  IconCalendarEvent,
   IconX,
 } from '@tabler/icons-vue'
 import { useAuthStore } from '@/stores/auth'
@@ -63,6 +64,7 @@ const userRole = computed(() =>
 
 const navItems = [
   { to: '/',         name: 'home',     label: 'Inicio',    icon: IconHome },
+  { to: '/today',    name: 'today',    label: 'Hoy',       icon: IconCalendarEvent },
   { to: '/pets',     name: 'pets',     label: 'Mascotas',  icon: IconPaw },
   { to: '/vaccines', name: 'vaccines', label: 'Vacunas',   icon: IconVaccine },
   { to: '/reports',  name: 'reports',  label: 'Reportes',  icon: IconChartBar },

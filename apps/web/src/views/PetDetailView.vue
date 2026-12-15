@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
-import { IconArrowLeft, IconEdit, IconTrash, IconPaw, IconVaccine, IconPill, IconStethoscope, IconFileText, IconScale, IconHeartbeat } from '@tabler/icons-vue'
+import { IconArrowLeft, IconEdit, IconTrash, IconPaw, IconVaccine, IconPill, IconStethoscope, IconFileText, IconScale, IconHeartbeat, IconCalendarEvent } from '@tabler/icons-vue'
 import { getPetSexLabel } from '@/constants/petProfile'
 import { useGetPet, useDeletePet } from '@/composables/usePets'
 import PetFormModal from '@/components/pets/PetFormModal.vue'
@@ -82,6 +82,7 @@ const TABS = [
   { label: 'Exámenes', name: 'pet-detail-exams', icon: IconStethoscope },
   { label: 'Medicamentos', name: 'pet-detail-medications', icon: IconHeartbeat },
   { label: 'Peso', name: 'pet-detail-weight', icon: IconScale },
+  { label: 'Rutina', name: 'pet-detail-routine', icon: IconCalendarEvent },
 ]
 
 const profileRows = computed(() => {

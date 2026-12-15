@@ -41,6 +41,8 @@ func Migrate(db *gorm.DB) error {
 		&models.WeightEntry{},
 		&models.Medication{},
 		&models.MedicationLog{},
+		&models.CareTask{},
+		&models.CareLog{},
 	); err != nil {
 		return fmt.Errorf("database.Migrate: %w", err)
 	}

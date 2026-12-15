@@ -47,6 +47,16 @@ const router = createRouter({
           component: HomeView,
         },
         {
+          path: 'today',
+          name: 'today',
+          component: () => import('../views/TodayView.vue'),
+        },
+        {
+          path: 'activity',
+          name: 'activity',
+          component: () => import('../views/ActivityView.vue'),
+        },
+        {
           path: 'pets',
           name: 'pets',
           component: () => import('../views/PetsView.vue'),
@@ -85,6 +95,11 @@ const router = createRouter({
               path: 'weight',
               name: 'pet-detail-weight',
               component: () => import('../views/pet-detail/PetWeightView.vue'),
+            },
+            {
+              path: 'routine',
+              name: 'pet-detail-routine',
+              component: () => import('../views/pet-detail/PetRoutineView.vue'),
             },
           ],
         },

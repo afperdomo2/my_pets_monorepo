@@ -224,6 +224,15 @@ func (r *gormRepo) Delete(ctx context.Context, id, userID string) error {
 			return fmt.Errorf("pet.Delete medications: %w", err)
 		}
 
+		if err := tx.Where("pet_id = ?", id).
+			Delete(&models.CareLog{}).Error; err != nil {
+			return fmt.Errorf("pet.Delete care_logs: %w", err)
+		}
+		if err := tx.Where("pet_id = ?", id).
+			Delete(&models.CareTask{}).Error; err != nil {
+			return fmt.Errorf("pet.Delete care_tasks: %w", err)
+		}
+
 		result := tx.Where("id = ? AND user_id = ?", id, userID).
 			Delete(&models.Pet{})
 		if result.Error != nil {

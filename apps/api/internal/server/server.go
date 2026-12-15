@@ -8,7 +8,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/my-pets/api/internal/config"
 	"github.com/my-pets/api/internal/database"
+	"github.com/my-pets/api/internal/domain/activity"
 	domainAuth "github.com/my-pets/api/internal/domain/auth"
+	"github.com/my-pets/api/internal/domain/care"
 	"github.com/my-pets/api/internal/domain/dashboard"
 	"github.com/my-pets/api/internal/domain/exam"
 	"github.com/my-pets/api/internal/domain/health"
@@ -123,6 +125,16 @@ func Run(cfg *config.Config, db *gorm.DB) {
 		medicationRepo := medication.NewGormRepo(db)
 		medicationHandler := medication.NewHandler(medicationRepo)
 		medication.RegisterRoutes(protected, medicationHandler)
+
+		// Care domain (rutina diaria y registro de cumplimiento)
+		careRepo := care.NewGormRepo(db)
+		careHandler := care.NewHandler(careRepo)
+		care.RegisterRoutes(protected, careHandler)
+
+		// Activity domain (feed derivado de actividad)
+		activityRepo := activity.NewGormRepo(db)
+		activityHandler := activity.NewHandler(activityRepo)
+		activity.RegisterRoutes(protected, activityHandler)
 	}
 
 	log.Printf("Server running on :%s", cfg.Port)
