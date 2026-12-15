@@ -28,13 +28,15 @@ module "ecr_web" {
 module "rds" {
   source = "../../modules/rds"
 
-  name                        = local.name_prefix
-  db_name                     = "my_pets"
-  master_username             = "my_pets_admin"
-  instance_class              = "db.t4g.small"
+  name            = local.name_prefix
+  db_name         = "my_pets"
+  master_username = "my_pets_admin"
+  # Plan Free de AWS: RDS solo admite db.t4g.micro single-AZ y backups de 1 día.
+  # Al pasar a plan Paid, subir a db.t4g.small y backup_retention_period = 7.
+  instance_class              = "db.t4g.micro"
   allocated_storage           = 20
   multi_az                    = false
-  backup_retention_period     = 7
+  backup_retention_period     = 1
   deletion_protection         = true
   skip_final_snapshot         = false
   apply_immediately           = false

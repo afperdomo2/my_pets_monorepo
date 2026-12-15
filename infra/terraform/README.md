@@ -88,7 +88,10 @@ detallado está en [`modules/network/README.md`](modules/network/README.md).
 | Entorno | Instancia | Almacenamiento | Backups | Protección | Secreto |
 |---|---|---|---|---|---|
 | staging | `db.t4g.micro` | 20 GB gp3 | 1 día | `deletion_protection = false`, sin snapshot final | `my-pets-staging-database-url` (recovery 0) |
-| prod | `db.t4g.small` | 20 GB gp3 | 7 días | `deletion_protection = true`, snapshot final | `my-pets-prod-database-url` (recovery 7) |
+| prod | `db.t4g.micro` | 20 GB gp3 | 1 día | `deletion_protection = true`, snapshot final | `my-pets-prod-database-url` (recovery 7) |
+
+> La cuenta está en el plan **Free** de AWS: RDS solo permite `db.t4g.micro` single-AZ y backups
+> de 1 día. Al pasar a plan Paid, cambiar prod a `db.t4g.small` y `backup_retention_period = 7`.
 
 Cada instancia es PostgreSQL 16 privada en las 2 subredes privadas, con el SG `rds` que solo acepta
 TCP 5432 desde `ecs`. La contraseña se genera con `random_password` y se guarda junto con el DSN
