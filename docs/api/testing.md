@@ -95,7 +95,7 @@ Prueban los **queries reales** contra PostgreSQL usando `testcontainers-go`.
 |---|---|---|---|---|
 | [`activity`](/apps/api/internal/domain/activity/) | 3 | 4 | — | **7** |
 | [`appointment`](/apps/api/internal/domain/appointment/) | 11 | — | — | **11** |
-| [`auth`](/apps/api/internal/domain/auth/) | 15 | 7 | — | **22** |
+| [`auth`](/apps/api/internal/domain/auth/) | 16 | 9 | 1 | **26** |
 | [`care`](/apps/api/internal/domain/care/) | 14 | 4 | — | **18** |
 | [`dashboard`](/apps/api/internal/domain/dashboard/) | 2 | — | 4 | **6** |
 | [`exam`](/apps/api/internal/domain/exam/) | 19 | — | 8 | **27** |
@@ -113,9 +113,9 @@ Prueban los **queries reales** contra PostgreSQL usando `testcontainers-go`.
 | [`vaccine_application`](/apps/api/internal/domain/vaccine_application/) | 21 | — | 8 | **29** |
 | [`validation`](/apps/api/internal/validation/) | — | 9 | — | **9** |
 | [`weight`](/apps/api/internal/domain/weight/) | 13 | — | — | **13** |
-| **Total** | **224** | **107** | **61** | **392** |
+| **Total** | **225** | **109** | **62** | **396** |
 
-> Conteo por caso de prueba (incluye subtests de tablas): `make test-api` ejecuta 331 y `make test-api-integration` 392.
+> Conteo por caso de prueba (incluye subtests de tablas): `make test-api` ejecuta 334 y `make test-api-integration` 396.
 
 ```text
 📈 Cobertura por tipo:

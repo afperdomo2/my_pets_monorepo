@@ -1,12 +1,15 @@
 package auth
 
 import (
+	"context"
 	"errors"
+	"log"
 	"net/http"
 	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"github.com/my-pets/api/internal/config"
 	"github.com/my-pets/api/internal/domain/user"
 	"github.com/my-pets/api/internal/models"
@@ -16,13 +19,14 @@ import (
 
 // Handler holds auth handler dependencies.
 type Handler struct {
-	cfg      *config.Config
-	userRepo user.Repository
+	cfg         *config.Config
+	userRepo    user.Repository
+	refreshRepo RefreshTokenRepository
 }
 
 // NewHandler creates a new auth Handler.
-func NewHandler(cfg *config.Config, userRepo user.Repository) *Handler {
-	return &Handler{cfg: cfg, userRepo: userRepo}
+func NewHandler(cfg *config.Config, userRepo user.Repository, refreshRepo RefreshTokenRepository) *Handler {
+	return &Handler{cfg: cfg, userRepo: userRepo, refreshRepo: refreshRepo}
 }
 
 // LoginPayload is the request body for local login.
@@ -31,10 +35,7 @@ type LoginPayload struct {
 	Password string `json:"password" binding:"required,min=1"`
 }
 
-// setAuthCookies writes the access and refresh tokens as HttpOnly cookies.
 func setAuthCookies(c *gin.Context, access, refresh string, secure bool) {
-	sameSite := http.SameSiteLaxMode
-
 	http.SetCookie(c.Writer, &http.Cookie{
 		Name:     "access_token",
 		Value:    access,
@@ -42,7 +43,7 @@ func setAuthCookies(c *gin.Context, access, refresh string, secure bool) {
 		MaxAge:   int(accessTokenTTL.Seconds()),
 		HttpOnly: true,
 		Secure:   secure,
-		SameSite: sameSite,
+		SameSite: http.SameSiteLaxMode,
 	})
 	http.SetCookie(c.Writer, &http.Cookie{
 		Name:     "refresh_token",
@@ -51,36 +52,26 @@ func setAuthCookies(c *gin.Context, access, refresh string, secure bool) {
 		MaxAge:   int(refreshTokenTTL.Seconds()),
 		HttpOnly: true,
 		Secure:   secure,
-		SameSite: sameSite,
+		SameSite: http.SameSiteLaxMode,
 	})
 }
 
-// isSecureRequest detecta si la petición original llegó por HTTPS. Detrás de CloudFront/ALB
-// la conexión hasta la API es HTTP, así que además de TLS se revisan los headers del proxy y
-// APP_URL como último fallback.
 func isSecureRequest(c *gin.Context, cfg *config.Config) bool {
 	if c.Request != nil && c.Request.TLS != nil {
 		return true
 	}
-
 	if strings.EqualFold(strings.TrimSpace(c.GetHeader("CloudFront-Forwarded-Proto")), "https") {
 		return true
 	}
-
 	if proto := c.GetHeader("X-Forwarded-Proto"); proto != "" {
 		if first, _, _ := strings.Cut(proto, ","); strings.EqualFold(strings.TrimSpace(first), "https") {
 			return true
 		}
 	}
-
 	return cfg != nil && strings.HasPrefix(strings.ToLower(cfg.AppURL), "https://")
 }
 
-// clearAuthCookies removes both auth cookies by setting MaxAge to -1.
-// The Path of each cookie must match exactly what was used when setting it.
 func clearAuthCookies(c *gin.Context, secure bool) {
-	sameSite := http.SameSiteLaxMode
-
 	http.SetCookie(c.Writer, &http.Cookie{
 		Name:     "access_token",
 		Value:    "",
@@ -88,7 +79,7 @@ func clearAuthCookies(c *gin.Context, secure bool) {
 		MaxAge:   -1,
 		HttpOnly: true,
 		Secure:   secure,
-		SameSite: sameSite,
+		SameSite: http.SameSiteLaxMode,
 	})
 	http.SetCookie(c.Writer, &http.Cookie{
 		Name:     "refresh_token",
@@ -97,8 +88,36 @@ func clearAuthCookies(c *gin.Context, secure bool) {
 		MaxAge:   -1,
 		HttpOnly: true,
 		Secure:   secure,
-		SameSite: sameSite,
+		SameSite: http.SameSiteLaxMode,
 	})
+}
+
+func newRefreshTokenRecord(userID, token, familyID string, now time.Time) models.RefreshToken {
+	if familyID == "" {
+		familyID = uuid.NewString()
+	}
+	return models.RefreshToken{
+		UserID:    userID,
+		TokenHash: hashRefreshToken(token),
+		FamilyID:  familyID,
+		ExpiresAt: now.Add(refreshTokenTTL),
+	}
+}
+
+func issueTokenPair(ctx context.Context, cfg *config.Config, refreshRepo RefreshTokenRepository, u models.User, familyID string) (access, refresh string, err error) {
+	access, err = GenerateAccessToken(cfg, u)
+	if err != nil {
+		return "", "", err
+	}
+	refresh, err = GenerateRefreshToken(cfg, u)
+	if err != nil {
+		return "", "", err
+	}
+	record := newRefreshTokenRecord(u.ID, refresh, familyID, time.Now().UTC())
+	if err := refreshRepo.Create(ctx, record); err != nil {
+		return "", "", err
+	}
+	return access, refresh, nil
 }
 
 // Login handles POST /api/v1/auth/login
@@ -121,8 +140,6 @@ func (h *Handler) Login(c *gin.Context) {
 	}
 
 	ctx := c.Request.Context()
-
-	// Fetch the stored hash — returns ErrNotFound or ErrWrongProvider if needed.
 	hash, err := h.userRepo.GetPasswordByEmail(ctx, payload.Email)
 	if errors.Is(err, user.ErrNotFound) || errors.Is(err, user.ErrWrongProvider) {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid credentials"})
@@ -132,25 +149,22 @@ func (h *Handler) Login(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "login failed"})
 		return
 	}
-
 	if err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(payload.Password)); err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid credentials"})
 		return
 	}
-
 	u, err := h.userRepo.GetByEmail(ctx, payload.Email)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "login failed"})
 		return
 	}
-
 	h.issueTokensAndRespond(c, u)
 }
 
 // Logout handles POST /api/v1/auth/logout
 //
 //	@Summary	Cerrar sesión — limpia las cookies de autenticación
-//	@Description	Cierra la sesión eliminando las cookies de autenticación.
+//	@Description	Cierra la sesión eliminando las cookies de autenticación y revocando el refresh token.
 //	@Tags		auth
 //	@Produce	json
 //	@Security	CookieAuth
@@ -158,6 +172,12 @@ func (h *Handler) Login(c *gin.Context) {
 //	@Failure	401	{object}	map[string]string	"autenticación requerida"
 //	@Router		/api/v1/auth/logout [post]
 func (h *Handler) Logout(c *gin.Context) {
+	ctx := c.Request.Context()
+	if tokenCookie, err := c.Cookie("refresh_token"); err == nil && tokenCookie != "" {
+		if record, err := h.refreshRepo.GetByHash(ctx, hashRefreshToken(tokenCookie)); err == nil {
+			_ = h.refreshRepo.Revoke(ctx, record.ID, time.Now().UTC())
+		}
+	}
 	clearAuthCookies(c, isSecureRequest(c, h.cfg))
 	c.JSON(http.StatusOK, gin.H{"message": "logged out"})
 }
@@ -165,7 +185,7 @@ func (h *Handler) Logout(c *gin.Context) {
 // Refresh handles POST /api/v1/auth/refresh
 //
 //	@Summary	Renovar token de acceso usando la cookie de refresh
-//	@Description	Renueva el token de acceso usando la cookie de refresh token.
+//	@Description	Valida y rota el refresh token. Si detecta reutilización de un token revocado, revoca todas las sesiones del usuario.
 //	@Tags		auth
 //	@Produce	json
 //	@Success	200	{object}	map[string]interface{}	"data: User"
@@ -177,21 +197,72 @@ func (h *Handler) Refresh(c *gin.Context) {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "no refresh token"})
 		return
 	}
-
-	claims, err := ValidateClaims(h.cfg, cookie)
+	claims, err := ValidateRefreshToken(h.cfg, cookie)
 	if err != nil {
 		clearAuthCookies(c, isSecureRequest(c, h.cfg))
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid or expired refresh token"})
 		return
 	}
-
-	u, err := h.userRepo.GetByID(c.Request.Context(), claims.UserID)
+	ctx := c.Request.Context()
+	now := time.Now().UTC()
+	record, err := h.refreshRepo.GetByHash(ctx, hashRefreshToken(cookie))
+	if errors.Is(err, ErrRefreshTokenNotFound) {
+		clearAuthCookies(c, isSecureRequest(c, h.cfg))
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid or expired refresh token"})
+		return
+	}
 	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "login failed"})
+		return
+	}
+	if record.UserID != claims.UserID {
+		_ = h.refreshRepo.RevokeAllForUser(ctx, claims.UserID, now)
+		clearAuthCookies(c, isSecureRequest(c, h.cfg))
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid or expired refresh token"})
+		return
+	}
+	if record.RevokedAt != nil {
+		_ = h.refreshRepo.RevokeAllForUser(ctx, record.UserID, now)
+		clearAuthCookies(c, isSecureRequest(c, h.cfg))
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "refresh token reuse detected"})
+		return
+	}
+	if now.After(record.ExpiresAt) {
+		_ = h.refreshRepo.Revoke(ctx, record.ID, now)
+		clearAuthCookies(c, isSecureRequest(c, h.cfg))
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid or expired refresh token"})
+		return
+	}
+	u, err := h.userRepo.GetByID(ctx, claims.UserID)
+	if err != nil {
+		clearAuthCookies(c, isSecureRequest(c, h.cfg))
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "user not found"})
 		return
 	}
-
-	h.issueTokensAndRespond(c, u)
+	access, err := GenerateAccessToken(h.cfg, u)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate token"})
+		return
+	}
+	refresh, err := GenerateRefreshToken(h.cfg, u)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate token"})
+		return
+	}
+	newRecord := newRefreshTokenRecord(u.ID, refresh, record.FamilyID, now)
+	if err := h.refreshRepo.Rotate(ctx, record.ID, newRecord, now); err != nil {
+		if errors.Is(err, ErrRefreshTokenNotFound) {
+			_ = h.refreshRepo.RevokeAllForUser(ctx, u.ID, now)
+		}
+		clearAuthCookies(c, isSecureRequest(c, h.cfg))
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid or expired refresh token"})
+		return
+	}
+	setAuthCookies(c, access, refresh, isSecureRequest(c, h.cfg))
+	c.JSON(http.StatusOK, gin.H{
+		"data":       u,
+		"expires_in": int(time.Now().Add(accessTokenTTL).Unix()),
+	})
 }
 
 // Me handles GET /api/v1/auth/me
@@ -230,15 +301,12 @@ func (h *Handler) Me(c *gin.Context) {
 //	@Router		/api/v1/auth/profile [put]
 func (h *Handler) UpdateProfile(c *gin.Context) {
 	userID, _ := c.Get("userID")
-
 	var payload UpdateProfilePayload
 	if err := c.ShouldBindJSON(&payload); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": validation.Translate(err)})
 		return
 	}
-
 	ctx := c.Request.Context()
-
 	updated, err := h.userRepo.Update(ctx, userID.(string), user.UpdateUserPayload{
 		Name:  payload.Name,
 		Email: payload.Email,
@@ -255,41 +323,35 @@ func (h *Handler) UpdateProfile(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update profile"})
 		return
 	}
-
 	c.JSON(http.StatusOK, gin.H{"data": updated})
 }
 
 // ChangePassword handles PUT /api/v1/auth/password
 //
 //	@Summary	Cambiar la contraseña del usuario autenticado
-//	@Description	Cambia la contraseña del usuario autenticado. Requiere la contraseña actual.
+//	@Description	Cambia la contraseña del usuario autenticado. Requiere la contraseña actual y revoca las sesiones activas.
 //	@Tags		auth
 //	@Accept		json
 //	@Produce	json
 //	@Security	CookieAuth
 //	@Param		payload	body		ChangePasswordPayload	true	"Datos de cambio de contraseña"
-//	@Success	200		{object}	map[string]string		"message: password updated"
-//	@Failure	400		{object}	map[string]string		"error de validación o proveedor incorrecto"
-//	@Failure	401		{object}	map[string]string		"no autorizado o contraseña actual incorrecta"
+//	@Success	200	{object}	map[string]string		"message: password updated"
+//	@Failure	400	{object}	map[string]string		"error de validación o proveedor incorrecto"
+//	@Failure	401	{object}	map[string]string		"no autorizado o contraseña actual incorrecta"
 //	@Router		/api/v1/auth/password [put]
 func (h *Handler) ChangePassword(c *gin.Context) {
 	userID, _ := c.Get("userID")
 	email, _ := c.Get("email")
-
 	var payload ChangePasswordPayload
 	if err := c.ShouldBindJSON(&payload); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": validation.Translate(err)})
 		return
 	}
-
 	if payload.NewPassword != payload.ConfirmPassword {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "new password and confirmation do not match"})
 		return
 	}
-
 	ctx := c.Request.Context()
-
-	// Verify that the user is a local-auth user and fetch their current hash.
 	currentHash, err := h.userRepo.GetPasswordByEmail(ctx, email.(string))
 	if errors.Is(err, user.ErrWrongProvider) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "password change is not available for accounts using external login providers"})
@@ -303,49 +365,38 @@ func (h *Handler) ChangePassword(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to change password"})
 		return
 	}
-
-	// Verify the current password matches.
 	if err := bcrypt.CompareHashAndPassword([]byte(currentHash), []byte(payload.CurrentPassword)); err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "current password is incorrect"})
 		return
 	}
-
-	// Reject if new password is the same as current.
 	if err := bcrypt.CompareHashAndPassword([]byte(currentHash), []byte(payload.NewPassword)); err == nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "new password must be different from the current password"})
 		return
 	}
-
 	newHash, err := bcrypt.GenerateFromPassword([]byte(payload.NewPassword), bcrypt.DefaultCost)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to change password"})
 		return
 	}
-
 	if err := h.userRepo.UpdatePassword(ctx, userID.(string), string(newHash)); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to change password"})
 		return
 	}
-
+	if err := h.refreshRepo.RevokeAllForUser(ctx, userID.(string), time.Now().UTC()); err != nil {
+		log.Print("failed to revoke refresh tokens after password change")
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to revoke sessions"})
+		return
+	}
 	c.JSON(http.StatusOK, gin.H{"message": "password updated successfully"})
 }
 
-// issueTokensAndRespond generates both tokens, sets cookies, and returns the user.
 func (h *Handler) issueTokensAndRespond(c *gin.Context, u models.User) {
-	access, err := GenerateAccessToken(h.cfg, u)
+	access, refresh, err := issueTokenPair(c.Request.Context(), h.cfg, h.refreshRepo, u, "")
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate token"})
 		return
 	}
-	refresh, err := GenerateRefreshToken(h.cfg, u)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate token"})
-		return
-	}
-
-	secure := isSecureRequest(c, h.cfg)
-	setAuthCookies(c, access, refresh, secure)
-
+	setAuthCookies(c, access, refresh, isSecureRequest(c, h.cfg))
 	c.JSON(http.StatusOK, gin.H{
 		"data":       u,
 		"expires_in": int(time.Now().Add(accessTokenTTL).Unix()),

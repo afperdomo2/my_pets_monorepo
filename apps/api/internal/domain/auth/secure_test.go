@@ -52,7 +52,7 @@ func TestIsSecureRequest(t *testing.T) {
 
 func TestLogin_SecureCookieBehindCloudFront(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	handler := NewHandler(testConfig(), m, newFakeRefreshRepo())
 
 	pwdHash := hashPassword(t, "password123")
 	m.On("GetPasswordByEmail", mock.Anything, "test@test.com").Return(pwdHash, nil)
@@ -78,7 +78,7 @@ func TestLogin_SecureCookieBehindCloudFront(t *testing.T) {
 
 func TestLogout_SecureCookieBehindCloudFront(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	handler := NewHandler(testConfig(), m, newFakeRefreshRepo())
 
 	c, w := setupGin()
 	c.Request = httptest.NewRequest("POST", "/api/v1/auth/logout", nil)

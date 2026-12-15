@@ -21,13 +21,14 @@ const oauthStateCookieName = "oauth_state"
 
 // GoogleHandler handles the Google OAuth flow.
 type GoogleHandler struct {
-	cfg      *config.Config
-	userRepo user.Repository
-	oauth    *oauth2.Config
+	cfg         *config.Config
+	userRepo    user.Repository
+	refreshRepo RefreshTokenRepository
+	oauth       *oauth2.Config
 }
 
 // NewGoogleHandler creates a GoogleHandler with a configured OAuth2 client.
-func NewGoogleHandler(cfg *config.Config, userRepo user.Repository) *GoogleHandler {
+func NewGoogleHandler(cfg *config.Config, userRepo user.Repository, refreshRepo RefreshTokenRepository) *GoogleHandler {
 	oauthCfg := &oauth2.Config{
 		ClientID:     cfg.GoogleClientID,
 		ClientSecret: cfg.GoogleClientSecret,
@@ -38,7 +39,7 @@ func NewGoogleHandler(cfg *config.Config, userRepo user.Repository) *GoogleHandl
 		},
 		Endpoint: google.Endpoint,
 	}
-	return &GoogleHandler{cfg: cfg, userRepo: userRepo, oauth: oauthCfg}
+	return &GoogleHandler{cfg: cfg, userRepo: userRepo, refreshRepo: refreshRepo, oauth: oauthCfg}
 }
 
 // Initiate handles GET /api/v1/auth/google
@@ -129,12 +130,7 @@ func (h *GoogleHandler) Callback(c *gin.Context) {
 	}
 
 	// Issue our own JWT cookies and redirect to the frontend.
-	access, err := GenerateAccessToken(h.cfg, u)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate token"})
-		return
-	}
-	refresh, err := GenerateRefreshToken(h.cfg, u)
+	access, refresh, err := issueTokenPair(c.Request.Context(), h.cfg, h.refreshRepo, u, "")
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate token"})
 		return

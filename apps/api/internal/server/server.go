@@ -172,7 +172,8 @@ func newRouter(cfg *config.Config, db *gorm.DB) *gin.Engine {
 	domainSetup.RegisterRoutes(v1, setupHandler)
 
 	// Auth endpoints that are public
-	authHandler := domainAuth.RegisterRoutes(v1, cfg, userRepo)
+	authRepo := domainAuth.NewGormRepo(db)
+	authHandler := domainAuth.RegisterRoutes(v1, cfg, userRepo, authRepo)
 
 	// ── Protected routes (JWT required) ─────────────────────────────────────
 	protected := v1.Group("", middleware.JWT(cfg))

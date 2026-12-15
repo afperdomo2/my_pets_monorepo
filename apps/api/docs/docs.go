@@ -488,7 +488,7 @@ const docTemplate = `{
                         "CookieAuth": []
                     }
                 ],
-                "description": "Cierra la sesión eliminando las cookies de autenticación.",
+                "description": "Cierra la sesión eliminando las cookies de autenticación y revocando el refresh token.",
                 "produces": [
                     "application/json"
                 ],
@@ -560,7 +560,7 @@ const docTemplate = `{
                         "CookieAuth": []
                     }
                 ],
-                "description": "Cambia la contraseña del usuario autenticado. Requiere la contraseña actual.",
+                "description": "Cambia la contraseña del usuario autenticado. Requiere la contraseña actual y revoca las sesiones activas.",
                 "consumes": [
                     "application/json"
                 ],
@@ -682,7 +682,7 @@ const docTemplate = `{
         },
         "/api/v1/auth/refresh": {
             "post": {
-                "description": "Renueva el token de acceso usando la cookie de refresh token.",
+                "description": "Valida y rota el refresh token. Si detecta reutilización de un token revocado, revoca todas las sesiones del usuario.",
                 "produces": [
                     "application/json"
                 ],

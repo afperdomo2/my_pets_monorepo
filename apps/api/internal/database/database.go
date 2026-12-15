@@ -45,6 +45,7 @@ func Migrate(db *gorm.DB) error {
 		&models.CareLog{},
 		&models.Expense{},
 		&models.Appointment{},
+		&models.RefreshToken{},
 	); err != nil {
 		return fmt.Errorf("database.Migrate: %w", err)
 	}
