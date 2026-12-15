@@ -164,3 +164,8 @@ img, svg {
 ul, ol {
   list-style: none;
 }
+
+/* ── Impresión ────────────────────────────────────────────── */
+@page {
+  margin: 16mm;
+}

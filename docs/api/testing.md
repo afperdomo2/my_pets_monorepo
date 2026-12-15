@@ -100,13 +100,14 @@ Prueban los **queries reales** contra PostgreSQL usando `testcontainers-go`.
 | [`health_catalog`](/apps/api/internal/domain/health_catalog/) | 23 | — | 7 | **30** |
 | [`health_record`](/apps/api/internal/domain/health_record/) | 19 | — | 8 | **27** |
 | [`pet`](/apps/api/internal/domain/pet/) | 14 | 40 | 11 | **65** |
+| [`report`](/apps/api/internal/domain/report/) | 6 | 12 | 3 | **21** |
 | [`setup`](/apps/api/internal/domain/setup/) | 9 | — | — | **9** |
 | [`user`](/apps/api/internal/domain/user/) | 21 | — | 11 | **32** |
 | [`vaccine_application`](/apps/api/internal/domain/vaccine_application/) | 20 | — | 8 | **28** |
 | [`validation`](/apps/api/internal/validation/) | — | 9 | — | **9** |
-| **Total** | **143** | **56** | **57** | **256** |
+| **Total** | **149** | **68** | **60** | **277** |
 
-> Conteo por caso de prueba (incluye subtests de tablas): `make test-api` ejecuta 199 y `make test-api-integration` 256.
+> Conteo por caso de prueba (incluye subtests de tablas): `make test-api` ejecuta 217 y `make test-api-integration` 277.
 
 ```text
 📈 Cobertura por tipo:
@@ -126,6 +127,7 @@ Prueban los **queries reales** contra PostgreSQL usando `testcontainers-go`.
 | `health_catalog` | ✅ | ✅ |
 | `health_record` | ✅ | ✅ |
 | `pet` | ✅ | ✅ |
+| `report` | ✅ | ✅ |
 | `setup` | ✅ | ❌ |
 | `user` | ✅ | ✅ |
 | `vaccine_application` | ✅ | ✅ |
@@ -154,6 +156,7 @@ go test ./internal/domain/health/            -v
 go test ./internal/domain/health_catalog/    -v
 go test ./internal/domain/health_record/     -v
 go test ./internal/domain/pet/               -v
+go test ./internal/domain/report/            -v
 go test ./internal/domain/setup/             -v
 go test ./internal/domain/user/              -v
 go test ./internal/domain/vaccine_application/ -v

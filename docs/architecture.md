@@ -127,6 +127,7 @@ Comandos: [`../infra/terraform/README.md`](../infra/terraform/README.md). README
 - `health_catalog` — catálogo de vacunas/desparasitaciones
 - `health_record` — registros de salud de mascotas
 - `pet` — mascotas CRUD
+- `report` — cobertura preventiva e informe de salud imprimible
 - `setup` — configuración inicial (primer usuario)
 - `user` — usuarios CRUD
 - `vaccine_application` — aplicaciones de vacunas

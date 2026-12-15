@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
-import { IconArrowLeft, IconEdit, IconTrash, IconPaw, IconVaccine, IconPill, IconStethoscope } from '@tabler/icons-vue'
+import { IconArrowLeft, IconEdit, IconTrash, IconPaw, IconVaccine, IconPill, IconStethoscope, IconFileText } from '@tabler/icons-vue'
 import { useGetPet, useDeletePet } from '@/composables/usePets'
 import PetFormModal from '@/components/pets/PetFormModal.vue'
 import ConfirmDeleteModal from '@/components/pets/ConfirmDeleteModal.vue'
@@ -194,8 +194,17 @@ const TABS = [
           <div class="health-card-content">
             <!-- Health header -->
             <div class="health-header">
-              <h2 class="health-title">Gestión de salud</h2>
-              <p class="health-subtitle">Historial médico de {{ pet.name }}</p>
+              <div class="health-header-text">
+                <h2 class="health-title">Gestión de salud</h2>
+                <p class="health-subtitle">Historial médico de {{ pet.name }}</p>
+              </div>
+              <RouterLink
+                :to="{ name: 'report-pet', params: { petId: id }, query: { from: 'pet' } }"
+                class="btn-report-link"
+              >
+                <IconFileText :size="16" :stroke-width="1.75" />
+                Informe de salud
+              </RouterLink>
             </div>
 
             <!-- Tabs navigation -->
@@ -359,8 +368,43 @@ const TABS = [
 /* ── Health header ─────────────────────── */
 .health-header {
   display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.health-header-text {
+  display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  min-width: 0;
+}
+
+.btn-report-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.btn-report-link:hover {
+  background: var(--color-bg-alt);
+  color: var(--color-text-primary);
+}
+
+.btn-report-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .health-title {

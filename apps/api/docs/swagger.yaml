@@ -1928,6 +1928,82 @@ paths:
       summary: Actualizar una mascota (debe pertenecer al usuario autenticado)
       tags:
       - pets
+  /api/v1/reports/coverage:
+    get:
+      description: Calcula la cobertura del esquema obligatorio de vacunas y desparasitaciones
+        para las mascotas del usuario autenticado.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: CoverageReport'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: mensaje de error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Obtener cobertura preventiva
+      tags:
+      - report
+  /api/v1/reports/pets/{pet_id}:
+    get:
+      description: Devuelve datos de la mascota, cobertura preventiva, registros de
+        salud con aplicaciones y exámenes con resultados.
+      parameters:
+      - description: ID de la mascota
+        in: path
+        name: pet_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: PetHealthReport'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: pet_id inválido
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: mascota no encontrada o no pertenece al usuario
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: mensaje de error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Obtener informe de salud de una mascota
+      tags:
+      - report
   /api/v1/setup:
     post:
       consumes:

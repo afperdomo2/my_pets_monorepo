@@ -8,7 +8,6 @@ import {
   IconVaccine,
   IconChartBar,
   IconUsers,
-  IconSettings,
   IconLogout,
   IconListCheck,
 } from '@tabler/icons-vue'
@@ -60,12 +59,9 @@ const adminNavItems = [
   { to: '/health-catalog', name: 'health-catalog', label: 'Guía de salud', icon: IconListCheck },
 ]
 
-const bottomItems = [
-  { to: '/settings', name: 'settings', label: 'Configuración', icon: IconSettings },
-]
-
 function isActive(itemName: string): boolean {
-  return route.name === itemName
+  if (route.name === itemName) return true
+  return itemName === 'reports' && route.path.startsWith('/reports')
 }
 </script>
 
@@ -125,21 +121,9 @@ function isActive(itemName: string): boolean {
     <!-- Spacer -->
     <div class="sidebar-spacer" />
 
-    <!-- Bottom: settings + user -->
+    <!-- Bottom: user -->
     <div class="sidebar-bottom">
       <div class="sidebar-divider" />
-      <nav class="sidebar-nav sidebar-nav--bottom">
-        <RouterLink
-          v-for="item in bottomItems"
-          :key="item.name"
-          :to="item.to"
-          class="nav-item"
-          :class="{ 'nav-item--active': isActive(item.name) }"
-        >
-          <span class="nav-icon"><component :is="item.icon" :size="20" :stroke-width="1.75" /></span>
-          <span class="nav-label">{{ item.label }}</span>
-        </RouterLink>
-      </nav>
 
       <!-- User profile -->
       <RouterLink to="/profile" class="sidebar-user" :class="{ 'sidebar-user--active': isActive('profile') }">
@@ -302,10 +286,6 @@ function isActive(itemName: string): boolean {
   display: flex;
   flex-direction: column;
   gap: 0;
-}
-
-.sidebar-nav--bottom {
-  padding-bottom: var(--space-2);
 }
 
 /* ── User card ────────────────────────────────────────────── */

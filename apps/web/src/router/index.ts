@@ -89,11 +89,6 @@ const router = createRouter({
           component: () => import('../views/ReportsView.vue'),
         },
         {
-          path: 'settings',
-          name: 'settings',
-          component: () => import('../views/SettingsView.vue'),
-        },
-        {
           path: 'profile',
           name: 'profile',
           component: () => import('../views/ProfileView.vue'),
@@ -121,6 +116,20 @@ const router = createRouter({
           ],
         },
       ],
+    },
+
+    // Informe de salud imprimible (sin AppLayout, protegido por JWT)
+    {
+      path: '/reports/pets/:petId',
+      name: 'report-pet',
+      component: () => import('../views/PetReportView.vue'),
+      meta: { requiresAuth: true },
+    },
+
+    // Configuración eliminada: redirigir enlaces guardados al inicio
+    {
+      path: '/settings',
+      redirect: '/',
     },
 
     // Catch-all → login

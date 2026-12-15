@@ -15,6 +15,7 @@ import (
 	healthCatalog "github.com/my-pets/api/internal/domain/health_catalog"
 	healthRecord "github.com/my-pets/api/internal/domain/health_record"
 	domainPet "github.com/my-pets/api/internal/domain/pet"
+	"github.com/my-pets/api/internal/domain/report"
 	domainSetup "github.com/my-pets/api/internal/domain/setup"
 	domainUser "github.com/my-pets/api/internal/domain/user"
 	"github.com/my-pets/api/internal/domain/vaccine_application"
@@ -105,6 +106,11 @@ func Run(cfg *config.Config, db *gorm.DB) {
 		dashboardRepo := dashboard.NewGormRepo(db)
 		dashboardHandler := dashboard.NewHandler(dashboardRepo)
 		dashboard.RegisterRoutes(protected, dashboardHandler)
+
+		// Report domain (cobertura preventiva e informes de salud)
+		reportRepo := report.NewGormRepo(db)
+		reportHandler := report.NewHandler(reportRepo)
+		report.RegisterRoutes(protected, reportHandler)
 	}
 
 	log.Printf("Server running on :%s", cfg.Port)
