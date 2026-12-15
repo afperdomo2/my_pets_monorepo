@@ -3,8 +3,9 @@ package auth
 import (
 	"context"
 	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
-	"fmt"
+	"io"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -51,7 +52,11 @@ func NewGoogleHandler(cfg *config.Config, userRepo user.Repository, refreshRepo 
 //	@Success	302	"Redirect to Google"
 //	@Router		/api/v1/auth/google [get]
 func (h *GoogleHandler) Initiate(c *gin.Context) {
-	state := generateState()
+	state, err := generateState()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to initialize oauth state"})
+		return
+	}
 	http.SetCookie(c.Writer, &http.Cookie{
 		Name:     oauthStateCookieName,
 		Value:    state,
@@ -165,10 +170,15 @@ func fetchGoogleUserInfo(ctx context.Context, cfg *oauth2.Config, token *oauth2.
 }
 
 // generateState creates a random hex state string for CSRF protection.
-func generateState() string {
+// Si el sistema no puede obtener entropía, devuelve error y el flujo OAuth no continúa.
+func generateState() (string, error) {
+	return generateStateFrom(rand.Reader)
+}
+
+func generateStateFrom(r io.Reader) (string, error) {
 	b := make([]byte, 16)
-	if _, err := rand.Read(b); err != nil {
-		return "fallback-state"
+	if _, err := io.ReadFull(r, b); err != nil {
+		return "", err
 	}
-	return fmt.Sprintf("%x", b)
+	return hex.EncodeToString(b), nil
 }
