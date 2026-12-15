@@ -61,19 +61,42 @@ type CoverageReport struct {
 	Pets    []PetCoverage   `json:"pets"`
 }
 
-// PetInfo contiene los datos básicos de la mascota para el informe de salud.
+// PetInfo contiene los datos de la mascota para el informe de salud.
 type PetInfo struct {
-	ID             string    `json:"id"`
-	Name           string    `json:"name"`
-	Species        string    `json:"species"`
-	Breed          string    `json:"breed"`
-	BirthDate      time.Time `json:"birth_date"`
-	BirthDateExact bool      `json:"birth_date_exact"`
-	WeightGrams    *int      `json:"weight_grams"`
-	LifeStage      *string   `json:"life_stage"`
-	Size           *string   `json:"size"`
-	CreatedAt      time.Time `json:"created_at"`
-	UpdatedAt      time.Time `json:"updated_at"`
+	ID                    string     `json:"id"`
+	Name                  string     `json:"name"`
+	Species               string     `json:"species"`
+	Breed                 string     `json:"breed"`
+	BirthDate             time.Time  `json:"birth_date"`
+	BirthDateExact        bool       `json:"birth_date_exact"`
+	WeightGrams           *int       `json:"weight_grams"`
+	LifeStage             *string    `json:"life_stage"`
+	Size                  *string    `json:"size"`
+	Sex                   *string    `json:"sex"`
+	Color                 *string    `json:"color"`
+	Sterilized            bool       `json:"sterilized"`
+	MicrochipNumber       *string    `json:"microchip_number"`
+	MicrochipDate         *time.Time `json:"microchip_date"`
+	Allergies             *string    `json:"allergies"`
+	ChronicConditions     *string    `json:"chronic_conditions"`
+	Notes                 *string    `json:"notes"`
+	VetName               *string    `json:"vet_name"`
+	VetClinic             *string    `json:"vet_clinic"`
+	VetPhone              *string    `json:"vet_phone"`
+	EmergencyContactName  *string    `json:"emergency_contact_name"`
+	EmergencyContactPhone *string    `json:"emergency_contact_phone"`
+	InsuranceProvider     *string    `json:"insurance_provider"`
+	InsurancePolicy       *string    `json:"insurance_policy"`
+	CreatedAt             time.Time  `json:"created_at"`
+	UpdatedAt             time.Time  `json:"updated_at"`
+}
+
+// WeightReport representa una medición de peso dentro del informe.
+type WeightReport struct {
+	ID          string    `json:"id"`
+	WeightGrams int       `json:"weight_grams"`
+	MeasuredAt  time.Time `json:"measured_at"`
+	Notes       *string   `json:"notes"`
 }
 
 // ApplicationReport representa una dosis aplicada dentro del informe.
@@ -119,9 +142,11 @@ type ExamReport struct {
 
 // PetHealthReport es la respuesta de GET /api/v1/reports/pets/:pet_id.
 type PetHealthReport struct {
+	OwnerName     string               `json:"owner_name"`
 	Pet           PetInfo              `json:"pet"`
 	GeneratedAt   time.Time            `json:"generated_at"`
 	Coverage      PetCoverage          `json:"coverage"`
 	HealthRecords []HealthRecordReport `json:"health_records"`
 	Exams         []ExamReport         `json:"exams"`
+	Weights       []WeightReport       `json:"weights"`
 }

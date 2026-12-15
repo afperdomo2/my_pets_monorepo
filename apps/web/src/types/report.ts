@@ -70,8 +70,31 @@ export interface ReportPetInfo {
   weight_grams: number | null
   life_stage: string | null
   size: string | null
+  sex: string | null
+  color: string | null
+  sterilized: boolean
+  microchip_number: string | null
+  microchip_date: string | null
+  allergies: string | null
+  chronic_conditions: string | null
+  notes: string | null
+  vet_name: string | null
+  vet_clinic: string | null
+  vet_phone: string | null
+  emergency_contact_name: string | null
+  emergency_contact_phone: string | null
+  insurance_provider: string | null
+  insurance_policy: string | null
   created_at: string
   updated_at: string
+}
+
+/** Medición de peso dentro del informe. */
+export interface ReportWeight {
+  id: string
+  weight_grams: number
+  measured_at: string
+  notes: string | null
 }
 
 /**
@@ -127,11 +150,13 @@ export interface ReportExam {
  * Respuesta de GET /api/v1/reports/pets/:pet_id.
  */
 export interface PetHealthReport {
+  owner_name: string
   pet: ReportPetInfo
   generated_at: string
   coverage: PetCoverage
   health_records: ReportHealthRecord[]
   exams: ReportExam[]
+  weights: ReportWeight[]
 }
 
 export type CoverageReportResponse = ApiResponse<CoverageReport>

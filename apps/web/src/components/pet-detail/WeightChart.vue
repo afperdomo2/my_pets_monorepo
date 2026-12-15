@@ -2,10 +2,14 @@
 import { computed } from 'vue'
 import { formatWeight } from '@/utils/formatters'
 import { formatDateOnly } from '@/utils/date'
-import type { WeightEntry } from '@/types/weight'
+interface WeightPoint {
+  id: string
+  weight_grams: number
+  measured_at: string
+}
 
 const props = defineProps<{
-  entries: WeightEntry[]
+  entries: WeightPoint[]
 }>()
 
 const WIDTH = 640

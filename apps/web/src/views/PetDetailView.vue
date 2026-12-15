@@ -243,6 +243,12 @@ const profileRows = computed(() => {
                 <IconFileText :size="16" :stroke-width="1.75" />
                 Informe de salud
               </RouterLink>
+              <RouterLink
+                :to="{ name: 'report-pet-certificate', params: { petId: id } }"
+                class="btn-report-link"
+              >
+                Certificado
+              </RouterLink>
             </div>
 
             <!-- Tabs navigation -->

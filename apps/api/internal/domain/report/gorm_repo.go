@@ -62,6 +62,22 @@ func (r *gormRepo) GetPetHealthReport(ctx context.Context, petID, ownerID string
 		return PetHealthReport{}, fmt.Errorf("report.GetPetHealthReport pet: %w", result.Error)
 	}
 
+	var owner models.User
+	if err := r.db.WithContext(ctx).
+		Select("name").
+		Where("id = ?", ownerID).
+		First(&owner).Error; err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+		return PetHealthReport{}, fmt.Errorf("report.GetPetHealthReport owner: %w", err)
+	}
+
+	var weights []models.WeightEntry
+	if err := r.db.WithContext(ctx).
+		Where("pet_id = ? AND user_id = ?", petID, ownerID).
+		Order("measured_at ASC, created_at ASC, id ASC").
+		Find(&weights).Error; err != nil {
+		return PetHealthReport{}, fmt.Errorf("report.GetPetHealthReport weights: %w", err)
+	}
+
 	var catalog []models.HealthCatalog
 	if err := r.db.WithContext(ctx).
 		Where("is_mandatory = ? AND category IN ?", true, []string{"vaccine", "deworming"}).
@@ -116,27 +132,57 @@ func (r *gormRepo) GetPetHealthReport(ctx context.Context, petID, ownerID string
 	}
 
 	return PetHealthReport{
+		OwnerName:     owner.Name,
 		Pet:           petInfoFromModel(pet),
 		GeneratedAt:   now,
 		Coverage:      coverage,
 		HealthRecords: healthRecordReportsFromModels(records),
 		Exams:         examReportsFromModels(exams, resultsByExam),
+		Weights:       weightReportsFromModels(weights),
 	}, nil
+}
+
+func weightReportsFromModels(weights []models.WeightEntry) []WeightReport {
+	result := make([]WeightReport, 0, len(weights))
+	for _, weight := range weights {
+		result = append(result, WeightReport{
+			ID:          weight.ID,
+			WeightGrams: weight.WeightGrams,
+			MeasuredAt:  weight.MeasuredAt,
+			Notes:       weight.Notes,
+		})
+	}
+	return result
 }
 
 func petInfoFromModel(pet models.Pet) PetInfo {
 	return PetInfo{
-		ID:             pet.ID,
-		Name:           pet.Name,
-		Species:        pet.Species,
-		Breed:          pet.Breed,
-		BirthDate:      pet.BirthDate,
-		BirthDateExact: pet.BirthDateExact,
-		WeightGrams:    pet.WeightGrams,
-		LifeStage:      pet.LifeStage,
-		Size:           pet.Size,
-		CreatedAt:      pet.CreatedAt,
-		UpdatedAt:      pet.UpdatedAt,
+		ID:                    pet.ID,
+		Name:                  pet.Name,
+		Species:               pet.Species,
+		Breed:                 pet.Breed,
+		BirthDate:             pet.BirthDate,
+		BirthDateExact:        pet.BirthDateExact,
+		WeightGrams:           pet.WeightGrams,
+		LifeStage:             pet.LifeStage,
+		Size:                  pet.Size,
+		Sex:                   pet.Sex,
+		Color:                 pet.Color,
+		Sterilized:            pet.Sterilized,
+		MicrochipNumber:       pet.MicrochipNumber,
+		MicrochipDate:         pet.MicrochipDate,
+		Allergies:             pet.Allergies,
+		ChronicConditions:     pet.ChronicConditions,
+		Notes:                 pet.Notes,
+		VetName:               pet.VetName,
+		VetClinic:             pet.VetClinic,
+		VetPhone:              pet.VetPhone,
+		EmergencyContactName:  pet.EmergencyContactName,
+		EmergencyContactPhone: pet.EmergencyContactPhone,
+		InsuranceProvider:     pet.InsuranceProvider,
+		InsurancePolicy:       pet.InsurancePolicy,
+		CreatedAt:             pet.CreatedAt,
+		UpdatedAt:             pet.UpdatedAt,
 	}
 }
 

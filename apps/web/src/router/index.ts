@@ -130,6 +130,13 @@ const router = createRouter({
       component: () => import('../views/PetReportView.vue'),
       meta: { requiresAuth: true },
     },
+    // Certificado de vacunación imprimible (sin AppLayout, protegido por JWT)
+    {
+      path: '/reports/pets/:petId/certificate',
+      name: 'report-pet-certificate',
+      component: () => import('../views/PetVaccinationCertificateView.vue'),
+      meta: { requiresAuth: true },
+    },
 
     // Configuración eliminada: redirigir enlaces guardados al inicio
     {

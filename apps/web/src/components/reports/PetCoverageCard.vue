@@ -101,6 +101,12 @@ const hasItems = computed(() => props.coverage.total_required > 0)
         <IconFileText :size="16" :stroke-width="2" />
         Ver informe
       </RouterLink>
+      <RouterLink
+        :to="{ name: 'report-pet-certificate', params: { petId: coverage.pet_id } }"
+        class="btn-report"
+      >
+        Certificado
+      </RouterLink>
     </div>
 
     <div v-if="expanded && hasItems" class="items-panel">

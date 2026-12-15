@@ -41,15 +41,23 @@ function printReport() {
         <IconArrowLeft :size="16" :stroke-width="2" />
         {{ backLabel }}
       </RouterLink>
-      <button
-        type="button"
-        class="btn-print"
-        :disabled="!report"
-        @click="printReport"
-      >
-        <IconPrinter :size="16" :stroke-width="2" />
-        Imprimir / Guardar PDF
-      </button>
+      <div class="toolbar-actions">
+        <RouterLink
+          :to="{ name: 'report-pet-certificate', params: { petId } }"
+          class="btn-secondary"
+        >
+          Certificado de vacunación
+        </RouterLink>
+        <button
+          type="button"
+          class="btn-print"
+          :disabled="!report"
+          @click="printReport"
+        >
+          <IconPrinter :size="16" :stroke-width="2" />
+          Imprimir / Guardar PDF
+        </button>
+      </div>
     </div>
 
     <div v-if="isLoading" class="state-card no-print" role="status">
@@ -108,6 +116,13 @@ function printReport() {
 .btn-back:hover {
   background: var(--color-surface);
   color: var(--color-text-primary);
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 
 .btn-back:focus-visible,
@@ -204,6 +219,11 @@ function printReport() {
 }
 
 @media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
   .report-page {
     background: #fff;
     padding: 0;

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import CoverageStatusBadge from '@/components/reports/CoverageStatusBadge.vue'
+import WeightChart from '@/components/pet-detail/WeightChart.vue'
+import { getPetSexLabel } from '@/constants/petProfile'
 import { getHealthCatalogCategoryLabel } from '@/constants/healthRecord'
 import { getExamStatusLabel } from '@/constants/exam'
 import { getLifeStageLabel } from '@/constants/lifeStage'
@@ -56,6 +58,44 @@ const sizeText = computed(() => {
 
 const generatedAtText = computed(() => formatDateOnly(props.report.generated_at))
 
+const profileRows = computed(() => {
+  const p = pet.value
+  const rows: { label: string; value: string }[] = []
+  if (p.sex) rows.push({ label: 'Sexo', value: getPetSexLabel(p.sex) })
+  if (p.color) rows.push({ label: 'Color', value: p.color })
+  if (p.sterilized) rows.push({ label: 'Esterilizado', value: 'Sí' })
+  if (p.microchip_number) {
+    const date = p.microchip_date ? ` (${formatDateOnly(p.microchip_date)})` : ''
+    rows.push({ label: 'Microchip', value: `${p.microchip_number}${date}` })
+  }
+  if (p.allergies) rows.push({ label: 'Alergias', value: p.allergies })
+  if (p.chronic_conditions) rows.push({ label: 'Condiciones crónicas', value: p.chronic_conditions })
+  const vet = [p.vet_name, p.vet_clinic, p.vet_phone].filter(Boolean).join(' · ')
+  if (vet) rows.push({ label: 'Veterinario', value: vet })
+  const emergency = [p.emergency_contact_name, p.emergency_contact_phone]
+    .filter(Boolean)
+    .join(' · ')
+  if (emergency) rows.push({ label: 'Contacto de emergencia', value: emergency })
+  const insurance = [p.insurance_provider, p.insurance_policy].filter(Boolean).join(' · ')
+  if (insurance) rows.push({ label: 'Seguro', value: insurance })
+  if (p.notes) rows.push({ label: 'Notas', value: p.notes })
+  return rows
+})
+
+const weights = computed(() => props.report.weights ?? [])
+const latestWeight = computed(() =>
+  weights.value.length > 0 ? weights.value[weights.value.length - 1] : null,
+)
+const weightDeltaText = computed(() => {
+  if (weights.value.length < 2) return null
+  const latest = weights.value[weights.value.length - 1]
+  const previous = weights.value[weights.value.length - 2]
+  if (!latest || !previous) return null
+  const delta = latest.weight_grams - previous.weight_grams
+  const sign = delta > 0 ? '+' : delta < 0 ? '-' : ''
+  return `${sign}${formatWeight(Math.abs(delta))}`
+})
+
 const coveragePercent = computed(() =>
   calculateCoveragePercent(
     props.report.coverage.up_to_date_count,
@@ -98,6 +138,9 @@ function lastDoseText(record: ReportHealthRecord): string {
         <p class="report-subtitle">
           {{ pet.name }} · Generado el {{ generatedAtText }}
         </p>
+        <p v-if="report.owner_name" class="report-subtitle">
+          Dueño: {{ report.owner_name }}
+        </p>
       </div>
     </header>
 
@@ -137,7 +180,44 @@ function lastDoseText(record: ReportHealthRecord): string {
           <dt>Tamaño</dt>
           <dd>{{ sizeText }}</dd>
         </div>
+        <div v-for="row in profileRows" :key="row.label" class="info-item info-item--wide">
+          <dt>{{ row.label }}</dt>
+          <dd>{{ row.value }}</dd>
+        </div>
       </dl>
+    </section>
+
+    <!-- Historial de peso -->
+    <section class="report-section">
+      <div class="section-heading-row">
+        <h2 class="section-title">Evolución de peso</h2>
+        <span v-if="latestWeight" class="weight-current">
+          Último: {{ formatWeight(latestWeight.weight_grams) }}
+          <template v-if="weightDeltaText"> ({{ weightDeltaText }})</template>
+        </span>
+      </div>
+      <p v-if="weights.length === 0" class="empty-text">
+        Sin mediciones de peso registradas.
+      </p>
+      <template v-else>
+        <WeightChart :entries="weights" class="report-chart" />
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Peso</th>
+              <th>Nota</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="weight in [...weights].reverse()" :key="weight.id">
+              <td>{{ formatDateOnly(weight.measured_at) }}</td>
+              <td class="cell-strong">{{ formatWeight(weight.weight_grams) }}</td>
+              <td>{{ weight.notes || '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
     </section>
 
     <!-- Cobertura preventiva -->
@@ -293,6 +373,31 @@ function lastDoseText(record: ReportHealthRecord): string {
   box-shadow: var(--shadow-sm);
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
+}
+
+.info-item--wide {
+  grid-column: 1 / -1;
+}
+
+.weight-current {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.report-chart {
+  margin-bottom: var(--space-4);
+}
+
+.report-section,
+.record-item,
+.report-table tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.report-table thead {
+  display: table-header-group;
 }
 
 .report-header {
