@@ -51,3 +51,16 @@ variable "repository" {
   type        = string
   default     = "afperdomo2/my_pets_monorepo"
 }
+
+variable "alarm_emails" {
+  description = "Emails que reciben alertas de CloudWatch y del presupuesto."
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition = alltrue([
+      for email in var.alarm_emails : can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", email))
+    ])
+    error_message = "alarm_emails debe contener direcciones de email válidas."
+  }
+}

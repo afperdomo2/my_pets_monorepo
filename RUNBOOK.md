@@ -121,11 +121,14 @@ Resumen operativo:
 
 | Entorno | Acción | Resultado esperado |
 |---|---|---|
-| Staging | mergear un PR a `develop` | build/push a ECR staging y Terraform staging |
-| Prod | mergear `develop → main` + aprobación | build/push a ECR prod y Terraform prod con aprobación |
+| Staging | mergear un PR a `develop` | build/push a ECR staging, deploy ECS staging y Terraform staging |
+| Prod | mergear `develop → main` + aprobación | build/push a ECR prod, deploy ECS prod y Terraform prod con aprobación |
 
-El deploy automático a ECS llega en la Fase 4; por ahora los workflows de app solo publican imágenes
-en ECR.
+El deploy a ECS lo hacen los workflows `deploy-staging.yml` y `deploy-prod.yml`: el job
+`build-push` publica las imágenes y el job `deploy` usa
+`.github/scripts/deploy-ecs-service.sh` para registrar una nueva revisión de task definition,
+actualizar los servicios y esperar a que el rollout quede estable. En prod, el job `deploy` requiere
+aprobación del environment `production`.
 
 ### 2.5 Destruir entornos
 
@@ -161,7 +164,7 @@ Local:
 
 ```bash
 make docker-logs
-docker compose -f docker-compose.local.yml logs -f api
+docker compose -f docker-compose.prod.yml logs -f api
 ```
 
 AWS (`TODO` Fase 3):
@@ -174,12 +177,23 @@ aws logs tail /ecs/my-pets-prod-api --follow --region us-east-2
 ### 2.7 Rollback
 
 El procedimiento normal está en [`docs/deploy.md`](docs/deploy.md#7-rollback). ECS usa task
-definitions inmutables y circuit breaker de despliegue.
+definitions inmutables y circuit breaker de despliegue con rollback automático.
 
-`TODO` Fase 4: comando exacto para volver a una revisión anterior.
+Para listar las últimas revisiones de una task definition:
 
 ```bash
-# Referencia (completar con los nombres reales):
+aws ecs list-task-definitions \
+  --family-prefix my-pets-prod-api \
+  --sort DESC \
+  --status ACTIVE \
+  --query 'taskDefinitionArns[:5]' \
+  --output table \
+  --region us-east-2
+```
+
+Para volver a una revisión anterior:
+
+```bash
 aws ecs update-service \
   --cluster my-pets-prod \
   --service my-pets-prod-api \
@@ -187,7 +201,14 @@ aws ecs update-service \
   --region us-east-2
 ```
 
-Alternativa: redeployar el SHA anterior desde el workflow de deploy.
+Repetí el mismo procedimiento para `my-pets-prod-web` si el problema afecta al frontend. El circuit
+breaker de ECS también hace rollback automático cuando detecta que el nuevo deployment no llega a
+estabilizarse.
+
+**Frontend y caché:** los assets de Vite llevan hash en el nombre y nginx los sirve con
+`Cache-Control: public, max-age=31536000, immutable`; `index.html` responde `no-cache`.
+CloudFront usa `Managed-CachingDisabled`. Basta con volver la task definition de ECS web a una
+revisión anterior; no hace falta invalidación manual de caché.
 
 ### 2.8 ECR y credenciales AWS
 
@@ -226,8 +247,8 @@ pnpm --filter web type-check
 ls -la .env apps/api/.env
 
 # 2. ¿Postgres está sano?
-docker compose -f docker-compose.local.yml ps
-docker compose -f docker-compose.local.yml logs db
+docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml logs db
 
 # 3. ¿El puerto está ocupado?
 ss -ltnp | grep 8080
@@ -241,10 +262,11 @@ usa un default inseguro y loguea un warning), migración fallida.
 
 ### 3.3 Deploy ECS falla
 
-`TODO` Fase 4. Mientras tanto:
-
-1. Revisá el run de GitHub Actions.
-2. Revisá el evento del servicio:
+1. Revisá el run de GitHub Actions: si falló `build-push`, la imagen no llegó a ECR; si falló
+   `deploy`, el script `.github/scripts/deploy-ecs-service.sh` muestra el estado del rollout y los
+   eventos del servicio.
+2. Si en prod el job quedó esperando, falta aprobar el environment `production`.
+3. Revisá los eventos del servicio:
 
 ```bash
 aws ecs describe-services \
@@ -254,9 +276,12 @@ aws ecs describe-services \
   --query 'services[0].events[0:10]'
 ```
 
-3. Revisá los logs del task en CloudWatch.
-4. Causas frecuentes: imagen inexistente en ECR, task role sin permisos, secreto mal referenciado,
-   health check del ALB fallando, CPU/memoria insuficiente.
+4. Revisá los logs del task en CloudWatch.
+5. Causas frecuentes: imagen inexistente en ECR, tag sin permisos, task role sin permisos, secreto
+   mal referenciado, health check del ALB fallando, CPU/memoria insuficiente o un Rollout `FAILED`
+   por deployment circuit breaker. Ante un `FAILED`, el circuit breaker hace rollback automático;
+   para volver manualmente a la revisión anterior seguí el procedimiento de la sección
+   [2.7](#27-rollback).
 
 ### 3.4 ALB 502/503
 
@@ -295,8 +320,9 @@ aws ecs execute-command \
 - `APP_URL` debe ser la URL pública **HTTPS** (CloudFront o dominio).
 - El redirect URI autorizado en Google debe ser exactamente
   `${APP_URL}/api/v1/auth/google/callback`.
-- Detrás de ALB/CloudFront el API ve HTTP; la cookie `Secure` se decide con
-  `X-Forwarded-Proto`/`CloudFront-Forwarded-Proto`. Si el login no persiste, revisá ese header.
+- Detrás de ALB/CloudFront el API ve HTTP; la API decide `Secure` para las cookies con
+  `CloudFront-Forwarded-Proto`, `X-Forwarded-Proto` y fallback a `APP_URL` HTTPS. Si el login no
+  persiste, revisá que CloudFront reenvíe el header y que `APP_URL` sea la URL HTTPS correcta.
 - En local, el redirect URI es `http://localhost:8080/api/v1/auth/google/callback`.
 
 ### 3.7 ECR auth falla
@@ -318,11 +344,18 @@ Solo hacerlo si estás seguro de que no hay otro apply en curso.
 
 ### 3.9 CloudFront 403/502
 
-`TODO` Fase 5.
-
-- **403:** origen o política de caché mal configurada, o WAF.
-- **502:** ALB no alcanzable o respuesta inválida.
-- Revisá que `/api/*` no tenga caché y que reenvíe cookies, headers y query strings.
+- Confirmá que la distribución use el dominio por defecto de CloudFront y que el origen sea el DNS
+  del ALB por HTTP (`http-only`).
+- **403/504 desde CloudFront:** revisá que el security group del ALB permita TCP 80 desde el prefix
+  list `com.amazonaws.global.cloudfront.origin-facing` y que el ALB siga activo.
+- **502:** el target group no tiene targets sanos o el ALB devolvió una respuesta inválida; revisá
+  ECS y `/health`.
+- La distribución usa `Managed-CachingDisabled` y `Managed-AllViewerExceptHostHeader`: no debe
+  cachear `/api/*` ni reenviar el header `Host` del viewer. Si el login no persiste, revisá
+  `CloudFront-Forwarded-Proto` y las cookies `Secure` (sección 3.6).
+- Si hay que revertir la publicación HTTPS, se puede deshabilitar la distribución en Terraform y
+  volver temporalmente a las URLs del ALB; documentar el cambio y validar el acceso directo antes de
+  quitar la restricción del security group.
 
 ### 3.10 Dependabot alerts
 
@@ -355,6 +388,20 @@ pnpm --filter web type-check
 
 > No actives automated security fixes: volvería a crear ramas y PRs automáticos.
 
+El check `backend` también ejecuta `govulncheck` de forma **informativa**
+(`continue-on-error: true`) porque hoy existen vulnerabilidades conocidas en dependencias que se
+corrigen por este mismo flujo manual. Cuando el reporte quede limpio, quitale el
+`continue-on-error` al paso en `.github/workflows/backend.yml` para que pase a bloquear.
+
+### 3.11 Alarmas y dashboard de CloudWatch
+
+- Dashboard: consola CloudWatch → Dashboards → `my-pets-staging` o `my-pets-prod`.
+- Topic SNS: `my-pets-<env>-alarms`; confirmar el email de suscripción la primera vez.
+- Alarmas principales: CPU/memoria de ECS, 5xx del ALB, latencia del ALB, hosts no saludables de
+  los target groups y CPU/espacio libre de RDS.
+- Ante una alarma, revisar el dashboard y los logs `/ecs/my-pets-<env>-api` y
+  `/ecs/my-pets-<env>-web`; el presupuesto mensual se consulta en AWS Budgets.
+
 ## 4. Comandos de rescate
 
 ```bash
@@ -374,9 +421,9 @@ pnpm --filter web type-check
 pnpm --filter web build
 
 # --- Docker local ---
-docker compose -f docker-compose.local.yml ps
-docker compose -f docker-compose.local.yml logs -f
-docker compose -f docker-compose.local.yml down
+docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml logs -f
+docker compose -f docker-compose.prod.yml down
 
 # --- AWS (TODO Fase 2+) ---
 aws sts get-caller-identity
@@ -390,13 +437,20 @@ aws rds describe-db-instances --region us-east-2
 ### Local
 
 ```bash
-docker compose -f docker-compose.local.yml exec -T db \
+docker compose -f docker-compose.prod.yml exec -T db \
   pg_dump -U my_pets_user my_pets > backup.sql
 ```
 
-### RDS (`TODO` Fase 2)
+Prueba de restore local automatizada (verificada el 2026-12-15):
 
-- Backups automáticos configurados en Terraform (`backup_retention_period`).
+```bash
+./scripts/test-db-restore.sh
+```
+
+### RDS
+
+- Backups automáticos configurados en Terraform (`backup_retention_period = 1` en plan Free; 7 en Paid).
+- RPO objetivo actual: 24 h (plan Free); RTO objetivo: 1 h.
 - Antes de un cambio riesgoso, crear snapshot manual:
 
 ```bash
@@ -407,7 +461,7 @@ aws rds create-db-snapshot \
 ```
 
 - Restauración: crear una instancia desde el snapshot y actualizar el secreto `DATABASE_URL`.
-- Documentar el RTO/RPO real después de la Fase 5.
+- Tras cada restore real, actualizar este RUNBOOK con la fecha, duración y validaciones realizadas.
 
 ## 6. Secretos y rotación
 
@@ -436,7 +490,23 @@ Reglas:
   - Pausar/destruir prod cuando no se use.
   - Mantener retención de logs baja (7–30 días).
   - Revisar imágenes y snapshots viejos.
-- `TODO` Fase 2: agregar un presupuesto con alarma en Terraform.
+- Presupuesto en AWS Budgets: `my-pets-monthly-budget`, límite **$25 USD/mes** (account-wide, creado solo desde prod).
+  - Avisos al 50%, 80% y 100% real y 100% proyectado a los emails de `TF_ALARM_EMAILS`.
+  - Ajustar el límite con `monthly_budget_usd` en prod y aplicar Terraform.
+
+## 7.1 SLIs/SLOs básicos
+
+Objetivos operativos por entorno (medidos con CloudWatch mensualmente):
+
+| SLI | SLO objetivo | Señal / alarma |
+|---|---|---|
+| Disponibilidad web+API | 99.5% de requests exitosas | hosts no saludables, 5xx del ALB |
+| Latencia API/ALB | promedio < 1.5 s en ventanas de 5 min | `*-alb-latency` |
+| Tasa de errores 5xx | < 1% de requests | `*-alb-target-5xx` y `*-alb-elb-5xx` |
+| Salud de base de datos | CPU < 80%, almacenamiento libre > 2 GiB | alarmas RDS |
+
+El error budget mensual se deriva de 99.5% de disponibilidad (~3.6 h/mes). Si se agota, priorizar
+correcciones y revisar despliegues recientes antes de nuevas funcionalidades.
 
 ## 8. Mantenimiento del runbook
 

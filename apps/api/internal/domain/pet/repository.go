@@ -20,4 +20,5 @@ type Repository interface {
 	Update(ctx context.Context, id, ownerID string, payload UpdatePetPayload) (models.Pet, error)
 	Delete(ctx context.Context, id, ownerID string) error
 	CountByOwner(ctx context.Context, ownerID string) (int64, error)
+	CountByOwners(ctx context.Context, ownerIDs []string) (map[string]int64, error)
 }

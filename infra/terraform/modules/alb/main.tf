@@ -6,6 +6,7 @@ resource "aws_lb" "this" {
   subnets            = var.public_subnet_ids
 
   enable_deletion_protection = var.deletion_protection
+  drop_invalid_header_fields = var.drop_invalid_header_fields
 
   tags = {
     Name = var.name
@@ -14,7 +15,7 @@ resource "aws_lb" "this" {
 
 resource "aws_lb_target_group" "web" {
   name        = "${var.name}-web"
-  port        = 80
+  port        = 8080
   protocol    = "HTTP"
   target_type = "ip"
   vpc_id      = var.vpc_id

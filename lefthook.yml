@@ -7,6 +7,14 @@ pre-commit:
       run: make lint-api
       glob: "apps/api/**/*.go"
 
+    - name: format-api
+      run: sh scripts/format-go-staged.sh
+      glob: "apps/api/**/*.go"
+
+    - name: gitleaks
+      run: sh scripts/gitleaks-staged.sh
+      glob: "*"
+
     - name: test-api
       run: make test-api
       glob: "apps/api/**/*.go"
@@ -21,6 +29,10 @@ pre-commit:
 
     - name: type-check
       run: pnpm --filter web type-check
+      glob: "apps/web/**/*.{ts,vue}"
+
+    - name: test-web
+      run: pnpm --filter web test
       glob: "apps/web/**/*.{ts,vue}"
 
     - name: lint-terraform

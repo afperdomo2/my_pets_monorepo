@@ -260,6 +260,7 @@ func (h *Handler) CreateExam(c *gin.Context) {
 		}
 	}
 
+	c.Header("Location", "/api/v1/exams/"+created.ID)
 	c.JSON(http.StatusCreated, gin.H{"data": created})
 }
 
@@ -483,7 +484,7 @@ func (h *Handler) CompleteExam(c *gin.Context) {
 //	@Produce	json
 //	@Security	CookieAuth
 //	@Param		id	path		string	true	"ID del examen"
-//	@Success	200	{object}	map[string]string	"message: examen eliminado"
+//	@Success	204	"sin contenido"
 //	@Failure	400	{object}	map[string]string	"id inválido"
 //	@Failure	401	{object}	map[string]string	"autenticación requerida"
 //	@Failure	404	{object}	map[string]string	"examen no encontrado"
@@ -505,5 +506,5 @@ func (h *Handler) DeleteExam(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "examen eliminado"})
+	c.Status(http.StatusNoContent)
 }

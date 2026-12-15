@@ -47,3 +47,14 @@ variable "private_subnet_cidrs" {
     error_message = "private_subnet_cidrs debe contener 2 CIDRs IPv4 válidos."
   }
 }
+
+variable "alb_ingress_prefix_list_id" {
+  description = "Prefix list permitido para ingresar al ALB por HTTP. Si es null, se permite 0.0.0.0/0."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.alb_ingress_prefix_list_id == null || can(regex("^pl-[0-9a-f]+$", var.alb_ingress_prefix_list_id))
+    error_message = "alb_ingress_prefix_list_id debe ser un ID de prefix list (pl-...) o null."
+  }
+}

@@ -144,6 +144,7 @@ resource "aws_ecs_task_definition" "api" {
           protocol      = "tcp"
         }
       ]
+      readonlyRootFilesystem = true
       environment = [
         { name = "PORT", value = "8080" },
         { name = "GIN_MODE", value = "release" },
@@ -187,16 +188,29 @@ resource "aws_ecs_task_definition" "web" {
   execution_role_arn       = aws_iam_role.execution.arn
   task_role_arn            = aws_iam_role.task.arn
 
+  volume {
+    name = "web-tmp"
+  }
+
+  volume {
+    name = "web-cache"
+  }
+
   container_definitions = jsonencode([
     {
-      name      = "web"
-      image     = "${var.web_repository_url}:${var.image_tag}"
-      essential = true
+      name                   = "web"
+      image                  = "${var.web_repository_url}:${var.image_tag}"
+      essential              = true
+      readonlyRootFilesystem = true
       portMappings = [
         {
-          containerPort = 80
+          containerPort = 8080
           protocol      = "tcp"
         }
+      ]
+      mountPoints = [
+        { sourceVolume = "web-tmp", containerPath = "/tmp", readOnly = false },
+        { sourceVolume = "web-cache", containerPath = "/var/cache/nginx", readOnly = false },
       ]
       logConfiguration = {
         logDriver = "awslogs"
@@ -282,7 +296,7 @@ resource "aws_ecs_service" "web" {
   load_balancer {
     target_group_arn = var.web_target_group_arn
     container_name   = "web"
-    container_port   = 80
+    container_port   = 8080
   }
 
   deployment_circuit_breaker {

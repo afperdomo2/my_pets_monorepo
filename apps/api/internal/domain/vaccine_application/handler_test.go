@@ -26,33 +26,35 @@ type mockRepo struct {
 	mock.Mock
 }
 
-func (m *mockRepo) GetByHealthRecordID(ctx context.Context, healthRecordID string) ([]models.VaccineApplication, error) {
-	args := m.Called(ctx, healthRecordID)
+const testOwnerID = "user-1"
+
+func (m *mockRepo) GetByHealthRecordID(ctx context.Context, healthRecordID, ownerID string) ([]models.VaccineApplication, error) {
+	args := m.Called(ctx, healthRecordID, ownerID)
 	return args.Get(0).([]models.VaccineApplication), args.Error(1)
 }
 
-func (m *mockRepo) GetByID(ctx context.Context, id string) (models.VaccineApplication, error) {
-	args := m.Called(ctx, id)
+func (m *mockRepo) GetByID(ctx context.Context, id, ownerID string) (models.VaccineApplication, error) {
+	args := m.Called(ctx, id, ownerID)
 	return args.Get(0).(models.VaccineApplication), args.Error(1)
 }
 
-func (m *mockRepo) Create(ctx context.Context, app models.VaccineApplication) (models.VaccineApplication, error) {
-	args := m.Called(ctx, app)
+func (m *mockRepo) Create(ctx context.Context, ownerID string, app models.VaccineApplication) (models.VaccineApplication, error) {
+	args := m.Called(ctx, ownerID, app)
 	return args.Get(0).(models.VaccineApplication), args.Error(1)
 }
 
-func (m *mockRepo) Update(ctx context.Context, app models.VaccineApplication) (models.VaccineApplication, error) {
-	args := m.Called(ctx, app)
+func (m *mockRepo) Update(ctx context.Context, ownerID string, app models.VaccineApplication) (models.VaccineApplication, error) {
+	args := m.Called(ctx, ownerID, app)
 	return args.Get(0).(models.VaccineApplication), args.Error(1)
 }
 
-func (m *mockRepo) Delete(ctx context.Context, id string) error {
-	args := m.Called(ctx, id)
+func (m *mockRepo) Delete(ctx context.Context, id, ownerID string) error {
+	args := m.Called(ctx, id, ownerID)
 	return args.Error(0)
 }
 
-func (m *mockRepo) UpdateHealthRecordAfterApplication(ctx context.Context, healthRecordID string, applicationDate string, nextDoseDate *string) error {
-	args := m.Called(ctx, healthRecordID, applicationDate, nextDoseDate)
+func (m *mockRepo) UpdateHealthRecordAfterApplication(ctx context.Context, healthRecordID, ownerID, applicationDate string, nextDoseDate *string) error {
+	args := m.Called(ctx, healthRecordID, ownerID, applicationDate, nextDoseDate)
 	return args.Error(0)
 }
 
@@ -92,6 +94,7 @@ func (tc *appTestCase) exec(t *testing.T) {
 	c.Request = httptest.NewRequest(tc.method, tc.path, bytes.NewBufferString(tc.body))
 	c.Request.Header.Set("Content-Type", "application/json")
 	c.Params = tc.urlParams
+	c.Set("userID", testOwnerID)
 
 	if tc.setup != nil {
 		tc.setup(m)
@@ -124,7 +127,7 @@ func TestVaccineApplicationHandler(t *testing.T) {
 			method: "GET", path: "/health-record",
 			urlParams: gin.Params{{Key: "id", Value: hrID(1)}},
 			setup: func(m *mockRepo) {
-				m.On("GetByHealthRecordID", mock.Anything, hrID(1)).
+				m.On("GetByHealthRecordID", mock.Anything, hrID(1), testOwnerID).
 					Return([]models.VaccineApplication{
 						{ID: hrID(10), HealthRecordID: hrID(1)},
 					}, nil)
@@ -148,7 +151,7 @@ func TestVaccineApplicationHandler(t *testing.T) {
 			method: "GET", path: "/health-record",
 			urlParams: gin.Params{{Key: "id", Value: hrID(1)}},
 			setup: func(m *mockRepo) {
-				m.On("GetByHealthRecordID", mock.Anything, hrID(1)).
+				m.On("GetByHealthRecordID", mock.Anything, hrID(1), testOwnerID).
 					Return([]models.VaccineApplication{}, errTest)
 			},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
@@ -161,7 +164,7 @@ func TestVaccineApplicationHandler(t *testing.T) {
 			method: "GET", path: "/:id",
 			urlParams: gin.Params{{Key: "id", Value: hrID(10)}},
 			setup: func(m *mockRepo) {
-				m.On("GetByID", mock.Anything, hrID(10)).
+				m.On("GetByID", mock.Anything, hrID(10), testOwnerID).
 					Return(models.VaccineApplication{ID: hrID(10)}, nil)
 			},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
@@ -173,7 +176,7 @@ func TestVaccineApplicationHandler(t *testing.T) {
 			method: "GET", path: "/:id",
 			urlParams: gin.Params{{Key: "id", Value: hrID(404)}},
 			setup: func(m *mockRepo) {
-				m.On("GetByID", mock.Anything, hrID(404)).
+				m.On("GetByID", mock.Anything, hrID(404), testOwnerID).
 					Return(models.VaccineApplication{}, ErrNotFound)
 			},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
@@ -192,7 +195,7 @@ func TestVaccineApplicationHandler(t *testing.T) {
 			method: "GET", path: "/:id",
 			urlParams: gin.Params{{Key: "id", Value: hrID(10)}},
 			setup: func(m *mockRepo) {
-				m.On("GetByID", mock.Anything, hrID(10)).
+				m.On("GetByID", mock.Anything, hrID(10), testOwnerID).
 					Return(models.VaccineApplication{}, errTest)
 			},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
@@ -203,12 +206,12 @@ func TestVaccineApplicationHandler(t *testing.T) {
 		{
 			name:   "CreateApplication success",
 			method: "POST", path: "/",
-			body:   fmt.Sprintf(`{"health_record_id":"%s","application_date":"2026-01-15"}`, hrID(1)),
+			body: fmt.Sprintf(`{"health_record_id":"%s","application_date":"2026-01-15"}`, hrID(1)),
 			setup: func(m *mockRepo) {
-				m.On("Create", mock.Anything, mock.MatchedBy(func(a models.VaccineApplication) bool {
+				m.On("Create", mock.Anything, testOwnerID, mock.MatchedBy(func(a models.VaccineApplication) bool {
 					return a.HealthRecordID == hrID(1)
 				})).Return(models.VaccineApplication{ID: hrID(20), HealthRecordID: hrID(1)}, nil)
-				m.On("UpdateHealthRecordAfterApplication", mock.Anything, hrID(1), "2026-01-15", (*string)(nil)).
+				m.On("UpdateHealthRecordAfterApplication", mock.Anything, hrID(1), testOwnerID, "2026-01-15", (*string)(nil)).
 					Return(nil)
 			},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
@@ -218,7 +221,7 @@ func TestVaccineApplicationHandler(t *testing.T) {
 		{
 			name:   "CreateApplication validation error",
 			method: "POST", path: "/",
-			body:   `{"health_record_id":"","application_date":""}`,
+			body: `{"health_record_id":"","application_date":""}`,
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
 				require.Equal(t, http.StatusBadRequest, w.Code)
 			},
@@ -226,18 +229,30 @@ func TestVaccineApplicationHandler(t *testing.T) {
 		{
 			name:   "CreateApplication invalid date",
 			method: "POST", path: "/",
-			body:   fmt.Sprintf(`{"health_record_id":"%s","application_date":"not-a-date"}`, hrID(1)),
-			setup:  func(_ *mockRepo) {},
+			body:  fmt.Sprintf(`{"health_record_id":"%s","application_date":"not-a-date"}`, hrID(1)),
+			setup: func(_ *mockRepo) {},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
 				require.Equal(t, http.StatusBadRequest, w.Code)
 			},
 		},
 		{
+			name:   "CreateApplication health record not owned",
+			method: "POST", path: "/",
+			body: fmt.Sprintf(`{"health_record_id":"%s","application_date":"2026-01-15"}`, hrID(1)),
+			setup: func(m *mockRepo) {
+				m.On("Create", mock.Anything, testOwnerID, mock.Anything).
+					Return(models.VaccineApplication{}, ErrNotFound)
+			},
+			check: func(t *testing.T, w *httptest.ResponseRecorder) {
+				require.Equal(t, http.StatusNotFound, w.Code)
+			},
+		},
+		{
 			name:   "CreateApplication repo error",
 			method: "POST", path: "/",
-			body:   fmt.Sprintf(`{"health_record_id":"%s","application_date":"2026-01-15"}`, hrID(1)),
+			body: fmt.Sprintf(`{"health_record_id":"%s","application_date":"2026-01-15"}`, hrID(1)),
 			setup: func(m *mockRepo) {
-				m.On("Create", mock.Anything, mock.Anything).
+				m.On("Create", mock.Anything, testOwnerID, mock.Anything).
 					Return(models.VaccineApplication{}, errTest)
 			},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
@@ -251,9 +266,9 @@ func TestVaccineApplicationHandler(t *testing.T) {
 			body:      `{"application_date":"2026-02-01"}`,
 			urlParams: gin.Params{{Key: "id", Value: hrID(10)}},
 			setup: func(m *mockRepo) {
-				m.On("GetByID", mock.Anything, hrID(10)).
+				m.On("GetByID", mock.Anything, hrID(10), testOwnerID).
 					Return(models.VaccineApplication{ID: hrID(10), HealthRecordID: hrID(1)}, nil)
-				m.On("Update", mock.Anything, mock.MatchedBy(func(a models.VaccineApplication) bool {
+				m.On("Update", mock.Anything, testOwnerID, mock.MatchedBy(func(a models.VaccineApplication) bool {
 					return a.ID == hrID(10)
 				})).Return(models.VaccineApplication{ID: hrID(10)}, nil)
 			},
@@ -267,7 +282,7 @@ func TestVaccineApplicationHandler(t *testing.T) {
 			body:      `{"application_date":"2026-02-01"}`,
 			urlParams: gin.Params{{Key: "id", Value: hrID(404)}},
 			setup: func(m *mockRepo) {
-				m.On("GetByID", mock.Anything, hrID(404)).
+				m.On("GetByID", mock.Anything, hrID(404), testOwnerID).
 					Return(models.VaccineApplication{}, ErrNotFound)
 			},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
@@ -277,7 +292,7 @@ func TestVaccineApplicationHandler(t *testing.T) {
 		{
 			name:   "UpdateApplication invalid id",
 			method: "PUT", path: "/:id",
-			body:   `{"application_date":"2026-02-01"}`,
+			body: `{"application_date":"2026-02-01"}`,
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
 				require.Equal(t, http.StatusBadRequest, w.Code)
 			},
@@ -288,7 +303,7 @@ func TestVaccineApplicationHandler(t *testing.T) {
 			body:      `{"application_date":"bad-date"}`,
 			urlParams: gin.Params{{Key: "id", Value: hrID(10)}},
 			setup: func(m *mockRepo) {
-				m.On("GetByID", mock.Anything, hrID(10)).
+				m.On("GetByID", mock.Anything, hrID(10), testOwnerID).
 					Return(models.VaccineApplication{ID: hrID(10), HealthRecordID: hrID(1)}, nil)
 			},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
@@ -301,7 +316,7 @@ func TestVaccineApplicationHandler(t *testing.T) {
 			method: "DELETE", path: "/:id",
 			urlParams: gin.Params{{Key: "id", Value: hrID(10)}},
 			setup: func(m *mockRepo) {
-				m.On("Delete", mock.Anything, hrID(10)).Return(nil)
+				m.On("Delete", mock.Anything, hrID(10), testOwnerID).Return(nil)
 			},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
 				require.Equal(t, http.StatusOK, w.Code)
@@ -312,7 +327,7 @@ func TestVaccineApplicationHandler(t *testing.T) {
 			method: "DELETE", path: "/:id",
 			urlParams: gin.Params{{Key: "id", Value: hrID(404)}},
 			setup: func(m *mockRepo) {
-				m.On("Delete", mock.Anything, hrID(404)).Return(ErrNotFound)
+				m.On("Delete", mock.Anything, hrID(404), testOwnerID).Return(ErrNotFound)
 			},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
 				require.Equal(t, http.StatusNotFound, w.Code)
@@ -330,7 +345,7 @@ func TestVaccineApplicationHandler(t *testing.T) {
 			method: "DELETE", path: "/:id",
 			urlParams: gin.Params{{Key: "id", Value: hrID(10)}},
 			setup: func(m *mockRepo) {
-				m.On("Delete", mock.Anything, hrID(10)).Return(errTest)
+				m.On("Delete", mock.Anything, hrID(10), testOwnerID).Return(errTest)
 			},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
 				require.Equal(t, http.StatusInternalServerError, w.Code)

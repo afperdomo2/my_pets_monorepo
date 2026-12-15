@@ -93,42 +93,58 @@ Prueban los **queries reales** contra PostgreSQL usando `testcontainers-go`.
 
 | Dominio | 🧪 Handler | 🧬 Pure unit | 🗄️ Repo | 📊 Total |
 |---|---|---|---|---|
-| [`auth`](/apps/api/internal/domain/auth/) | 15 | 7 | — | **22** |
+| [`activity`](/apps/api/internal/domain/activity/) | 3 | 4 | — | **7** |
+| [`appointment`](/apps/api/internal/domain/appointment/) | 11 | — | — | **11** |
+| [`auth`](/apps/api/internal/domain/auth/) | 16 | 9 | 1 | **26** |
+| [`care`](/apps/api/internal/domain/care/) | 14 | 4 | — | **18** |
 | [`dashboard`](/apps/api/internal/domain/dashboard/) | 2 | — | 4 | **6** |
 | [`exam`](/apps/api/internal/domain/exam/) | 19 | — | 8 | **27** |
-| [`health`](/apps/api/internal/domain/health/) | 1 | — | — | **1** |
+| [`expense`](/apps/api/internal/domain/expense/) | 11 | — | — | **11** |
+| [`health`](/apps/api/internal/domain/health/) | 3 | — | — | **3** |
 | [`health_catalog`](/apps/api/internal/domain/health_catalog/) | 23 | — | 7 | **30** |
 | [`health_record`](/apps/api/internal/domain/health_record/) | 19 | — | 8 | **27** |
-| [`pet`](/apps/api/internal/domain/pet/) | 14 | 40 | 11 | **65** |
+| [`middleware`](/apps/api/internal/middleware/) | — | 18 | — | **18** |
+| [`medication`](/apps/api/internal/domain/medication/) | 20 | 7 | — | **27** |
+| [`pet`](/apps/api/internal/domain/pet/) | 14 | 40 | 12 | **66** |
+| [`report`](/apps/api/internal/domain/report/) | 6 | 12 | 3 | **21** |
+| [`server`](/apps/api/internal/server/) | — | 6 | — | **6** |
 | [`setup`](/apps/api/internal/domain/setup/) | 9 | — | — | **9** |
 | [`user`](/apps/api/internal/domain/user/) | 21 | — | 11 | **32** |
-| [`vaccine_application`](/apps/api/internal/domain/vaccine_application/) | 20 | — | 8 | **28** |
+| [`vaccine_application`](/apps/api/internal/domain/vaccine_application/) | 21 | — | 8 | **29** |
 | [`validation`](/apps/api/internal/validation/) | — | 9 | — | **9** |
-| **Total** | **143** | **56** | **57** | **256** |
+| [`weight`](/apps/api/internal/domain/weight/) | 13 | — | — | **13** |
+| **Total** | **225** | **109** | **62** | **396** |
 
-> Conteo por caso de prueba (incluye subtests de tablas): `make test-api` ejecuta 199 y `make test-api-integration` 256.
+> Conteo por caso de prueba (incluye subtests de tablas): `make test-api` ejecuta 334 y `make test-api-integration` 396.
 
 ```text
 📈 Cobertura por tipo:
-  ████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Handler  (143 tests)
-  ████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Pure unit (56 tests)
-  ████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Repo     (57 tests)
+  ████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Handler  (223 tests)
+  ████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Pure unit (104 tests)
+  ██████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Repo     (60 tests)
 ```
 
 ### 🗺️ Dominios con cobertura completa
 
 | Dominio | Handler | Repo |
 |---|---|---|
+| `activity` | ✅ | ❌ |
+| `appointment` | ✅ | ❌ |
 | `auth` | ✅ | ❌ |
+| `care` | ✅ | ❌ |
 | `dashboard` | ✅ | ✅ |
 | `exam` | ✅ | ✅ |
+| `expense` | ✅ | ❌ |
 | `health` | ✅ | ❌ |
 | `health_catalog` | ✅ | ✅ |
 | `health_record` | ✅ | ✅ |
+| `medication` | ✅ | ❌ |
 | `pet` | ✅ | ✅ |
+| `report` | ✅ | ✅ |
 | `setup` | ✅ | ❌ |
 | `user` | ✅ | ✅ |
 | `vaccine_application` | ✅ | ✅ |
+| `weight` | ✅ | ❌ |
 
 ---
 
@@ -154,6 +170,7 @@ go test ./internal/domain/health/            -v
 go test ./internal/domain/health_catalog/    -v
 go test ./internal/domain/health_record/     -v
 go test ./internal/domain/pet/               -v
+go test ./internal/domain/report/            -v
 go test ./internal/domain/setup/             -v
 go test ./internal/domain/user/              -v
 go test ./internal/domain/vaccine_application/ -v

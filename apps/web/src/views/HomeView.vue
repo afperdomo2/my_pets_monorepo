@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import PetAvatar from '@/components/pets/PetAvatar.vue'
+import TodayMedicationsPanel from '@/components/dashboard/TodayMedicationsPanel.vue'
+import ActivityFeedPanel from '@/components/dashboard/ActivityFeedPanel.vue'
+import MonthlyExpensesCard from '@/components/dashboard/MonthlyExpensesCard.vue'
 import { useDashboardSummary } from '@/composables/useDashboard'
 import { useGetUpcomingRecordsPaged } from '@/composables/useHealthRecords'
 import { getSpeciesLabel } from '@/constants/species'
@@ -20,7 +23,15 @@ const authStore = useAuthStore()
 const userName = authStore.user?.name ?? ''
 
 // Dashboard summary
-const { totalPets, healthyPets, pendingTasks, overdueTasks } = useDashboardSummary()
+const {
+  totalPets,
+  healthyPets,
+  pendingTasks,
+  overdueTasks,
+  isLoading: summaryLoading,
+  isError: summaryError,
+  refresh: refreshSummary,
+} = useDashboardSummary()
 
 // Stats computados basados en datos del dashboard
 const stats = computed(() => [
@@ -86,7 +97,7 @@ const getCategoryColor = (category: string) => {
     case 'vaccine':
       return 'var(--color-accent)'
     case 'deworming':
-      return '#c4714a'
+      return 'var(--color-secondary)'
     case 'exam':
       return '#2980b9'
     default:
@@ -170,7 +181,15 @@ function isOverdue(dueDate: string): boolean {
     </div>
 
     <!-- Stats grid -->
-    <div class="stats-grid">
+    <div v-if="summaryLoading" class="panel-loading">
+      <div class="spinner" />
+      <p>Cargando resumen...</p>
+    </div>
+    <div v-else-if="summaryError" class="panel-error">
+      <p>Error al cargar el resumen</p>
+      <button class="btn-retry" @click="refreshSummary()">Reintentar</button>
+    </div>
+    <div v-else class="stats-grid">
       <RouterLink
         v-for="stat in stats"
         :key="stat.label"
@@ -261,6 +280,10 @@ function isOverdue(dueDate: string): boolean {
           <RouterLink to="/vaccines" class="btn-secondary"> Ver vacunación </RouterLink>
         </div>
       </div>
+
+      <TodayMedicationsPanel />
+      <MonthlyExpensesCard class="activity-span" />
+      <ActivityFeedPanel class="activity-span" />
     </div>
   </div>
 </template>
@@ -398,16 +421,16 @@ function isOverdue(dueDate: string): boolean {
   color: var(--color-accent);
 }
 .stat-card--green .stat-icon {
-  background: #e8f5ee;
-  color: #2e7d52;
+  background: var(--color-success-soft);
+  color: var(--color-success);
 }
 .stat-card--orange .stat-icon {
-  background: #fef3e2;
-  color: #c4714a;
+  background: var(--color-secondary-light);
+  color: var(--color-secondary);
 }
 .stat-card--red .stat-icon {
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--color-error-light);
+  color: var(--color-error);
 }
 .stat-card--blue .stat-icon {
   background: #ebf4fb;
@@ -454,6 +477,10 @@ function isOverdue(dueDate: string): boolean {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-6);
+}
+
+.activity-span {
+  grid-column: 1 / -1;
 }
 
 @media (max-width: 900px) {

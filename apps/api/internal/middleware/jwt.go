@@ -24,7 +24,7 @@ func JWT(cfg *config.Config) gin.HandlerFunc {
 			return
 		}
 
-		claims, err := auth.ValidateClaims(cfg, tokenStr)
+		claims, err := auth.ValidateAccessToken(cfg, tokenStr)
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "invalid or expired token"})
 			return

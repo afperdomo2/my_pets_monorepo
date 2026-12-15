@@ -2,9 +2,10 @@
 
 Entorno de producción de My Pets. Se despliega desde `main` con promoción desde `develop`.
 
-> **Alcance actual (2.6):** provider, backend remoto, tags, ECR, red, RDS PostgreSQL 16 con su
-> secreto `DATABASE_URL`, ALB HTTP, cluster ECS Fargate (api + web), secretos de aplicación y
-> CloudWatch Logs. La observabilidad, CloudFront y el endurecimiento se agregan en 2.7 y la Fase 5.
+> **Alcance actual (Fase 5):** provider, backend remoto, tags, ECR, red, RDS PostgreSQL 16 con su
+> secreto `DATABASE_URL`, ALB HTTP restringido a CloudFront, CloudFront HTTPS con dominio por
+> defecto, cluster ECS Fargate (api + web), secretos de aplicación, CloudWatch Logs, alarmas,
+> dashboard, topic SNS, suscripciones de email y presupuesto mensual de AWS Budgets.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../../../docs/diagrams/architecture-prod-detail-dark.png">
@@ -45,7 +46,8 @@ terraform init && terraform apply
 
 Reglas principales:
 
-- `alb`: TCP 80 desde `0.0.0.0/0`; salida TCP 80/8080 hacia `ecs`.
+- `alb`: TCP 80 solo desde el prefix list `com.amazonaws.global.cloudfront.origin-facing`; salida
+  TCP 80/8080 hacia `ecs`.
 - `ecs`: entrada TCP 80/8080 desde `alb`; salida TCP 443 a internet (vía NAT), TCP 5432 hacia
   `rds` y DNS TCP/UDP 53.
 - `rds`: entrada TCP 5432 desde `ecs`; sin salida.
@@ -75,7 +77,8 @@ consume desde ECS. El valor queda en el state remoto cifrado; tratalo como sensi
 
 | Recurso | Valor |
 |---|---|
-| ALB | HTTP :80 en subredes públicas; `/` → web, `/api/*` → api |
+| ALB | HTTP :80 en subredes públicas, acepta solo tráfico de CloudFront; `/` → web, `/api/*` → api |
+| CloudFront | HTTPS con dominio por defecto; origen HTTP al ALB; sin caché; reenvía cookies, headers y query strings salvo `Host`; headers de seguridad |
 | Cluster ECS | `my-pets-prod` |
 | Servicios ECS | `my-pets-prod-api` y `my-pets-prod-web` |
 | Plataforma | Fargate en subredes privadas, sin IP pública |
@@ -88,11 +91,25 @@ consume desde ECS. El valor queda en el state remoto cifrado; tratalo como sensi
 
 `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` se crean vacíos; se pueden completar más adelante en
 Secrets Manager. El `JWT_SECRET` se genera automáticamente. Las task definitions usan imágenes por
-tag SHA inmutable, nunca `latest`. La URL de `APP_URL`/`FRONTEND_URL` pasará a CloudFront en la
-Fase 5.
+tag SHA inmutable, nunca `latest`. `APP_URL` y `FRONTEND_URL` usan el dominio HTTPS de CloudFront.
 
-Los servicios ECS se crean con Terraform en esta subfase; la actualización automática al mergear a
-`main` se implementa en la Fase 4.
+Los servicios ECS se crean con Terraform; cada merge a `main` publica nuevas imágenes en ECR y
+actualiza automáticamente la task definition y el servicio ECS con el SHA del commit, con
+aprobación del environment `production` (ver [`docs/deploy.md`](../../../../docs/deploy.md)).
+
+## Observabilidad y presupuesto
+
+| Recurso | Valor |
+|---|---|
+| Topic SNS | `my-pets-prod-alarms` |
+| Suscripciones | Una por cada email de `alarm_emails` (requiere confirmar el correo) |
+| Alarmas | CPU/memoria ECS, 5xx ALB, hosts no saludables y CPU/espacio libre RDS |
+| Dashboard | `my-pets-prod` en CloudWatch → Dashboards |
+| Presupuesto | `my-pets-monthly-budget`, account-wide, `monthly_budget_usd = 25` por defecto |
+| Notificaciones | 50%, 80% y 100% real; 100% proyectado |
+
+El presupuesto es account-wide: se crea una sola vez desde prod (`create_budget = true`) y staging
+no lo duplica. Al pasar a plan Paid se puede ajustar `monthly_budget_usd` o filtrar por tag.
 
 ## Variables
 
@@ -104,6 +121,8 @@ Los servicios ECS se crean con Terraform en esta subfase; la actualización auto
 | `environment` | string | — | `prod` | Entorno; solo `staging` o `prod` |
 | `owner` | string | `afperdomo2` | `afperdomo2` | Owner para tags |
 | `repository` | string | `afperdomo2/my_pets_monorepo` | igual | Repositorio de origen para tags |
+| `alarm_emails` | list(string) | `[]` | email real en `terraform.tfvars` | Emails suscriptos a SNS y al presupuesto |
+| `monthly_budget_usd` | number | `25` | `25` | Límite mensual account-wide en USD |
 
 `terraform.tfvars` está **ignorado por git**. Se versiona solo `terraform.tfvars.example`:
 
@@ -147,7 +166,9 @@ terraform destroy
 ```
 
 RDS tiene `deletion_protection = true` y snapshot final; para destruir habrá que desactivar la
-protección primero. El ALB tiene `deletion_protection = true`; habrá que desactivarla para destruir prod. CloudFront se agrega en la Fase 5.
+protección primero. El ALB tiene `deletion_protection = true`; habrá que desactivarla para destruir
+prod. CloudFront se destruye con el resto del stack; el security group del ALB volverá a abrirse
+solo si se elimina la restricción al prefix list.
 
 ## Recursos previstos
 
@@ -158,7 +179,8 @@ protección primero. El ALB tiene `deletion_protection = true`; habrá que desac
 | 2.4 | VPC, subredes, NAT Gateway, S3 Gateway Endpoint, security groups ✅ |
 | 2.5 | RDS PostgreSQL, Secrets Manager ✅ |
 | 2.6 | ECS Fargate, ALB, CloudWatch Logs ✅ |
-| 5 | CloudFront, alarmas y backups de producción |
+| 2.7 | SNS, alarmas CloudWatch, dashboard y presupuesto mensual ✅ |
+| 5 | CloudFront, endurecimiento de ALB/red y cookies HTTPS ✅; `db.t4g.small`, backup de 7 días y Multi-AZ al pasar a plan Paid |
 
 El detalle de state, credenciales y convenciones está en
 [`../../README.md`](../../README.md).

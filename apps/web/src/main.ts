@@ -7,9 +7,14 @@ import { VueQueryPlugin, QueryClient } from '@tanstack/vue-query'
 import App from './App.vue'
 import router from './router'
 import { useAuthStore } from '@/stores/auth'
+import { focusTrap } from '@/directives/focusTrap'
 
 const app = createApp(App)
 const pinia = createPinia()
+
+app.config.errorHandler = (error, _instance, info) => {
+  console.error('[Vue] Error no capturado:', error, info)
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,6 +26,8 @@ const queryClient = new QueryClient({
     },
   },
 })
+
+app.directive('focus-trap', focusTrap)
 
 app.use(pinia)
 app.use(router)

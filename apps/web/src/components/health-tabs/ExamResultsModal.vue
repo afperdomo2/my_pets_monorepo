@@ -163,7 +163,7 @@ const hasResults = computed(() => {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(26, 26, 24, 0.5);
+  background: var(--color-overlay);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -300,13 +300,13 @@ const hasResults = computed(() => {
 }
 
 .status-scheduled {
-  background: #fef3e2;
-  color: #c4714a;
+  background: var(--color-secondary-light);
+  color: var(--color-secondary);
 }
 
 .status-completed {
-  background: #e8f5ee;
-  color: #2e7d52;
+  background: var(--color-success-soft);
+  color: var(--color-success);
 }
 
 .exam-info-dates {

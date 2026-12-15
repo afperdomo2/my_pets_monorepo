@@ -212,3 +212,28 @@ output "app_secret_name" {
   description = "Nombre del secreto de Secrets Manager de la app de staging."
   value       = module.ecs.app_secret_name
 }
+
+output "alarm_topic_arn" {
+  description = "ARN del topic SNS de alarmas de staging."
+  value       = module.observability.alarm_topic_arn
+}
+
+output "alarm_topic_name" {
+  description = "Nombre del topic SNS de alarmas de staging."
+  value       = module.observability.alarm_topic_name
+}
+
+output "cloudwatch_dashboard_name" {
+  description = "Nombre del dashboard de CloudWatch de staging."
+  value       = module.observability.dashboard_name
+}
+
+output "alarm_names" {
+  description = "Nombres de las alarmas de CloudWatch de staging."
+  value       = module.observability.alarm_names
+}
+
+output "budget_name" {
+  description = "Nombre del presupuesto mensual si se creó en este entorno (null en staging)."
+  value       = module.observability.budget_name
+}

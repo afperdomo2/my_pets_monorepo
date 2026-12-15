@@ -91,5 +91,6 @@ func (h *Handler) Create(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create user"})
 		return
 	}
+	c.Header("Location", "/api/v1/users/"+created.ID)
 	c.JSON(http.StatusCreated, gin.H{"data": created})
 }

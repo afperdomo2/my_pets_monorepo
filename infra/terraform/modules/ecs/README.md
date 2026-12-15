@@ -72,8 +72,9 @@ module "ecs" {
 ## Notas
 
 - `container_definitions` de las task definitions y `task_definition` de los servicios tienen
-  `ignore_changes` para que, desde Fase 4, el CI pueda registrar nuevas revisiones con el nuevo SHA
-  y actualizar el servicio sin que Terraform las revierta.
+  `ignore_changes` para que el CI pueda registrar nuevas revisiones con el nuevo SHA y actualizar
+  el servicio sin que Terraform las revierta. `image_tag` es el valor de bootstrap para la
+  creación inicial.
 - `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` se crean vacíos; el `secret_string` tiene
   `ignore_changes` para poder completarlos después en Secrets Manager sin que Terraform los pise.
 - Los nombres de cluster (`var.name`), servicios (`${var.name}-api`, `${var.name}-web`) y roles

@@ -91,7 +91,7 @@ const URGENCY_LABELS: Record<string, string> = {
 }
 
 .timeline-card--urgent .timeline-card__strip {
-  background: linear-gradient(180deg, #DC2626, #EF4444);
+  background: linear-gradient(180deg, var(--color-error), #EF4444);
 }
 .timeline-card--soon .timeline-card__strip {
   background: linear-gradient(180deg, #D97706, #F59E0B);
@@ -139,11 +139,11 @@ const URGENCY_LABELS: Record<string, string> = {
   flex-shrink: 0;
 }
 
-.pet-avatar--dog    { background: #fef3c7; color: #92400e; }
-.pet-avatar--cat    { background: #ede9fe; color: #5b21b6; }
-.pet-avatar--bird   { background: #cffafe; color: #0e7490; }
-.pet-avatar--rabbit { background: #fce7f3; color: #9d174d; }
-.pet-avatar--fish   { background: #dbeafe; color: #1e40af; }
+.pet-avatar--dog    { background: var(--color-species-dog-bg); color: var(--color-species-dog-text); }
+.pet-avatar--cat    { background: var(--color-species-cat-bg); color: var(--color-species-cat-text); }
+.pet-avatar--bird   { background: var(--color-species-bird-bg); color: var(--color-species-bird-text); }
+.pet-avatar--rabbit { background: var(--color-species-rabbit-bg); color: var(--color-species-rabbit-text); }
+.pet-avatar--fish   { background: var(--color-species-fish-bg); color: var(--color-species-fish-text); }
 .pet-avatar--other  { background: var(--color-accent-light); color: var(--color-accent-dark); }
 
 .pet-details {
@@ -219,7 +219,7 @@ const URGENCY_LABELS: Record<string, string> = {
   font-weight: 600;
 }
 
-.due-label--urgent { color: #DC2626; }
+.due-label--urgent { color: var(--color-error); }
 .due-label--soon   { color: #D97706; }
 .due-label--future { color: var(--color-accent); }
 
@@ -233,9 +233,9 @@ const URGENCY_LABELS: Record<string, string> = {
   white-space: nowrap;
 }
 
-.urgency-tag--urgent { background: #FEF2F2; color: #DC2626; }
-.urgency-tag--soon   { background: #FEF3E2; color: #D97706; }
-.urgency-tag--future { background: #E8F5EE; color: #2E7D52; }
+.urgency-tag--urgent { background: var(--color-error-light); color: var(--color-error); }
+.urgency-tag--soon   { background: var(--color-secondary-light); color: #D97706; }
+.urgency-tag--future { background: var(--color-success-soft); color: var(--color-success); }
 
 /* ── Botón ───────────────────────── */
 .btn-register {

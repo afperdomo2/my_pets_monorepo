@@ -5,7 +5,9 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/my-pets/api/internal/config"
@@ -15,6 +17,82 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/crypto/bcrypt"
 )
+
+type fakeRefreshRepo struct {
+	mu     sync.Mutex
+	tokens map[string]models.RefreshToken
+}
+
+func newFakeRefreshRepo() *fakeRefreshRepo {
+	return &fakeRefreshRepo{tokens: make(map[string]models.RefreshToken)}
+}
+
+func (f *fakeRefreshRepo) Create(_ context.Context, token models.RefreshToken) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if token.ID == "" {
+		token.ID = token.TokenHash
+	}
+	f.tokens[token.TokenHash] = token
+	return nil
+}
+
+func (f *fakeRefreshRepo) GetByHash(_ context.Context, tokenHash string) (models.RefreshToken, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	token, ok := f.tokens[tokenHash]
+	if !ok {
+		return models.RefreshToken{}, ErrRefreshTokenNotFound
+	}
+	return token, nil
+}
+
+func (f *fakeRefreshRepo) Revoke(_ context.Context, id string, revokedAt time.Time) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for hash, token := range f.tokens {
+		if token.ID == id && token.RevokedAt == nil {
+			token.RevokedAt = &revokedAt
+			f.tokens[hash] = token
+		}
+	}
+	return nil
+}
+
+func (f *fakeRefreshRepo) RevokeAllForUser(_ context.Context, userID string, revokedAt time.Time) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for hash, token := range f.tokens {
+		if token.UserID == userID && token.RevokedAt == nil {
+			token.RevokedAt = &revokedAt
+			f.tokens[hash] = token
+		}
+	}
+	return nil
+}
+
+func (f *fakeRefreshRepo) Rotate(_ context.Context, oldTokenID string, newToken models.RefreshToken, revokedAt time.Time) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	oldHash := ""
+	for hash, token := range f.tokens {
+		if token.ID == oldTokenID && token.RevokedAt == nil {
+			oldHash = hash
+			break
+		}
+	}
+	if oldHash == "" {
+		return ErrRefreshTokenNotFound
+	}
+	old := f.tokens[oldHash]
+	old.RevokedAt = &revokedAt
+	f.tokens[oldHash] = old
+	if newToken.ID == "" {
+		newToken.ID = newToken.TokenHash
+	}
+	f.tokens[newToken.TokenHash] = newToken
+	return nil
+}
 
 type mockUserRepo struct {
 	mock.Mock
@@ -95,7 +173,7 @@ var defaultUser = models.User{ID: "user-1", Name: "Test", Email: "test@test.com"
 
 func TestLogin_Success(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	handler := NewHandler(testConfig(), m, newFakeRefreshRepo())
 
 	pwdHash := hashPassword(t, "password123")
 	m.On("GetPasswordByEmail", mock.Anything, "test@test.com").Return(pwdHash, nil)
@@ -123,7 +201,7 @@ func TestLogin_Success(t *testing.T) {
 
 func TestLogin_InvalidCredentials(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	handler := NewHandler(testConfig(), m, newFakeRefreshRepo())
 
 	pwdHash := hashPassword(t, "password123")
 	m.On("GetPasswordByEmail", mock.Anything, "test@test.com").Return(pwdHash, nil)
@@ -141,7 +219,7 @@ func TestLogin_InvalidCredentials(t *testing.T) {
 
 func TestLogin_UserNotFound(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	handler := NewHandler(testConfig(), m, newFakeRefreshRepo())
 
 	m.On("GetPasswordByEmail", mock.Anything, "test@test.com").Return("", user.ErrNotFound)
 
@@ -158,7 +236,7 @@ func TestLogin_UserNotFound(t *testing.T) {
 
 func TestLogin_ValidationError(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	handler := NewHandler(testConfig(), m, newFakeRefreshRepo())
 
 	c, w := setupGin()
 	c.Request = httptest.NewRequest("POST", "/api/v1/auth/login",
@@ -173,7 +251,7 @@ func TestLogin_ValidationError(t *testing.T) {
 
 func TestLogout(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	handler := NewHandler(testConfig(), m, newFakeRefreshRepo())
 
 	c, w := setupGin()
 	c.Request = httptest.NewRequest("POST", "/api/v1/auth/logout", nil)
@@ -187,7 +265,7 @@ func TestLogout(t *testing.T) {
 
 func TestMe_Success(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	handler := NewHandler(testConfig(), m, newFakeRefreshRepo())
 
 	m.On("GetByID", mock.Anything, "user-1").Return(defaultUser, nil)
 
@@ -202,7 +280,7 @@ func TestMe_Success(t *testing.T) {
 
 func TestMe_UserNotFound(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	handler := NewHandler(testConfig(), m, newFakeRefreshRepo())
 
 	m.On("GetByID", mock.Anything, "user-1").Return(models.User{}, user.ErrNotFound)
 
@@ -217,7 +295,7 @@ func TestMe_UserNotFound(t *testing.T) {
 
 func TestUpdateProfile_Success(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	handler := NewHandler(testConfig(), m, newFakeRefreshRepo())
 
 	m.On("Update", mock.Anything, "user-1", mock.MatchedBy(func(p user.UpdateUserPayload) bool {
 		return p.Name == "Updated" && p.Email == "updated@test.com"
@@ -237,7 +315,7 @@ func TestUpdateProfile_Success(t *testing.T) {
 
 func TestUpdateProfile_Conflict(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	handler := NewHandler(testConfig(), m, newFakeRefreshRepo())
 
 	m.On("Update", mock.Anything, "user-1", mock.Anything).Return(models.User{}, user.ErrEmailTaken)
 
@@ -256,26 +334,61 @@ func TestUpdateProfile_Conflict(t *testing.T) {
 func TestRefresh_Success(t *testing.T) {
 	m := new(mockUserRepo)
 	cfg := testConfig()
-	handler := NewHandler(cfg, m)
+	fr := newFakeRefreshRepo()
+	handler := NewHandler(cfg, m, fr)
 
 	token, err := GenerateRefreshToken(cfg, defaultUser)
 	require.NoError(t, err)
-
+	require.NoError(t, fr.Create(context.Background(), newRefreshTokenRecord(defaultUser.ID, token, "", time.Now().UTC())))
 	m.On("GetByID", mock.Anything, "user-1").Return(defaultUser, nil)
 
 	c, w := setupGin()
 	c.Request = httptest.NewRequest("POST", "/api/v1/auth/refresh", nil)
 	c.Request.AddCookie(&http.Cookie{Name: "refresh_token", Value: token})
-
 	handler.Refresh(c)
 
 	require.Equal(t, http.StatusOK, w.Code)
+	require.Len(t, fr.tokens, 2)
+	oldToken, err := fr.GetByHash(context.Background(), hashRefreshToken(token))
+	require.NoError(t, err)
+	require.NotNil(t, oldToken.RevokedAt)
+	m.AssertExpectations(t)
+}
+
+func TestRefresh_ReuseRevokesAllSessions(t *testing.T) {
+	m := new(mockUserRepo)
+	cfg := testConfig()
+	fr := newFakeRefreshRepo()
+	handler := NewHandler(cfg, m, fr)
+
+	token, err := GenerateRefreshToken(cfg, defaultUser)
+	require.NoError(t, err)
+	require.NoError(t, fr.Create(context.Background(), newRefreshTokenRecord(defaultUser.ID, token, "", time.Now().UTC())))
+	m.On("GetByID", mock.Anything, "user-1").Return(defaultUser, nil)
+
+	c1, w1 := setupGin()
+	c1.Request = httptest.NewRequest("POST", "/api/v1/auth/refresh", nil)
+	c1.Request.AddCookie(&http.Cookie{Name: "refresh_token", Value: token})
+	handler.Refresh(c1)
+	require.Equal(t, http.StatusOK, w1.Code)
+
+	c2, w2 := setupGin()
+	c2.Request = httptest.NewRequest("POST", "/api/v1/auth/refresh", nil)
+	c2.Request.AddCookie(&http.Cookie{Name: "refresh_token", Value: token})
+	handler.Refresh(c2)
+
+	require.Equal(t, http.StatusUnauthorized, w2.Code)
+	fr.mu.Lock()
+	defer fr.mu.Unlock()
+	for _, record := range fr.tokens {
+		require.NotNil(t, record.RevokedAt)
+	}
 	m.AssertExpectations(t)
 }
 
 func TestRefresh_InvalidToken(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	handler := NewHandler(testConfig(), m, newFakeRefreshRepo())
 
 	c, w := setupGin()
 	c.Request = httptest.NewRequest("POST", "/api/v1/auth/refresh", nil)
@@ -289,7 +402,7 @@ func TestRefresh_InvalidToken(t *testing.T) {
 
 func TestRefresh_NoCookie(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	handler := NewHandler(testConfig(), m, newFakeRefreshRepo())
 
 	c, w := setupGin()
 	c.Request = httptest.NewRequest("POST", "/api/v1/auth/refresh", nil)
@@ -302,7 +415,12 @@ func TestRefresh_NoCookie(t *testing.T) {
 
 func TestChangePassword_Success(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	cfg := testConfig()
+	fr := newFakeRefreshRepo()
+	handler := NewHandler(cfg, m, fr)
+	token, err := GenerateRefreshToken(cfg, defaultUser)
+	require.NoError(t, err)
+	require.NoError(t, fr.Create(context.Background(), newRefreshTokenRecord(defaultUser.ID, token, "", time.Now().UTC())))
 
 	oldHash := hashPassword(t, "old-password")
 	m.On("GetPasswordByEmail", mock.Anything, "test@test.com").Return(oldHash, nil)
@@ -323,7 +441,7 @@ func TestChangePassword_Success(t *testing.T) {
 
 func TestChangePassword_WrongCurrentPassword(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	handler := NewHandler(testConfig(), m, newFakeRefreshRepo())
 
 	oldHash := hashPassword(t, "old-password")
 	m.On("GetPasswordByEmail", mock.Anything, "test@test.com").Return(oldHash, nil)
@@ -343,7 +461,7 @@ func TestChangePassword_WrongCurrentPassword(t *testing.T) {
 
 func TestChangePassword_PasswordsDoNotMatch(t *testing.T) {
 	m := new(mockUserRepo)
-	handler := NewHandler(testConfig(), m)
+	handler := NewHandler(testConfig(), m, newFakeRefreshRepo())
 
 	c, w := setupGin()
 	c.Set("userID", "user-1")

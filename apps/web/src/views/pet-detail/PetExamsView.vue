@@ -2,28 +2,13 @@
 import ConfirmDeleteModal from '@/components/health-tabs/ConfirmDeleteModal.vue'
 import ExamEditModal from '@/components/health-tabs/ExamEditModal.vue'
 import ExamResultsModal from '@/components/health-tabs/ExamResultsModal.vue'
-import AppPagination from '@/components/ui/AppPagination.vue'
-import PerPageSelector from '@/components/ui/PerPageSelector.vue'
-import {
-  useGetExamsByPet,
-  useCreateExam,
-  useDeleteExam,
-  useUpdateExam,
-} from '@/composables/useExams'
-import { ExamStatus, type Exam } from '@/types/exam'
-import { formatDateOnly } from '@/utils/date'
-import {
-  IconCalendar,
-  IconCheck,
-  IconEdit,
-  IconEye,
-  IconFileText,
-  IconPlus,
-  IconRefresh,
-  IconStethoscope,
-  IconTrash,
-} from '@tabler/icons-vue'
+import ExamCard from '@/components/pet-detail/ExamCard.vue'
+import HealthListPanel from '@/components/pet-detail/HealthListPanel.vue'
 import DatePicker from '@/components/ui/DatePicker.vue'
+import { useGetExamsByPet, useCreateExam, useDeleteExam } from '@/composables/useExams'
+import { PER_PAGE_DEFAULT } from '@/constants/pagination'
+import type { Exam } from '@/types/exam'
+import { IconCalendar, IconPlus, IconStethoscope } from '@tabler/icons-vue'
 import { computed, ref, type Ref } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -31,18 +16,13 @@ const route = useRoute()
 const petId = computed(() => String(route.params.id))
 
 const page = ref(1)
-const perPage = ref(10)
+const perPage = ref(PER_PAGE_DEFAULT)
 
 const { data, isLoading, isError, refresh } = useGetExamsByPet(petId as Ref<string>, page, perPage)
 
 const records = computed(() => data.value?.data ?? [])
 const total = computed(() => data.value?.total ?? 0)
 const totalPages = computed(() => data.value?.total_pages ?? 0)
-
-const STATUS_CONFIG: Record<string, { label: string; className: string }> = {
-  [ExamStatus.Scheduled]: { label: 'Programado', className: 'status--scheduled' },
-  [ExamStatus.Completed]: { label: 'Completado', className: 'status--completed' },
-}
 
 // ── Modals state ──
 const showCreateModal = ref(false)
@@ -107,7 +87,6 @@ function openDeleteConfirm(exam: Exam) {
 
 // ── Mutations ──
 const createExam = useCreateExam()
-const updateExam = useUpdateExam()
 const deleteExam = useDeleteExam()
 
 function getResultsFromFields(): Array<{ parameter_name: string; value: string; unit?: string }> {
@@ -165,211 +144,31 @@ async function handleDeleteConfirm() {
 
 <template>
   <div class="tab-view">
-    <div class="content-card">
-      <!-- Header -->
-      <div class="tab-header">
-        <div class="tab-header-left">
-          <h2 class="tab-title">
-            <IconStethoscope :size="20" :stroke-width="1.75" />
-            Historial de Exámenes
-          </h2>
-          <span class="panel-count">{{ total }} registros</span>
-        </div>
-        <div class="tab-header-right">
-          <button class="btn-refresh" :disabled="isLoading" title="Refrescar" @click="refresh">
-            <IconRefresh :size="16" :stroke-width="2" :class="{ spin: isLoading }" />
-            Refrescar
-          </button>
-          <button class="btn-add" @click="openCreate">
-            <IconPlus :size="16" :stroke-width="2.5" />
-            Registrar
-          </button>
-        </div>
-      </div>
-
-      <!-- Tabla desktop -->
-      <div class="table-wrapper">
-        <table v-if="!isLoading && !isError && records.length > 0" class="exam-table">
-          <thead>
-            <tr>
-              <th>Nombre</th>
-              <th class="th-center">Estado</th>
-              <th class="th-center">Fecha programada</th>
-              <th class="th-center">Fecha realización</th>
-              <th class="th-center">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="exam in records" :key="exam.id" class="exam-row">
-              <td>
-                <div class="exam-cell">
-                  <span class="exam-name">{{ exam.name }}</span>
-                  <span v-if="exam.reason" class="exam-reason" :title="exam.reason">{{
-                    exam.reason
-                  }}</span>
-                </div>
-              </td>
-              <td class="td-center">
-                <span
-                  class="status-badge"
-                  :class="STATUS_CONFIG[exam.status]?.className ?? ''"
-                >
-                  <IconCheck
-                    v-if="exam.status === ExamStatus.Completed"
-                    :size="12"
-                    :stroke-width="2.5"
-                  />
-                  <IconFileText
-                    v-else
-                    :size="12"
-                    :stroke-width="2.5"
-                  />
-                  {{ STATUS_CONFIG[exam.status]?.label ?? exam.status }}
-                </span>
-              </td>
-              <td class="td-center">
-                <span class="date-cell">{{ formatDateOnly(exam.scheduled_date) }}</span>
-              </td>
-              <td class="td-center">
-                <span class="date-cell">{{ formatDateOnly(exam.completed_date) }}</span>
-              </td>
-              <td class="td-center">
-                <div class="action-buttons">
-                  <button
-                    class="btn-action btn-view"
-                    title="Ver resultados"
-                    @click="openResults(exam)"
-                  >
-                    <IconEye :size="14" :stroke-width="2" />
-                    Ver resultados
-                  </button>
-                  <button
-                    class="btn-action btn-edit"
-                    title="Editar"
-                    :disabled="updateExam.isPending.value"
-                    @click="openEdit(exam)"
-                  >
-                    <IconEdit :size="14" :stroke-width="2" />
-                    Editar
-                  </button>
-                  <button
-                    class="btn-action btn-delete"
-                    title="Eliminar"
-                    :disabled="deletingId === exam.id || deleteExam.isPending.value"
-                    @click="openDeleteConfirm(exam)"
-                  >
-                    <IconTrash :size="14" :stroke-width="2" />
-                    Eliminar
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <!-- Loading -->
-        <div v-if="isLoading" class="loading-state">
-          <div class="spinner" />
-          <p>Cargando registros...</p>
-        </div>
-
-        <!-- Error -->
-        <div v-else-if="isError" class="error-state">
-          <p>Error al cargar los registros</p>
-          <button class="btn-retry" @click="refresh">Reintentar</button>
-        </div>
-
-        <!-- Empty -->
-        <div v-else-if="records.length === 0" class="empty-state">
-          <IconStethoscope :size="40" :stroke-width="1.5" />
-          <p>No hay exámenes registrados</p>
-          <button class="btn-add-empty" @click="openCreate">
-            <IconPlus :size="16" :stroke-width="2.5" />
-            Registrar primer examen
-          </button>
-        </div>
-      </div>
-
-      <!-- Vista card para móvil -->
-      <div v-if="!isLoading && !isError && records.length > 0" class="record-cards">
-        <div v-for="exam in records" :key="`card-${exam.id}`" class="record-card">
-          <div class="record-card__top">
-            <div class="record-card__info">
-              <span class="record-card__name">{{ exam.name }}</span>
-              <span
-                class="status-badge"
-                :class="STATUS_CONFIG[exam.status]?.className ?? ''"
-              >
-                <IconCheck
-                  v-if="exam.status === ExamStatus.Completed"
-                  :size="10"
-                  :stroke-width="2.5"
-                />
-                <IconFileText
-                  v-else
-                  :size="10"
-                  :stroke-width="2.5"
-                />
-                {{ STATUS_CONFIG[exam.status]?.label ?? exam.status }}
-              </span>
-            </div>
-            <div class="record-card__actions">
-              <button
-                class="btn-action btn-view"
-                title="Ver resultados"
-                @click="openResults(exam)"
-              >
-                <IconEye :size="14" :stroke-width="2" />
-              </button>
-              <button
-                class="btn-action btn-edit"
-                title="Editar"
-                :disabled="updateExam.isPending.value"
-                @click="openEdit(exam)"
-              >
-                <IconEdit :size="14" :stroke-width="2" />
-              </button>
-              <button
-                class="btn-action btn-delete"
-                title="Eliminar"
-                :disabled="deletingId === exam.id || deleteExam.isPending.value"
-                @click="openDeleteConfirm(exam)"
-              >
-                <IconTrash :size="14" :stroke-width="2" />
-              </button>
-            </div>
-          </div>
-
-          <div v-if="exam.reason" class="record-card__detail">
-            <span class="record-card__label">Motivo</span>
-            <span class="record-card__value">{{ exam.reason }}</span>
-          </div>
-
-          <div class="record-card__dates">
-            <div class="record-card__date-item">
-              <span class="record-card__label">Programado</span>
-              <span class="record-card__value">{{ formatDateOnly(exam.scheduled_date) }}</span>
-            </div>
-            <div class="record-card__date-item">
-              <span class="record-card__label">Realizado</span>
-              <span class="record-card__value">{{ formatDateOnly(exam.completed_date) }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Footer con paginación -->
-      <div v-if="!isLoading && !isError && records.length > 0" class="table-footer">
-        <PerPageSelector v-model="perPage" :options="[10, 25, 50]" />
-        <AppPagination
-          :current-page="page"
-          :total-pages="totalPages"
-          :total-items="total"
-          :per-page="perPage"
-          @update:page="page = $event"
-        />
-      </div>
-    </div>
+    <HealthListPanel
+      v-model:page="page"
+      v-model:per-page="perPage"
+      title="Historial de Exámenes"
+      :icon="IconStethoscope"
+      :total="total"
+      :total-pages="totalPages"
+      :loading="isLoading"
+      :error="isError"
+      :empty="records.length === 0"
+      empty-text="No hay exámenes registrados"
+      empty-action-label="Registrar primer examen"
+      @refresh="refresh"
+      @create="openCreate"
+    >
+      <ExamCard
+        v-for="exam in records"
+        :key="exam.id"
+        :exam="exam"
+        :deleting="deletingId === exam.id || deleteExam.isPending.value"
+        @view="openResults"
+        @edit="openEdit"
+        @delete="openDeleteConfirm"
+      />
+    </HealthListPanel>
 
     <!-- Modal crear examen -->
     <Teleport to="body">
@@ -541,465 +340,11 @@ async function handleDeleteConfirm() {
   gap: var(--space-4);
 }
 
-.content-card {
-  container-type: inline-size;
-  container-name: exam-card;
-  background: transparent;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  box-shadow: none;
-}
-
-/* ── Header ───────────────────────── */
-.tab-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.tab-header-left {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.tab-title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-text-primary);
-  margin: 0;
-}
-
-.panel-count {
-  font-size: var(--text-xs);
-  color: var(--color-text-tertiary);
-  font-weight: 500;
-}
-
-.tab-header-right {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.btn-refresh {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-bg-alt);
-  color: var(--color-text-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background var(--transition-fast),
-    color var(--transition-fast);
-  flex-shrink: 0;
-}
-
-.btn-refresh:hover:not(:disabled) {
-  background: var(--color-accent-light);
-  color: var(--color-accent-dark);
-  border-color: var(--color-accent);
-}
-
-.btn-refresh:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn-refresh .spin {
-  animation: spin 0.8s linear infinite;
-}
-
-.btn-add {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-accent);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background var(--transition-fast);
-}
-
-.btn-add:hover {
-  background: var(--color-accent-hover);
-}
-
-/* ── Tabla ────────────────────────── */
-.table-wrapper {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.exam-table {
-  width: 100%;
-  min-width: 700px;
-  border-collapse: collapse;
-}
-
-.exam-table thead tr {
-  background: var(--color-bg);
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.exam-table th {
-  padding: var(--space-3) var(--space-4);
-  text-align: left;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--color-text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.exam-table th.th-center {
-  text-align: center;
-}
-
-.exam-row {
-  transition: background var(--transition-fast);
-}
-
-.exam-row:hover {
-  background: var(--color-bg-alt);
-}
-
-.exam-row td {
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-border-light);
-}
-
-.exam-row:last-child td {
-  border-bottom: none;
-}
-
-.td-center {
-  text-align: center;
-}
-
-/* ── Celdas ───────────────────────── */
-.exam-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.exam-name {
-  font-size: var(--text-sm);
-  color: var(--color-text-primary);
-  font-weight: 500;
-}
-
-.exam-reason {
-  font-size: var(--text-xs);
-  color: var(--color-text-tertiary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.4;
-}
-
-.date-cell {
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-}
-
-/* ── Badges de estado ─────────────── */
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px var(--space-3);
-  border-radius: var(--radius-full);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.status--scheduled {
-  background: #fef3e2;
-  color: #c4714a;
-}
-
-.status--completed {
-  background: #e8f5ee;
-  color: #2e7d52;
-}
-
-/* ── Botones de acción ────────────── */
-.action-buttons {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  justify-content: center;
-}
-
-.btn-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid transparent;
-  transition:
-    background var(--transition-fast),
-    color var(--transition-fast),
-    border-color var(--transition-fast);
-  white-space: nowrap;
-}
-
-/* Ver resultados - Bordered con fondo claro */
-.btn-view {
-  background: #e0f2fe;
-  color: #0284c7;
-  border-color: #bae6fd;
-}
-
-.btn-view:hover:not(:disabled) {
-  background: #bae6fd;
-  border-color: #0284c7;
-}
-
-/* Editar - Bordered con fondo claro */
-.btn-edit {
-  background: #fef3c7;
-  color: #d97706;
-  border-color: #fde68a;
-}
-
-.btn-edit:hover:not(:disabled) {
-  background: #fde68a;
-  border-color: #f59e0b;
-}
-
-/* Eliminar - Bordered con fondo claro */
-.btn-delete {
-  background: #fef2f2;
-  color: #dc2626;
-  border-color: #fecaca;
-}
-
-.btn-delete:hover:not(:disabled) {
-  background: #fee2e2;
-  border-color: #fca5a5;
-}
-
-.btn-delete:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.btn-view:disabled,
-.btn-edit:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* ── Estados de carga/error/vacío ─── */
-.loading-state,
-.error-state,
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-10) var(--space-4);
-  gap: var(--space-3);
-  color: var(--color-text-tertiary);
-  text-align: center;
-}
-
-.empty-state p {
-  margin: 0;
-  font-size: var(--text-sm);
-}
-
-.btn-add-empty {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-accent-light);
-  color: var(--color-accent-dark);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.btn-retry {
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-accent);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.spinner {
-  width: 32px;
-  height: 32px;
-  border: 3px solid var(--color-border);
-  border-top-color: var(--color-accent);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* ── Vista card para móvil (< 700px) ─ */
-.record-cards {
-  display: none;
-}
-
-@container exam-card (max-width: 699px) {
-  .table-wrapper {
-    display: none;
-  }
-
-  .record-cards {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
-
-  .record-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    border-bottom: 1px solid var(--color-border-light);
-  }
-
-  .record-card:last-child {
-    border-bottom: none;
-  }
-
-  .record-card__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-  }
-
-  .record-card__info {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    flex: 1;
-    min-width: 0;
-  }
-
-  .record-card__name {
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--color-text-primary);
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .record-card__actions {
-    display: flex;
-    gap: var(--space-1);
-    flex-shrink: 0;
-  }
-
-  .record-card__detail {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .record-card__dates {
-    display: flex;
-    gap: var(--space-4);
-  }
-
-  .record-card__date-item {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .record-card__label {
-    font-size: 0.65rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--color-text-tertiary);
-  }
-
-  .record-card__value {
-    font-size: var(--text-xs);
-    color: var(--color-text-secondary);
-  }
-}
-
-/* ── Footer con paginación ─────────── */
-.table-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-  padding: var(--space-4) var(--space-5);
-  border-top: 1px solid var(--color-border-light);
-  background: var(--color-bg);
-}
-
-@container exam-card (max-width: 480px) {
-  .tab-header {
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .table-footer {
-    flex-direction: column;
-    align-items: stretch;
-    padding: var(--space-3) var(--space-4);
-    gap: var(--space-3);
-  }
-}
-
 /* ── Modal (create) ───────────────── */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(26, 26, 24, 0.5);
+  background: var(--color-overlay);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -1255,5 +600,11 @@ async function handleDeleteConfirm() {
   border-top-color: #fff;
   border-radius: 50%;
   animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 </style>

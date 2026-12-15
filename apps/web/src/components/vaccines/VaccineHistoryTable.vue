@@ -366,18 +366,18 @@ function closeApplicationsModal() {
 }
 
 .status--uptodate {
-  background: #e8f5ee;
-  color: #2e7d52;
+  background: var(--color-success-soft);
+  color: var(--color-success);
 }
 
 .status--upcoming {
-  background: #fef3e2;
-  color: #c4714a;
+  background: var(--color-secondary-light);
+  color: var(--color-secondary);
 }
 
 .status--overdue {
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--color-error-light);
+  color: var(--color-error);
 }
 
 /* ── Vista card para contenedores pequeños (< 560px) ─── */

@@ -259,12 +259,13 @@ func (h *Handler) CreateHealthRecord(c *gin.Context) {
 			ApplicationDate: appDate,
 			Notes:           payload.Notes,
 		}
-		if _, createErr := h.vaccineAppRepo.Create(c.Request.Context(), app); createErr != nil {
+		if _, createErr := h.vaccineAppRepo.Create(c.Request.Context(), ownerID(c), app); createErr != nil {
 			// Log error but don't fail the main request
 			// This ensures vaccine_application is created for every health_record
 		}
 	}
 
+	c.Header("Location", "/api/v1/health-records/"+created.ID)
 	c.JSON(http.StatusCreated, gin.H{"data": created})
 }
 
@@ -337,7 +338,7 @@ func (h *Handler) UpdateHealthRecord(c *gin.Context) {
 //	@Produce	json
 //	@Security	CookieAuth
 //	@Param		record_id	path		string	true	"ID del registro de salud"
-//	@Success	200	{object}	map[string]string	"message: registro eliminado"
+//	@Success	204	"sin contenido"
 //	@Failure	400	{object}	map[string]string	"id inválido"
 //	@Failure	401	{object}	map[string]string	"autenticación requerida"
 //	@Failure	404	{object}	map[string]string	"registro no encontrado"
@@ -359,7 +360,7 @@ func (h *Handler) DeleteHealthRecord(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "registro de salud eliminado"})
+	c.Status(http.StatusNoContent)
 }
 
 // GetHealthRecordByID maneja GET /api/v1/health-records/:record_id

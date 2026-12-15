@@ -47,6 +47,10 @@ export async function request<T>(url: string, options?: RequestInit): Promise<T>
     },
   })
 
+  if (res.status === 204) {
+    return undefined as T
+  }
+
   if (!res.ok) {
     let errorData: unknown
     let errorMessage = `HTTP ${res.status}`

@@ -14,6 +14,13 @@ export * from './healthCatalog'
 export * from './dashboard'
 export * from './vaccineApplication'
 export * from './exam'
+export * from './report'
+export * from './weight'
+export * from './medication'
+export * from './care'
+export * from './activity'
+export * from './expense'
+export * from './appointment'
 // Auth se exporta al final para evitar conflictos con user.ts
 export type {
   LoginCredentials,

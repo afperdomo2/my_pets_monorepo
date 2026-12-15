@@ -1,0 +1,7 @@
+# CODEOWNERS — revisores por carpeta
+*                       @afperdomo2
+/apps/api/              @afperdomo2
+/apps/web/              @afperdomo2
+/infra/terraform/       @afperdomo2
+/.github/               @afperdomo2
+/docs/                  @afperdomo2

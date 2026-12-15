@@ -35,7 +35,7 @@ function cancel() {
   <Teleport to="body">
     <Transition name="confirm-modal">
       <div v-if="modelValue" class="backdrop" @click.self="cancel">
-        <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="dialog" v-focus-trap role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
 
           <!-- Close -->
           <button class="close-btn" :disabled="deleting" @click="cancel">

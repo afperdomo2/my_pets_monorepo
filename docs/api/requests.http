@@ -1,0 +1,56 @@
+# Colección HTTP — My Pets API
+# Compatible con VS Code REST Client, IntelliJ HTTP Client y Bruno/Postman (importando como .http).
+# Variables por entorno: cambiar @baseUrl y las credenciales según corresponda.
+# Las cookies de sesión (access_token / refresh_token) las guarda el cliente HTTP tras el login.
+
+@baseUrl = http://localhost:8080
+@email = admin@example.com
+@password = Password123!
+@petId = 00000000-0000-0000-0000-000000000001
+
+### Salud (liveness)
+GET {{baseUrl}}/health
+
+### Estado inicial (setup)
+GET {{baseUrl}}/api/v1/setup/status
+
+### Login — guarda las cookies de sesión en el cliente
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Usuario autenticado
+GET {{baseUrl}}/api/v1/auth/me
+
+### Listar mascotas (paginado)
+GET {{baseUrl}}/api/v1/pets?page=1&per_page=10
+
+### Obtener mascota
+GET {{baseUrl}}/api/v1/pets/{{petId}}
+
+### Crear mascota
+POST {{baseUrl}}/api/v1/pets
+Content-Type: application/json
+
+{
+  "name": "Nala",
+  "species": "dog",
+  "breed": "Mestiza",
+  "size": "medium",
+  "birth_date": "2023-05-14",
+  "birth_date_exact": true,
+  "weight_grams": 12000
+}
+
+### Eliminar mascota
+DELETE {{baseUrl}}/api/v1/pets/{{petId}}
+
+### Refrescar sesión (usa cookie refresh_token)
+POST {{baseUrl}}/api/v1/auth/refresh
+
+### Logout — limpia las cookies
+POST {{baseUrl}}/api/v1/auth/logout
