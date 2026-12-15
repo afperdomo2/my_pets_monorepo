@@ -56,14 +56,17 @@ Reglas principales:
 |---|---|
 | Motor | PostgreSQL 16 |
 | Identifier | `my-pets-prod-postgres` |
-| Instancia | `db.t4g.small` |
+| Instancia | `db.t4g.micro` |
 | Almacenamiento | 20 GB gp3 cifrado |
 | Red | 2 subredes privadas + SG `rds` (solo ECS :5432) |
 | Base de datos | `my_pets` |
-| Backup retention | 7 días |
+| Backup retention | 1 día |
 | `deletion_protection` | `true` |
 | `skip_final_snapshot` | `false` (snapshot final `my-pets-prod-final`) |
 | Secreto | `my-pets-prod-database-url` en Secrets Manager (`DATABASE_URL` con `sslmode=require`) |
+
+> **Plan Free de AWS:** RDS solo admite `db.t4g.micro` single-AZ y backups de 1 día. Al pasar la
+> cuenta a plan Paid, cambiar `instance_class` a `db.t4g.small` y `backup_retention_period` a `7`.
 
 La contraseña maestra se genera con `random_password` y no se escribe en `tfvars`; el secreto se
 consume desde ECS. El valor queda en el state remoto cifrado; tratalo como sensible.
