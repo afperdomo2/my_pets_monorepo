@@ -34,7 +34,7 @@
 - [x] 🔵 Sistema de componentes con variantes — props tipadas en vez de booleanos acumulados. _(components/ui con ActionButton, ActionMenu, StatusPill, DatePicker, paginación y progress; cobertura parcial)_
 - [x] 🔵 Tokens de color, espaciado y tipografía — nada de valores mágicos en el CSS. _(tokens en base.css; quedan valores hardcodeados en varios componentes)_
 - [ ] 🔵 Temas (claro/oscuro) sin duplicar estilos — variables, no dos hojas paralelas.
-- [x] 🔵 Formularios con validación y feedback inmediato — mensajes junto al campo. _(Zod + vee-validate en formularios principales; modales secundarios con validación manual)_
+- [x] 🔵 Formularios con validación y feedback inmediato — mensajes junto al campo. _(Zod + vee-validate en formularios principales; citas y gastos con schemas Zod y errores por campo; resto con validación manual)_
 - [ ] 🟣 Storybook con estados y props documentadas — el componente se revisa antes de integrarse.
 - [x] 🟣 Animaciones respetando prefers-reduced-motion — movimiento opcional, nunca impuesto.
 

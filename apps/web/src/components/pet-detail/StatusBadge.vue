@@ -34,17 +34,17 @@ defineProps<{
 }
 
 .status-badge--success {
-  background: #e8f5ee;
+  background: var(--color-success-soft);
   color: #256b46;
 }
 
 .status-badge--warning {
-  background: #fef3e2;
+  background: var(--color-secondary-light);
   color: #96572b;
 }
 
 .status-badge--danger {
-  background: #fef2f2;
+  background: var(--color-error-light);
   color: #b91c1c;
 }
 

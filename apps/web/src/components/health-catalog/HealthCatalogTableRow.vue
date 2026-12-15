@@ -237,7 +237,7 @@ function frequencyLabel(months: number | null): string {
 }
 
 .mandatory-badge--yes {
-  background: #fef3c7;
+  background: var(--color-species-dog-bg);
   color: #b45309;
 }
 
@@ -287,7 +287,7 @@ function frequencyLabel(months: number | null): string {
 }
 
 .action-btn--delete:hover:not(:disabled) {
-  background: #fef2f2;
+  background: var(--color-error-light);
   border-color: #fecaca;
   color: var(--color-error);
 }

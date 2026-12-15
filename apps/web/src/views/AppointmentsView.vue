@@ -343,8 +343,8 @@ async function confirmDelete() {
   font-weight: 600;
   padding: 2px 8px;
   border-radius: var(--radius-full);
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--color-species-fish-bg);
+  color: var(--color-species-fish-text);
 }
 .status-badge--completed {
   background: #dcfce7;
@@ -428,7 +428,7 @@ async function confirmDelete() {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(26, 26, 24, 0.5);
+  background: var(--color-overlay);
   display: flex;
   align-items: center;
   justify-content: center;

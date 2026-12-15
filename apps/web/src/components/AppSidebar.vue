@@ -500,7 +500,7 @@ function isActive(itemName: string): boolean {
 
 .user-logout:hover {
   color: var(--color-error);
-  background: #FEF2F2;
+  background: var(--color-error-light);
 }
 
 /* ── Mobile: drawer behavior ──────────────────────────────── */

@@ -13,6 +13,7 @@ import {
   localInputToIso,
 } from '@/constants/appointment'
 import type { Appointment, AppointmentStatus } from '@/types/appointment'
+import { appointmentSchema } from '@/schemas/appointment'
 
 const props = defineProps<{
   appointment?: Appointment | null
@@ -37,6 +38,7 @@ const reason = ref('')
 const notes = ref('')
 const status = ref<AppointmentStatus>('scheduled')
 const error = ref('')
+const fieldErrors = ref<Record<string, string>>({})
 
 const isEdit = computed(() => !!props.appointment)
 const isPending = computed(() =>
@@ -90,11 +92,23 @@ async function handleSubmit() {
     notes: notes.value.trim() || undefined,
     status: status.value,
   }
+  fieldErrors.value = {}
+  const parsed = appointmentSchema.safeParse(payload)
+  if (!parsed.success) {
+    const next: Record<string, string> = {}
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0] ?? 'form')
+      if (!next[key]) next[key] = issue.message
+    }
+    fieldErrors.value = next
+    error.value = parsed.error.issues[0]?.message ?? 'Revisá los campos'
+    return
+  }
   try {
     if (props.appointment) {
-      await updateMutation.mutateAsync({ id: props.appointment.id, payload })
+      await updateMutation.mutateAsync({ id: props.appointment.id, payload: parsed.data })
     } else {
-      await createMutation.mutateAsync(payload)
+      await createMutation.mutateAsync(parsed.data)
     }
     emit('close')
   } catch (e) {
@@ -124,17 +138,20 @@ async function handleSubmit() {
                 <option value="" disabled>Seleccionar…</option>
                 <option v-for="pet in pets" :key="pet.id" :value="pet.id">{{ pet.name }}</option>
               </select>
+              <p v-if="fieldErrors.pet_id" class="field-error">{{ fieldErrors.pet_id }}</p>
             </div>
             <div class="field">
               <label class="field-label" for="appt-title">Motivo / título</label>
-              <input id="appt-title" v-model="title" class="field-input" placeholder="Ej. Control anual" maxlength="150" />
+              <input id="appt-title" v-model="title" class="field-input" :aria-invalid="!!fieldErrors.title" placeholder="Ej. Control anual" maxlength="150" />
+              <p v-if="fieldErrors.title" class="field-error">{{ fieldErrors.title }}</p>
             </div>
           </div>
 
           <div class="form-row">
             <div class="field">
               <label class="field-label" for="appt-when">Fecha y hora</label>
-              <input id="appt-when" v-model="startsAt" class="field-input" type="datetime-local" />
+              <input id="appt-when" v-model="startsAt" class="field-input" :aria-invalid="!!fieldErrors.starts_at" type="datetime-local" />
+              <p v-if="fieldErrors.starts_at" class="field-error">{{ fieldErrors.starts_at }}</p>
             </div>
             <div class="field">
               <label class="field-label" for="appt-duration">Duración (min) <span class="field-hint">(opcional)</span></label>
@@ -199,7 +216,7 @@ async function handleSubmit() {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(26, 26, 24, 0.5);
+  background: var(--color-overlay);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;

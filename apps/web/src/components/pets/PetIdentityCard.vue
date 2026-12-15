@@ -225,11 +225,11 @@ const microchipTitle = computed(() => {
   justify-content: center;
   flex-shrink: 0;
 }
-.avatar--dog    { background: #fef3c7; }
-.avatar--cat    { background: #ede9fe; }
-.avatar--bird   { background: #cffafe; }
-.avatar--rabbit { background: #fce7f3; }
-.avatar--fish   { background: #dbeafe; }
+.avatar--dog    { background: var(--color-species-dog-bg); }
+.avatar--cat    { background: var(--color-species-cat-bg); }
+.avatar--bird   { background: var(--color-species-bird-bg); }
+.avatar--rabbit { background: var(--color-species-rabbit-bg); }
+.avatar--fish   { background: var(--color-species-fish-bg); }
 .avatar--other  { background: var(--color-accent-light); }
 .species-emoji { font-size: 2.2rem; line-height: 1; }
 

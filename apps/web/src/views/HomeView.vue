@@ -97,7 +97,7 @@ const getCategoryColor = (category: string) => {
     case 'vaccine':
       return 'var(--color-accent)'
     case 'deworming':
-      return '#c4714a'
+      return 'var(--color-secondary)'
     case 'exam':
       return '#2980b9'
     default:
@@ -421,16 +421,16 @@ function isOverdue(dueDate: string): boolean {
   color: var(--color-accent);
 }
 .stat-card--green .stat-icon {
-  background: #e8f5ee;
-  color: #2e7d52;
+  background: var(--color-success-soft);
+  color: var(--color-success);
 }
 .stat-card--orange .stat-icon {
-  background: #fef3e2;
-  color: #c4714a;
+  background: var(--color-secondary-light);
+  color: var(--color-secondary);
 }
 .stat-card--red .stat-icon {
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--color-error-light);
+  color: var(--color-error);
 }
 .stat-card--blue .stat-icon {
   background: #ebf4fb;

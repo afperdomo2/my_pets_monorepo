@@ -438,8 +438,8 @@ const handleSetup = handleSubmit(async (values) => {
 /* ── Error message ────────────────────────────────────────── */
 .form-error {
   font-size: var(--text-sm);
-  color: #dc2626;
-  background: #fef2f2;
+  color: var(--color-error);
+  background: var(--color-error-light);
   border: 1px solid #fecaca;
   border-radius: var(--radius-md);
   padding: var(--space-2) var(--space-3);
@@ -447,7 +447,7 @@ const handleSetup = handleSubmit(async (values) => {
 
 .field-error {
   font-size: var(--text-xs);
-  color: #dc2626;
+  color: var(--color-error);
   margin-top: var(--space-1);
 }
 </style>

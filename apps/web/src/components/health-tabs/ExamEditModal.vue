@@ -160,7 +160,7 @@ async function save() {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(26, 26, 24, 0.5);
+  background: var(--color-overlay);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -263,7 +263,7 @@ async function save() {
 }
 
 .required {
-  color: #dc2626;
+  color: var(--color-error);
   font-weight: 700;
 }
 
@@ -339,7 +339,7 @@ async function save() {
   gap: var(--space-2);
   padding: var(--space-2) var(--space-5);
   min-height: 44px;
-  background: #2e7d52;
+  background: var(--color-success);
   color: #fff;
   border: none;
   border-radius: var(--radius-md);

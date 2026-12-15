@@ -17,7 +17,7 @@ const props = withDefaults(defineProps<{
   colorGreen: '#22c55e',
   colorYellow: '#eab308',
   colorOrange: '#f97316',
-  colorFull: '#dc2626',
+  colorFull: 'var(--color-error)',
   warningThreshold: 50,
   dangerThreshold: 80,
 })

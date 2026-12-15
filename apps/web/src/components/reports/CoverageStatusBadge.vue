@@ -44,7 +44,7 @@ const badgeClass = computed(() => `status-badge--${props.status}`)
 }
 
 .status-badge--overdue {
-  background: #fef2f2;
+  background: var(--color-error-light);
   color: #b91c1c;
 }
 

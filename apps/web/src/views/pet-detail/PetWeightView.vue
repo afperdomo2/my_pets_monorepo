@@ -285,7 +285,7 @@ function deltaLabel(grams: number): string {
   color: var(--color-accent-dark);
 }
 .stat-value--down {
-  color: #c4714a;
+  color: var(--color-secondary);
 }
 .period-row {
   display: flex;
@@ -380,7 +380,7 @@ function deltaLabel(grams: number): string {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(26, 26, 24, 0.5);
+  background: var(--color-overlay);
   display: flex;
   align-items: center;
   justify-content: center;

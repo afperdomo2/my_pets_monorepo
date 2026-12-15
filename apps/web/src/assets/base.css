@@ -52,6 +52,19 @@
   --color-info-soft:      #f1f5f8;
   --color-info-border:    #dbe5ec;
 
+  /* Especies y estados derivados de tokens base */
+  --color-species-dog-bg:     #fef3c7;
+  --color-species-dog-text:   #92400e;
+  --color-species-cat-bg:     #ede9fe;
+  --color-species-cat-text:   #5b21b6;
+  --color-species-bird-bg:    #cffafe;
+  --color-species-bird-text:  #0e7490;
+  --color-species-rabbit-bg:  #fce7f3;
+  --color-species-rabbit-text:#9d174d;
+  --color-species-fish-bg:    #dbeafe;
+  --color-species-fish-text:  #1e40af;
+  --color-overlay:            rgba(26, 26, 24, 0.5);
+
   /* Sidebar */
   --sidebar-width:            260px;
   --sidebar-bg:               #FFFFFF;

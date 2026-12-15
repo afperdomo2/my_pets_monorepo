@@ -7,6 +7,7 @@ import { useGetPets } from '@/composables/usePets'
 import { useCreateExpense, useUpdateExpense } from '@/composables/useExpenses'
 import { todayLocalDate } from '@/composables/useMedications'
 import type { Expense, ExpenseCategory } from '@/types/expense'
+import { expenseSchema } from '@/schemas/expense'
 
 const props = defineProps<{
   expense?: Expense | null
@@ -26,6 +27,7 @@ const category = ref<ExpenseCategory>('vet')
 const date = ref<string | null>(todayLocalDate())
 const petId = ref('')
 const error = ref('')
+const fieldErrors = ref<Record<string, string>>({})
 
 const isEdit = computed(() => !!props.expense)
 const isPending = computed(() =>
@@ -69,11 +71,23 @@ async function handleSubmit() {
     date: date.value,
     pet_id: petId.value || null,
   }
+  fieldErrors.value = {}
+  const parsed = expenseSchema.safeParse(payload)
+  if (!parsed.success) {
+    const next: Record<string, string> = {}
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0] ?? 'form')
+      if (!next[key]) next[key] = issue.message
+    }
+    fieldErrors.value = next
+    error.value = parsed.error.issues[0]?.message ?? 'Revisá los campos'
+    return
+  }
   try {
     if (props.expense) {
-      await updateMutation.mutateAsync({ id: props.expense.id, payload })
+      await updateMutation.mutateAsync({ id: props.expense.id, payload: parsed.data })
     } else {
-      await createMutation.mutateAsync(payload)
+      await createMutation.mutateAsync(parsed.data)
     }
     emit('close')
   } catch (e) {
@@ -98,13 +112,15 @@ async function handleSubmit() {
         <form class="modal-form" @submit.prevent="handleSubmit">
           <div class="field">
             <label class="field-label" for="expense-desc">Descripción</label>
-            <input id="expense-desc" v-model="description" class="field-input" placeholder="Ej. Consulta veterinaria" maxlength="200" />
+            <input id="expense-desc" v-model="description" class="field-input" :aria-invalid="!!fieldErrors.description" placeholder="Ej. Consulta veterinaria" maxlength="200" />
+            <p v-if="fieldErrors.description" class="field-error">{{ fieldErrors.description }}</p>
           </div>
 
           <div class="form-row">
             <div class="field">
               <label class="field-label" for="expense-amount">Monto</label>
-              <input id="expense-amount" v-model.number="amount" class="field-input" type="number" min="0" step="0.01" placeholder="0.00" />
+              <input id="expense-amount" v-model.number="amount" class="field-input" :aria-invalid="!!fieldErrors.amount_cents" type="number" min="0" step="0.01" placeholder="0.00" />
+              <p v-if="fieldErrors.amount_cents" class="field-error">{{ fieldErrors.amount_cents }}</p>
             </div>
             <div class="field">
               <label class="field-label" for="expense-currency">Moneda</label>
@@ -154,7 +170,7 @@ async function handleSubmit() {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(26, 26, 24, 0.5);
+  background: var(--color-overlay);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;

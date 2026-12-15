@@ -223,7 +223,7 @@ const hasItems = computed(() => props.coverage.total_required > 0)
 }
 
 .progress-fill--danger {
-  background: #dc2626;
+  background: var(--color-error);
 }
 
 .counts {
@@ -254,7 +254,7 @@ const hasItems = computed(() => props.coverage.total_required > 0)
 }
 
 .count--overdue::before {
-  background: #dc2626;
+  background: var(--color-error);
 }
 
 .count--missing::before {
