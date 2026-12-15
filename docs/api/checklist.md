@@ -90,7 +90,7 @@
 - [ ] 🟢 Logs sin PII — ni emails, ni IPs, ni tokens.
 - [x] 🟢 /health y /ready — vive / puede recibir tráfico.
 - [x] 🟢 Graceful shutdown — terminar lo en curso antes de salir.
-- [ ] 🟢 request-id/trace-id — reconstruir una petición completa.
+- [x] 🟢 request-id/trace-id — reconstruir una petición completa.
 - [ ] 🔵 OpenTelemetry — métricas, logs y trazas con un SDK.
 - [ ] 🔵 Prometheus — RED por endpoint, USE en recursos.
 - [ ] 🔵 Loki — logs JSON con campos consultables.

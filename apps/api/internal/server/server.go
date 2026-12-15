@@ -131,8 +131,25 @@ func serve(ctx context.Context, srv *http.Server, ln net.Listener, timeout time.
 	return nil
 }
 
+func requestLogFormatter(param gin.LogFormatterParams) string {
+	requestID := middleware.RequestIDFromContext(param.Request.Context())
+	return fmt.Sprintf(
+		"[GIN] %s | %3d | %13v | %15s | %-7s %s | request_id=%s\n",
+		param.TimeStamp.Format("2006/01/02 - 15:04:05"),
+		param.StatusCode,
+		param.Latency,
+		param.ClientIP,
+		param.Method,
+		param.Path,
+		requestID,
+	)
+}
+
 func newRouter(cfg *config.Config, db *gorm.DB) *gin.Engine {
-	r := gin.Default()
+	r := gin.New()
+	r.Use(gin.LoggerWithFormatter(requestLogFormatter))
+	r.Use(gin.Recovery())
+	r.Use(middleware.RequestID())
 	r.Use(middleware.CORS())
 
 	// Health checks (no versioning prefix)

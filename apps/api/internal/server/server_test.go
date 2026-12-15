@@ -1,13 +1,18 @@
 package server
 
 import (
+	"bytes"
 	"context"
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
+	"github.com/gin-gonic/gin"
+	"github.com/my-pets/api/internal/config"
+	"github.com/my-pets/api/internal/middleware"
 	"github.com/stretchr/testify/require"
 )
 
@@ -19,6 +24,27 @@ func TestNewHTTPServer_SetsTimeouts(t *testing.T) {
 	require.Equal(t, readTimeout, srv.ReadTimeout)
 	require.Equal(t, writeTimeout, srv.WriteTimeout)
 	require.Equal(t, idleTimeout, srv.IdleTimeout)
+}
+
+func TestNewRouter_LogsAndEchoesRequestID(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	var logs bytes.Buffer
+	previousWriter := gin.DefaultWriter
+	gin.DefaultWriter = &logs
+	t.Cleanup(func() {
+		gin.DefaultWriter = previousWriter
+	})
+
+	r := newRouter(&config.Config{JWTSecret: "test-secret"}, nil)
+	req := httptest.NewRequest(http.MethodGet, "/health", nil)
+	req.Header.Set(middleware.RequestIDHeader, "req-test-123")
+	w := httptest.NewRecorder()
+
+	r.ServeHTTP(w, req)
+
+	require.Equal(t, http.StatusOK, w.Code)
+	require.Equal(t, "req-test-123", w.Header().Get(middleware.RequestIDHeader))
+	require.Contains(t, logs.String(), "request_id=req-test-123")
 }
 
 func TestServe_GracefulShutdownWaitsForInFlightRequest(t *testing.T) {
