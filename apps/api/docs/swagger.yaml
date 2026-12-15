@@ -4037,6 +4037,12 @@ paths:
             additionalProperties:
               type: string
             type: object
+        "404":
+          description: registro de salud no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
         "500":
           description: mensaje de error
           schema:
@@ -4050,7 +4056,8 @@ paths:
       - vaccine-applications
   /api/v1/vaccine-applications/{id}:
     delete:
-      description: Elimina una aplicación de vacuna o desparasitación.
+      description: Elimina una aplicación de vacuna o desparasitación del usuario
+        autenticado.
       parameters:
       - description: ID de la aplicación
         in: path
@@ -4096,7 +4103,8 @@ paths:
       tags:
       - vaccine-applications
     get:
-      description: Obtiene una aplicación específica por su ID.
+      description: Obtiene una aplicación específica por su ID si pertenece al usuario
+        autenticado.
       parameters:
       - description: ID de la aplicación
         in: path
@@ -4143,7 +4151,7 @@ paths:
     put:
       consumes:
       - application/json
-      description: Actualiza la fecha y/o nota de una aplicación existente.
+      description: Actualiza la fecha y/o nota de una aplicación existente del usuario.
       parameters:
       - description: ID de la aplicación
         in: path
@@ -4195,7 +4203,8 @@ paths:
       - vaccine-applications
   /api/v1/vaccine-applications/health-record/{id}:
     get:
-      description: Obtiene todas las aplicaciones de un registro de salud específico.
+      description: Obtiene todas las aplicaciones de un registro de salud del usuario
+        autenticado.
       parameters:
       - description: ID del health_record
         in: path

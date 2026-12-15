@@ -4766,6 +4766,15 @@ const docTemplate = `{
                             }
                         }
                     },
+                    "404": {
+                        "description": "registro de salud no encontrado",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
                     "500": {
                         "description": "mensaje de error",
                         "schema": {
@@ -4785,7 +4794,7 @@ const docTemplate = `{
                         "CookieAuth": []
                     }
                 ],
-                "description": "Obtiene todas las aplicaciones de un registro de salud específico.",
+                "description": "Obtiene todas las aplicaciones de un registro de salud del usuario autenticado.",
                 "produces": [
                     "application/json"
                 ],
@@ -4847,7 +4856,7 @@ const docTemplate = `{
                         "CookieAuth": []
                     }
                 ],
-                "description": "Obtiene una aplicación específica por su ID.",
+                "description": "Obtiene una aplicación específica por su ID si pertenece al usuario autenticado.",
                 "produces": [
                     "application/json"
                 ],
@@ -4916,7 +4925,7 @@ const docTemplate = `{
                         "CookieAuth": []
                     }
                 ],
-                "description": "Actualiza la fecha y/o nota de una aplicación existente.",
+                "description": "Actualiza la fecha y/o nota de una aplicación existente del usuario.",
                 "consumes": [
                     "application/json"
                 ],
@@ -4997,7 +5006,7 @@ const docTemplate = `{
                         "CookieAuth": []
                     }
                 ],
-                "description": "Elimina una aplicación de vacuna o desparasitación.",
+                "description": "Elimina una aplicación de vacuna o desparasitación del usuario autenticado.",
                 "produces": [
                     "application/json"
                 ],

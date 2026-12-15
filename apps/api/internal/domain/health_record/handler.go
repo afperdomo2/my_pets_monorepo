@@ -259,7 +259,7 @@ func (h *Handler) CreateHealthRecord(c *gin.Context) {
 			ApplicationDate: appDate,
 			Notes:           payload.Notes,
 		}
-		if _, createErr := h.vaccineAppRepo.Create(c.Request.Context(), app); createErr != nil {
+		if _, createErr := h.vaccineAppRepo.Create(c.Request.Context(), ownerID(c), app); createErr != nil {
 			// Log error but don't fail the main request
 			// This ensures vaccine_application is created for every health_record
 		}
