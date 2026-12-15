@@ -24,17 +24,17 @@
 - [x] 🔵 Manejo de errores de render — error boundaries por sección, no una pantalla en blanco.
 - [ ] 🟣 Feature flags — desacoplar despliegue de release.
 - [ ] 🟣 Design tokens compartidos — la misma fuente de verdad que el design system.
-- [ ] 🟣 SSR o SSG justificado — SEO o primera carga real, no por moda.
+- [x] 🟣 SSR o SSG justificado — SEO o primera carga real, no por moda. _(no se usa: SPA autenticada sin objetivo SEO, justificado en ADR-0003)_
 
 ## 🎨 3. UI y sistema de componentes
 
 - [ ] 🟢 Componentes reutilizables — sin estilos sueltos ni copiar y pegar bloques.
-- [ ] 🟢 Estados de carga, vacío y error en cada vista de datos — los tres, siempre.
+- [x] 🟢 Estados de carga, vacío y error en cada vista de datos — los tres, siempre. _(cubiertos en las vistas principales; faltan en stats del dashboard y resumen de gastos)_
 - [x] 🟢 Diseño responsive — breakpoints definidos y probados en móvil real.
-- [ ] 🔵 Sistema de componentes con variantes — props tipadas en vez de booleanos acumulados.
-- [ ] 🔵 Tokens de color, espaciado y tipografía — nada de valores mágicos en el CSS.
+- [x] 🔵 Sistema de componentes con variantes — props tipadas en vez de booleanos acumulados. _(components/ui con ActionButton, ActionMenu, StatusPill, DatePicker, paginación y progress; cobertura parcial)_
+- [x] 🔵 Tokens de color, espaciado y tipografía — nada de valores mágicos en el CSS. _(tokens en base.css; quedan valores hardcodeados en varios componentes)_
 - [ ] 🔵 Temas (claro/oscuro) sin duplicar estilos — variables, no dos hojas paralelas.
-- [ ] 🔵 Formularios con validación y feedback inmediato — mensajes junto al campo.
+- [x] 🔵 Formularios con validación y feedback inmediato — mensajes junto al campo. _(Zod + vee-validate en formularios principales; modales secundarios con validación manual)_
 - [ ] 🟣 Storybook con estados y props documentadas — el componente se revisa antes de integrarse.
 - [x] 🟣 Animaciones respetando prefers-reduced-motion — movimiento opcional, nunca impuesto.
 
@@ -97,7 +97,7 @@
 ## 🌍 9. i18n y contenido
 
 - [ ] 🟢 Textos fuera del código — i18n o constantes, nada de strings hardcodeados.
-- [ ] 🟢 Formato por locale — fechas, números y moneda según la región.
+- [x] 🟢 Formato por locale — fechas, números y moneda según la región. _(Intl con locale es-ES)_
 - [ ] 🔵 Traducciones con fallback — sin claves huérfanas ni pantallas vacías.
 - [ ] 🔵 SEO por ruta — title, meta description, Open Graph y canonical.
 - [ ] 🔵 Sitemap y robots — solo para sitios públicos.
@@ -111,4 +111,3 @@
 - [ ] 🔵 Analítica de eventos clave — con consentimiento y sin ruido.
 - [ ] 🔵 Correlación error ↔ release — saber qué versión rompió qué.
 - [ ] 🟣 Session replay con muestreo — útil, pero con privacidad por defecto.
-

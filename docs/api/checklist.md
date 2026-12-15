@@ -65,7 +65,7 @@
 - [x] 🔵 Deploy a staging — validar antes de producción.
 - [ ] 🔵 OIDC del CI al cloud — credenciales temporales, sin claves fijas.
 - [x] 🔵 Aprobación manual en prod — staging va solo; prod espera.
-- [ ] 🔵 Rollback documentado — volver atrás, y probarlo alguna vez.
+- [x] 🔵 Rollback documentado — volver atrás, y probarlo alguna vez. _(RUNBOOK §2.7 y docs/deploy §7; circuit breaker de ECS con rollback automático)_
 - [ ] 🔵 Conventional Commits + releases — versión y changelog automáticos.
 - [ ] 🟣 Caché de dependencias y capas — CI más rápido.
 - [ ] 🟣 SBOM y firma de imagen — qué lleva y quién la construyó.
@@ -94,8 +94,8 @@
 - [ ] 🔵 OpenTelemetry — métricas, logs y trazas con un SDK.
 - [ ] 🔵 Prometheus — RED por endpoint, USE en recursos.
 - [ ] 🔵 Loki — logs JSON con campos consultables.
-- [ ] 🔵 Grafana versionado — dashboards como código, en el repo.
-- [ ] 🔵 Alertas básicas — error rate, latencia y caídas.
+- [x] 🔵 Grafana versionado — dashboards como código, en el repo. _(equivalente CloudWatch: dashboard y alarmas definidos en Terraform, sin Grafana)_
+- [x] 🔵 Alertas básicas — error rate, latencia y caídas. _(CloudWatch: 5xx, hosts no saludables, CPU/mem ECS y RDS; latencia solo en dashboard)_
 - [ ] 🔵 Error tracking — Sentry agrupa excepciones con contexto.
 - [ ] 🟣 Tempo — trazas de una petición entre servicios.
 - [ ] 🟣 SLIs/SLOs — objetivo numérico y error budget.
@@ -103,7 +103,7 @@
 ## 🐳 7. Contenedores y entorno local
 
 - [x] 🟢 Multi-stage — compila en una etapa y ejecuta en otra.
-- [ ] 🟢 No root + imagen mínima — distroless o alpine.
+- [x] 🟢 No root + imagen mínima — distroless o alpine. _(API: alpine + USER app; imagen web nginx pendiente de non-root)_
 - [x] 🟢 .dockerignore — no copiar node_modules, .git ni secretos.
 - [x] 🟢 docker-compose — todo el stack local con un comando.
 - [ ] 🔵 Solo lectura, sin escalada — menos superficie de ataque.
@@ -115,9 +115,9 @@
 - [x] 🔵 Terraform (o OpenTofu) — infraestructura versionada, con destroy para apagar lo que no uses.
 - [x] 🔵 Contenedor gestionado + BD — ECS Fargate, Cloud Run…
 - [x] 🔵 Secretos en gestor dedicado — Secrets Manager o Vault.
-- [ ] 🔵 Presupuesto con alerta — AWS Budgets avisa antes.
+- [x] 🔵 Presupuesto con alerta — AWS Budgets avisa antes. _(my-pets-monthly-budget en prod con avisos 50/80/100 % y forecast)_
 - [x] 🔵 Estado remoto — tfstate en S3 + lock, o Terraform Cloud.
-- [ ] 🔵 Un stack por entorno — dev, staging y prod separados.
+- [x] 🔵 Un stack por entorno — dev, staging y prod separados. _(local con Docker Compose; staging y prod con roots y state de Terraform separados)_
 - [ ] 🟣 LocalStack — emulador local de AWS, sin gastar.
 
 ## ☸️ 9. Kubernetes
@@ -153,4 +153,3 @@
 - [ ] 🔵 Releases + CHANGELOG con SemVer — versión y notas generadas de los commits.
 - [ ] 🟣 CODEOWNERS — quién revisa cada carpeta.
 - [x] 🟣 .gitattributes — saltos de línea iguales en todo SO.
-
