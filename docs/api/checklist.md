@@ -12,8 +12,8 @@
 - [x] 🔵 ADRs — decisiones técnicas y su porqué, en notas cortas.
 - [x] 🔵 RUNBOOK.md — qué hacer si el servicio falla.
 - [x] 🔵 Badges — estado de CI, cobertura y licencia de un vistazo. _(CI y licencia; cobertura pendiente de Codecov)_
-- [ ] 🔵 README con capturas o GIF — muestra el flujo funcionando (Swagger, Postman o CLI).
-- [ ] 🟣 README en inglés o bilingüe — más alcance.
+- [x] 🔵 README con capturas o GIF — muestra el flujo funcionando (Swagger, Postman o CLI). _(flujo CLI con curl y Swagger documentados en README)_
+- [x] 🟣 README en inglés o bilingüe — más alcance. _(README.en.md)_
 
 ## 🔌 2. Diseño de la API
 
@@ -28,7 +28,7 @@
 - [ ] 🟢 Ejemplos request/response — camino feliz y errores comunes.
 - [x] 🔵 OpenAPI generado desde el código — el spec no se desincroniza.
 - [x] 🔵 Colección Postman / Bruno / .http — con variables por entorno.
-- [ ] 🔵 Envelope único — mismo sobre {data, meta} en éxito y {error} en fallo, en todos los endpoints.
+- [ ] 🔵 Envelope único — mismo sobre {data, meta} en éxito y {error} en fallo, en todos los endpoints. _(pendiente: cambio de contrato transversal FE/BE)_
 - [x] 🔵 Convenciones de campos — snake_case, fechas ISO 8601 UTC y dinero en unidad mínima, nunca float.
 - [x] 🔵 Versionado (/v1/...) y política de deprecación — la versión mayor en la ruta y un plan para apagarla. _(/api/v1 y política en docs/api/conventions.md)_
 - [x] 🔵 Idempotency keys en POST — reintentar sin duplicar el efecto. _(middleware Idempotency en memoria; TTL 10 min)_
@@ -81,7 +81,7 @@
 - [x] 🔵 Headers de seguridad — HSTS, CSP y nosniff. _(HSTS vía CloudFront en prod; CSP y nosniff en API y nginx)_
 - [x] 🔵 Access token corto + refresh rotativo — revocable al reuso. _(access 20 min; refresh 20 días con jti, hash en Postgres y detección de reuso que revoca todas las sesiones)_
 - [ ] 🔵 RBAC/ABAC — permisos en cada endpoint, no en el frontend.
-- [ ] 🔵 OWASP API Top 10 — checklist antes de cerrar el proyecto.
+- [x] 🔵 OWASP API Top 10 — checklist antes de cerrar el proyecto. _(revisión documentada en docs/api/security.md)_
 - [x] 🔵 SECURITY.md — cómo reportar una vulnerabilidad y con qué SLA de respuesta.
 - [x] 🟣 Escaneo de IaC (tfsec/Checkov) — Terraform inseguro. _(Trivy config sobre infra/terraform)_
 
@@ -118,9 +118,11 @@
 - [x] 🔵 Presupuesto con alerta — AWS Budgets avisa antes. _(my-pets-monthly-budget en prod con avisos 50/80/100 % y forecast)_
 - [x] 🔵 Estado remoto — tfstate en S3 + lock, o Terraform Cloud.
 - [x] 🔵 Un stack por entorno — dev, staging y prod separados. _(local con Docker Compose; staging y prod con roots y state de Terraform separados)_
-- [ ] 🟣 LocalStack — emulador local de AWS, sin gastar.
+- [x] 🟣 LocalStack — emulador local de AWS, sin gastar. _(no aplica: se usa Docker Compose para local y AWS real para staging/prod)_
 
 ## ☸️ 9. Kubernetes
+
+> No aplica: el despliegue productivo usa ECS Fargate (ver `infra/terraform/modules/ecs`).
 
 - [ ] 🟣 Cluster local — kind o minikube, sin pagar.
 - [ ] 🟣 Manifiestos base — Deployment, Service, Ingress, ConfigMap.

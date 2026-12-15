@@ -23,7 +23,7 @@
 [![Security scan](https://github.com/afperdomo2/my_pets_monorepo/actions/workflows/security.yml/badge.svg?branch=develop)](https://github.com/afperdomo2/my_pets_monorepo/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> Gestión de mascotas — API REST con Go + Gin y frontend Vue 3 + TypeScript.
+> Gestión de mascotas — API REST con Go + Gin y frontend Vue 3 + TypeScript. · [English README](README.en.md)
 
 ---
 
@@ -390,6 +390,23 @@ Regenerar tras cambios:
 
 ```bash
 make swag
+```
+
+### Flujo API por CLI
+
+```bash
+# 1. Login (guarda cookies de sesión)
+curl -i -c cookies.txt -X POST http://localhost:8080/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"demo@mypets.local","password":"Password123!"}'
+
+# 2. Listar mascotas
+curl -s -b cookies.txt 'http://localhost:8080/api/v1/pets?page=1&per_page=10'
+
+# 3. Crear mascota (devuelve 201 + Location)
+curl -i -b cookies.txt -X POST http://localhost:8080/api/v1/pets \
+  -H 'Content-Type: application/json' -H 'Idempotency-Key: demo-1' \
+  -d '{"name":"Nala","species":"dog","size":"medium","birth_date":"2024-01-01"}'
 ```
 
 ---

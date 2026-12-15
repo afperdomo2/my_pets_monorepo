@@ -12,7 +12,7 @@
 - [x] 🔵 Capturas o GIF del flujo principal — muestra el producto funcionando sin clonar.
 - [ ] 🟣 Storybook o catálogo publicado — componentes y estados navegables.
 - [x] 🟣 Guía de contribución y convenciones — nombres, carpetas y estilo de commits.
-- [ ] 🟣 README bilingüe — más alcance para portafolio.
+- [x] 🟣 README bilingüe — más alcance para portafolio. _(README.en.md)_
 
 ## 🧱 2. Arquitectura y estructura
 
@@ -80,8 +80,8 @@
 - [x] 🔵 Sanitización de HTML y URLs — dangerouslySetInnerHTML solo con sanitizador.
 - [x] 🔵 Sesión en cookie httpOnly — no tokens de larga vida en localStorage.
 - [x] 🔵 Validación también en el servidor — el front valida por UX, no por seguridad.
-- [ ] 🟣 SRI en scripts de terceros — integridad de lo que no controlas.
-- [ ] 🟣 Consentimiento de cookies y analítica — sin tracking antes del opt-in.
+- [x] 🟣 SRI en scripts de terceros — integridad de lo que no controlas. _(no se cargan scripts de terceros; solo estilos de Google Fonts)_
+- [x] 🟣 Consentimiento de cookies y analítica — sin tracking antes del opt-in. _(sin analytics; solo cookie HttpOnly esencial de sesión)_
 
 ## ⚙️ 8. Build, CI/CD y despliegue
 
@@ -100,8 +100,8 @@
 - [x] 🟢 Formato por locale — fechas, números y moneda según la región. _(Intl con locale es-ES)_
 - [ ] 🔵 Traducciones con fallback — sin claves huérfanas ni pantallas vacías.
 - [ ] 🔵 SEO por ruta — title, meta description, Open Graph y canonical.
-- [ ] 🔵 Sitemap y robots — solo para sitios públicos.
-- [ ] 🟣 RTL y pluralización compleja — si el producto lo requiere.
+- [x] 🔵 Sitemap y robots — solo para sitios públicos. _(no aplica: app privada detrás de login)_
+- [x] 🟣 RTL y pluralización compleja — si el producto lo requiere. _(no requerido: producto solo en español)_
 
 ## 📈 10. Observabilidad del frontend
 
