@@ -75,15 +75,15 @@
 - [ ] 🟢 Dependabot alerts revisadas — sin PRs automáticos; correcciones manuales en una rama normal.
 - [x] 🟢 gitleaks — secretos fuera del código y del historial.
 - [x] 🟢 .env.example + Secrets — variables documentadas, valores nunca.
-- [ ] 🔵 Trivy — CVEs en la imagen y en las dependencias.
-- [ ] 🔵 SAST — CodeQL, Semgrep o gosec sobre el código.
+- [x] 🔵 Trivy — CVEs en la imagen y en las dependencias. _(Trivy fs y config en security.yml; ECR scan on push + govulncheck)_
+- [x] 🔵 SAST — CodeQL, Semgrep o gosec sobre el código. _(CodeQL para Go y TypeScript en codeql.yml)_
 - [x] 🔵 Mínimo privilegio — solo lo necesario, nada de admin.
 - [x] 🔵 Headers de seguridad — HSTS, CSP y nosniff. _(HSTS vía CloudFront en prod; CSP y nosniff en API y nginx)_
 - [x] 🔵 Access token corto + refresh rotativo — revocable al reuso. _(access 20 min; refresh 20 días con jti, hash en Postgres y detección de reuso que revoca todas las sesiones)_
 - [ ] 🔵 RBAC/ABAC — permisos en cada endpoint, no en el frontend.
 - [ ] 🔵 OWASP API Top 10 — checklist antes de cerrar el proyecto.
 - [x] 🔵 SECURITY.md — cómo reportar una vulnerabilidad y con qué SLA de respuesta.
-- [ ] 🟣 Escaneo de IaC (tfsec/Checkov) — Terraform inseguro.
+- [x] 🟣 Escaneo de IaC (tfsec/Checkov) — Terraform inseguro. _(Trivy config sobre infra/terraform)_
 
 ## 📊 6. Observabilidad
 
