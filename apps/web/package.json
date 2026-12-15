@@ -13,7 +13,9 @@
     "test:watch": "vitest",
     "lint": "run-s lint:*",
     "lint:oxlint": "oxlint . --fix",
-    "lint:eslint": "eslint . --fix --cache"
+    "lint:eslint": "eslint . --fix --cache",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@tabler/icons-vue": "^3.38.0",
@@ -26,15 +28,22 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.17.0",
+    "@playwright/test": "^1.66.0",
     "@tsconfig/node22": "^22.0.0",
     "@types/node": "^22.0.0",
     "@vitejs/plugin-vue": "^6.0.4",
+    "@vitest/coverage-v8": "^5.1.2",
     "@vue/eslint-config-typescript": "^14.7.0",
+    "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.8.1",
     "eslint": "^10.0.2",
     "eslint-plugin-oxlint": "~1.50.0",
     "eslint-plugin-vue": "~10.8.0",
     "jiti": "^2.6.1",
+    "jsdom": "^31.3.0",
+    "msw": "^3.0.11",
     "npm-run-all2": "^8.0.4",
     "oxlint": "~1.50.0",
     "typescript": "~5.9.3",

@@ -205,6 +205,11 @@ Repetí el mismo procedimiento para `my-pets-prod-web` si el problema afecta al 
 breaker de ECS también hace rollback automático cuando detecta que el nuevo deployment no llega a
 estabilizarse.
 
+**Frontend y caché:** los assets de Vite llevan hash en el nombre y nginx los sirve con
+`Cache-Control: public, max-age=31536000, immutable`; `index.html` responde `no-cache`.
+CloudFront usa `Managed-CachingDisabled`. Basta con volver la task definition de ECS web a una
+revisión anterior; no hace falta invalidación manual de caché.
+
 ### 2.8 ECR y credenciales AWS
 
 ```bash

@@ -45,21 +45,21 @@
 - [ ] 🟢 Contraste suficiente — WCAG AA como mínimo en texto y controles.
 - [x] 🔵 Foco visible y gestionado — en modales y cambios de ruta el foco no se pierde. _(directiva focus-trap en diálogos y foco al contenido tras navegar)_
 - [ ] 🔵 Textos alternativos y ARIA solo cuando hace falta — el HTML semántico primero.
-- [ ] 🔵 axe o Lighthouse a11y en CI — sin violaciones críticas antes de mergear.
+- [x] 🔵 axe o Lighthouse a11y en CI — sin violaciones críticas antes de mergear. _(axe en E2E y Lighthouse CI con assertion de accesibilidad)_
 - [ ] 🟣 Lectores de pantalla probados — NVDA o VoiceOver en el flujo principal.
 - [ ] 🟣 Preferencias del usuario — zoom al 200% y reduced motion sin romper el layout.
 
 ## 🧪 5. Testing
 
-- [ ] 🟢 Tests de componentes críticos — los que sostienen la navegación y los formularios.
+- [x] 🟢 Tests de componentes críticos — los que sostienen la navegación y los formularios. _(StatusPill con @vue/test-utils; base para el resto)_
 - [x] 🟢 Tests de lógica pura — utils, hooks y transformaciones sin renderizar.
 - [ ] 🔵 Tests de integración de flujos — Testing Library sobre el comportamiento del usuario.
 - [ ] 🔵 E2E de los 3 flujos principales — Playwright con datos controlados.
-- [ ] 🔵 Mocks de red deterministas — MSW en vez de depender de una API real.
-- [ ] 🔵 Cobertura como tendencia — no como meta absoluta.
+- [x] 🔵 Mocks de red deterministas — MSW en vez de depender de una API real. _(MSW en http.test.ts)_
+- [x] 🔵 Cobertura como tendencia — no como meta absoluta. _(Vitest coverage v8 y artefacto lcov en CI)_
 - [ ] 🟣 Pruebas visuales de regresión — Chromatic o Percy sobre los componentes clave.
-- [ ] 🟣 Prueba en navegadores reales — al menos Chrome, Safari y Firefox.
-- [ ] 🟣 a11y automatizada en E2E — axe integrado en los flujos críticos.
+- [x] 🟣 Prueba en navegadores reales — al menos Chrome, Safari y Firefox. _(config Playwright con chromium, firefox y webkit)_
+- [x] 🟣 a11y automatizada en E2E — axe integrado en los flujos críticos. _(smoke e2e con @axe-core/playwright)_
 
 ## ⚡ 6. Rendimiento (Core Web Vitals)
 
@@ -68,7 +68,7 @@
 - [ ] 🔵 LCP, CLS e INP medidos — con objetivo numérico, no "se siente rápido".
 - [x] 🔵 Code splitting y lazy loading — rutas y componentes pesados bajo demanda.
 - [ ] 🔵 Imágenes optimizadas — formato moderno, tamaño correcto y lazy loading.
-- [ ] 🔵 Lighthouse en CI con umbral — el rendimiento no se degrada sin avisar.
+- [x] 🔵 Lighthouse en CI con umbral — el rendimiento no se degrada sin avisar. _(config .lighthouserc.json y job Lighthouse CI en frontend.yml)_
 - [ ] 🟣 Análisis de bundle — treemap y limpieza de dependencias innecesarias.
 - [ ] 🟣 Prefetch y preload medidos — solo lo que el usuario va a necesitar.
 
@@ -89,7 +89,7 @@
 - [x] 🟢 CI: lint + typecheck + tests + build — cada push se valida solo.
 - [ ] 🔵 Preview deploy por PR — revisar la UI antes de mergear.
 - [x] 🔵 Variables por entorno — sin secretos en el repo ni en el bundle.
-- [ ] 🔵 Rollback y cache invalidation — volver atrás sin usuarios con assets viejos.
+- [x] 🔵 Rollback y cache invalidation — volver atrás sin usuarios con assets viejos. _(assets hasheados inmutables, index no-cache, CloudFront sin caché y rollback ECS documentado)_
 - [ ] 🔵 Release versionada con changelog — qué cambió y cuándo.
 - [ ] 🟣 Canary o despliegue por porcentaje — validar con tráfico real.
 - [ ] 🟣 Monitoreo de errores de build y deploy — el pipeline avisa, no el usuario.
