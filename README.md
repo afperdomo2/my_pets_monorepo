@@ -199,6 +199,7 @@ Ejecutar `make` sin argumentos muestra la ayuda agrupada por secciones.
 | `make test-api` | Tests handler + unit (~2s) | ❌ |
 | `make test-api-integration` | Tests handler + unit + repo (~5 min) | ✅ |
 | `make lint-api` | `go vet ./...` | ❌ |
+| `make seed-dev` | Cargar datos falsos en el Postgres de desarrollo (`demo@mypets.local` / `Password123!`) | ❌ |
 | `make tidy` | `go mod tidy` | ❌ |
 | `make swag` | Regenerar Swagger docs | ❌ |
 | `make clean` | Eliminar binarios y temporales | ❌ |

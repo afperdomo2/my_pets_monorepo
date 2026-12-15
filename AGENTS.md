@@ -188,4 +188,6 @@ Vitest no configurado.
 
 ## Datos de prueba
 
-`FAKE_DATA.md` contiene scripts SQL y Go para crear 20 usuarios con contraseña `Password123!`.
+`make seed-dev` crea datos falsos (mascotas, peso, medicamentos, rutina, gastos y citas) en el
+Postgres local de Docker usando `DATABASE_URL` de `apps/api/.env`. Usuario demo:
+`demo@mypets.local` / `Password123!` (configurable con `SEED_EMAIL`).

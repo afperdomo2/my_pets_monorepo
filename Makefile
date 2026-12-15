@@ -19,7 +19,7 @@ COMPOSE_FILE ?= docker-compose.prod.yml
 COMPOSE      = docker compose -f $(COMPOSE_FILE)
 TEST_FLAGS   ?= -v
 
-.PHONY: help dev-api build-api test-api test-api-integration lint-api tidy swag clean \
+.PHONY: help dev-api build-api test-api test-api-integration seed-dev lint-api tidy swag clean \
         dev-web build-web lint-web type-check-web \
         docker-dev docker-down docker-logs \
         tf-fmt tf-validate tf-bootstrap-plan tf-bootstrap-apply \
@@ -63,6 +63,9 @@ swag: ## Regenerar Swagger en apps/api/docs/ (instala swag si falta)
 
 test-api: ## Tests de handlers y unitarios (rápido, sin Docker)
 	@cd $(API_DIR) && go test ./... $(TEST_FLAGS)
+
+seed-dev: ## Cargar datos falsos en el Postgres de desarrollo (DATABASE_URL)
+	@cd $(API_DIR) && go run ./cmd/seed
 
 test-api-integration: ## Tests + repositorio con Postgres real (requiere Docker, ~5 min)
 	@docker info >/dev/null 2>&1 || { \
