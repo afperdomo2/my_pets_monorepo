@@ -393,7 +393,10 @@ function lastDoseText(record: ReportHealthRecord): string {
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-lg);
   padding: clamp(var(--space-5), 4vw, var(--space-10));
+  width: 100%;
   max-width: 860px;
+  min-width: 0;
+  box-sizing: border-box;
   margin: 0 auto;
   color: var(--color-text-primary);
   display: flex;
@@ -511,6 +514,24 @@ function lastDoseText(record: ReportHealthRecord): string {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-3) var(--space-4);
+}
+
+.report-section {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 640px) {
+  .info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .info-item {
