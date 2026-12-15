@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secrets, variables y environments · My Pets</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f8f9fb;
+      --color-ink:    #1f2430;
+      --color-muted:  #5b6577;
+      --color-accent: #2f63c7;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .eyebrow { font-family: var(--font-mono); font-size: .66rem; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--color-muted); margin-bottom: .5rem; }
+    h1 { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.4vw + .75rem, 2rem); font-weight: 400; letter-spacing: -.02em; line-height: 1.15; color: var(--color-ink); margin-bottom: 1.5rem; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">GitHub · configuración de despliegue</p>
+    <h1>Secrets, variables y environments</h1>
+    <div class="diagram-container"><svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="deploy-github-config-title deploy-github-config-desc">
+<title id="deploy-github-config-title">Configuración de GitHub para despliegues</title>
+<desc id="deploy-github-config-desc">Relación entre variables y secretos del repositorio, environments staging y production, y workflows de deploy y Terraform.</desc>
+<defs>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="rgba(31,36,48,0.10)"/></pattern>
+<marker id="deploy-github-config-arrow" viewBox="0 0 8 6" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5b6577"/></marker>
+<marker id="deploy-github-config-arrow-accent" viewBox="0 0 8 6" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2f63c7"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#f8f9fb"/>
+<rect width="100%" height="100%" fill="url(#dots)" opacity="0.5"/>
+<text x="48" y="50" fill="#5b6577" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.16em">CONFIGURACIÓN GITHUB · SECRETS · VARIABLES · ENVIRONMENTS</text>
+<line x1="48" y1="64" x2="1232" y2="64" stroke="rgba(31,36,48,0.12)" stroke-width="1"/>
+<rect x="48" y="84" width="584" height="260" rx="6" fill="#eef1f6" stroke="#c5cbd6" stroke-width="1"/>
+<text x="64" y="112" fill="#1f2430" font-size="13" font-weight="600" font-family="'Geist', sans-serif">Repositorio · afperdomo2/my_pets_monorepo</text>
+<rect x="648" y="84" width="584" height="260" rx="6" fill="#eef1f6" stroke="#c5cbd6" stroke-width="1"/>
+<text x="664" y="112" fill="#1f2430" font-size="13" font-weight="600" font-family="'Geist', sans-serif">GitHub Environments</text>
+<rect x="48" y="400" width="1184" height="240" rx="6" fill="#eef1f6" stroke="#c5cbd6" stroke-width="1"/>
+<text x="64" y="428" fill="#1f2430" font-size="13" font-weight="600" font-family="'Geist', sans-serif">Workflows</text>
+<rect x="68" y="140" width="260" height="170" rx="6" fill="#ffffff" stroke="#c5cbd6" stroke-width="1"/>
+<text x="82" y="162" fill="#5b6577" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">TEXTO PLANO · VISIBLE</text>
+<text x="82" y="184" fill="#1f2430" font-size="12.5" font-weight="600" font-family="'Geist', sans-serif">Variables</text>
+<text x="82" y="206" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">AWS_ACCOUNT_ID</text>
+<text x="82" y="224" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">TF_AWS_REGION</text>
+<text x="82" y="242" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">TF_PROJECT_NAME</text>
+<text x="82" y="260" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">TF_OWNER</text>
+<text x="82" y="278" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">TF_REPOSITORY</text>
+<rect x="340" y="140" width="272" height="170" rx="6" fill="#ffffff" stroke="#c5cbd6" stroke-width="1"/>
+<text x="354" y="162" fill="#5b6577" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">CIFRADOS · OCULTOS EN LOGS</text>
+<text x="354" y="184" fill="#1f2430" font-size="12.5" font-weight="600" font-family="'Geist', sans-serif">Secrets</text>
+<text x="354" y="206" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">AWS_ACCESS_KEY_ID</text>
+<text x="354" y="224" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">AWS_SECRET_ACCESS_KEY</text>
+<text x="354" y="242" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">AWS_REGION</text>
+<text x="354" y="278" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">TF_AWS_ACCESS_KEY_ID</text>
+<text x="354" y="296" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">TF_AWS_SECRET_ACCESS_KEY</text>
+<rect x="668" y="140" width="260" height="110" rx="6" fill="#ffffff" stroke="#c5cbd6" stroke-width="1"/>
+<text x="682" y="162" fill="#5b6577" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">ENVIRONMENT</text>
+<text x="682" y="184" fill="#1f2430" font-size="12.5" font-weight="600" font-family="'Geist', sans-serif">staging</text>
+<text x="682" y="206" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">sin reviewer</text>
+<text x="682" y="224" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">rama: develop</text>
+<text x="682" y="242" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">environment: staging</text>
+<rect x="948" y="140" width="264" height="150" rx="6" fill="#ffffff" stroke="#2f63c7" stroke-width="1.5"/>
+<text x="962" y="162" fill="#2f63c7" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">ENVIRONMENT · APROBACIÓN</text>
+<text x="962" y="184" fill="#1f2430" font-size="12.5" font-weight="600" font-family="'Geist', sans-serif">production</text>
+<text x="962" y="206" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">reviewer: afperdomo2</text>
+<text x="962" y="224" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">solo ramas protegidas</text>
+<text x="962" y="242" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">environment: production</text>
+<rect x="68" y="440" width="264" height="150" rx="6" fill="#ffffff" stroke="#c5cbd6" stroke-width="1"/>
+<text x="82" y="462" fill="#5b6577" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">ECR · BUILD + PUSH</text>
+<text x="82" y="484" fill="#1f2430" font-size="12.5" font-weight="600" font-family="'Geist', sans-serif">deploy-staging / deploy-prod</text>
+<text x="82" y="506" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">AWS_* secrets + variables</text>
+<text x="82" y="524" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">imágenes con tag SHA</text>
+<text x="82" y="542" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">no actualiza ECS (Fase 4)</text>
+<rect x="356" y="440" width="264" height="150" rx="6" fill="#ffffff" stroke="#c5cbd6" stroke-width="1"/>
+<text x="370" y="462" fill="#5b6577" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">PR · PLAN</text>
+<text x="370" y="484" fill="#1f2430" font-size="12.5" font-weight="600" font-family="'Geist', sans-serif">terraform-plan</text>
+<text x="370" y="506" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">TF_AWS_* + variables</text>
+<text x="370" y="524" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">plan staging + prod</text>
+<text x="370" y="542" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">sin apply · no required check</text>
+<rect x="644" y="440" width="264" height="150" rx="6" fill="#ffffff" stroke="#c5cbd6" stroke-width="1"/>
+<text x="658" y="462" fill="#5b6577" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">APPLY STAGING</text>
+<text x="658" y="484" fill="#1f2430" font-size="12.5" font-weight="600" font-family="'Geist', sans-serif">terraform-staging</text>
+<text x="658" y="506" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">TF_AWS_* + variables</text>
+<text x="658" y="524" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">environment: staging</text>
+<text x="658" y="542" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">plan + apply</text>
+<rect x="932" y="440" width="264" height="150" rx="6" fill="#ffffff" stroke="#2f63c7" stroke-width="1.5"/>
+<text x="946" y="462" fill="#2f63c7" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.06em">APPLY PROD</text>
+<text x="946" y="484" fill="#1f2430" font-size="12.5" font-weight="600" font-family="'Geist', sans-serif">terraform-prod</text>
+<text x="946" y="506" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">TF_AWS_* + variables</text>
+<text x="946" y="524" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">environment: production</text>
+<text x="946" y="542" fill="#5b6577" font-size="9.2" font-family="'Geist Mono', monospace">espera aprobación</text>
+<line x1="198" y1="344" x2="198" y2="432" stroke="#5b6577" stroke-width="1.4" marker-end="url(#deploy-github-config-arrow)"/>
+<rect x="208" y="378" width="82.0" height="12" rx="2" fill="#f8f9fb"/>
+<text x="214" y="387" fill="#697283" font-size="8" font-family="'Geist Mono', monospace">VARS + SECRETS</text>
+<line x1="488" y1="344" x2="488" y2="432" stroke="#5b6577" stroke-width="1.4" marker-end="url(#deploy-github-config-arrow)"/>
+<rect x="498" y="378" width="82.0" height="12" rx="2" fill="#f8f9fb"/>
+<text x="504" y="387" fill="#697283" font-size="8" font-family="'Geist Mono', monospace">VARS + SECRETS</text>
+<line x1="798" y1="344" x2="798" y2="432" stroke="#2f63c7" stroke-width="1.4" marker-end="url(#deploy-github-config-arrow-accent)"/>
+<rect x="808" y="378" width="67.0" height="12" rx="2" fill="#f8f9fb"/>
+<text x="814" y="387" fill="#697283" font-size="8" font-family="'Geist Mono', monospace">ENVIRONMENT</text>
+<line x1="1080" y1="344" x2="1080" y2="432" stroke="#2f63c7" stroke-width="1.4" marker-end="url(#deploy-github-config-arrow-accent)"/>
+<rect x="1090" y="378" width="67.0" height="12" rx="2" fill="#f8f9fb"/>
+<text x="1096" y="387" fill="#697283" font-size="8" font-family="'Geist Mono', monospace">ENVIRONMENT</text>
+<text x="48" y="680" fill="#697283" font-size="9.8" font-family="'Geist', sans-serif" font-style="italic">Los secretos se cifran y no se muestran en logs; las variables son texto plano. Los environments agregan protección y configuración al job.</text>
+</svg></div>
+  </div>
+</body>
+</html>

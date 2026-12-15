@@ -2,12 +2,14 @@
 
 Este documento describe cómo se integran los cambios, qué checks corren y cómo está protegido el
 repositorio. La guía para contribuir paso a paso está en [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md).
+El ciclo completo de despliegue, Terraform, GitHub Environments y secrets/variables está en
+[`../deploy.md`](../deploy.md).
 
 ## Modelo de ramas
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../diagrams/gitflow-dark.png">
-  <img src="../diagrams/gitflow.png" alt="Flujo de ramas: feature/* se integra a develop con PR squash; develop pasa a main con PR y only-from-develop; cada merge dispara el deploy de staging o prod.">
+  <img src="../diagrams/gitflow.png" alt="Flujo de ramas: feature/* se integra a develop con PR squash; develop pasa a main con PR y only-from-develop; los merges disparan los workflows de staging o de producción.">
 </picture>
 
 *Fuente editable: [`../diagrams/gitflow.html`](../diagrams/gitflow.html).*
@@ -77,6 +79,7 @@ repositorio. La guía para contribuir paso a paso está en [`../../CONTRIBUTING.
 | `backend` | `.github/workflows/backend.yml` | `go vet` + `go test` (handler + unit) |
 | `frontend` | `.github/workflows/frontend.yml` | lint + type-check + build |
 | `only-from-develop` | `.github/workflows/branch-guard.yml` | El PR a `main` viene de `develop` |
+| `Terraform Plan` | `.github/workflows/terraform-plan.yml` | Plan staging/prod; solo si cambia `infra/terraform/**`; no es required check |
 
 Los checks `backend` y `frontend` corren en **todos los PR**, incluso si solo cambian documentos.
 Así la protección de ramas no queda esperando un check que nunca se ejecutó. En `push` se mantienen
@@ -171,3 +174,4 @@ Ver [`../adr/0002-dependabot-solo-alertas.md`](../adr/0002-dependabot-solo-alert
 - [`../../RUNBOOK.md`](../../RUNBOOK.md)
 - [`../adr/0001-flujo-de-ramas-develop-main.md`](../adr/0001-flujo-de-ramas-develop-main.md)
 - [`../adr/0002-dependabot-solo-alertas.md`](../adr/0002-dependabot-solo-alertas.md)
+- [`../deploy.md`](../deploy.md)
