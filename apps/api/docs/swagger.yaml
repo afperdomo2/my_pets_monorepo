@@ -4342,6 +4342,28 @@ paths:
       summary: Verificación de salud del servicio
       tags:
       - health
+  /ready:
+    get:
+      description: 'Endpoint de readiness: comprueba la conexión a la base de datos
+        con SELECT 1.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: ok
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: servicio no disponible
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Verificación de disponibilidad del servicio
+      tags:
+      - health
 securityDefinitions:
   CookieAuth:
     description: Cookie HttpOnly de sesión. Obtenida al hacer login o refresh. Se

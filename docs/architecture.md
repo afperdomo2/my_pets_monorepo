@@ -132,7 +132,7 @@ Comandos: [`../infra/terraform/README.md`](../infra/terraform/README.md). README
 - `auth` — login local, Google OAuth, JWT, refresh
 - `dashboard` — resumen de métricas
 - `exam` — exámenes veterinarios CRUD
-- `health` — liveness check (`GET /health`)
+- `health` — liveness (`GET /health`) y readiness con ping a la base de datos (`GET /ready`)
 - `health_catalog` — catálogo de vacunas/desparasitaciones
 - `health_record` — registros de salud de mascotas
 - `pet` — mascotas CRUD

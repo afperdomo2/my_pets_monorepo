@@ -135,8 +135,9 @@ func newRouter(cfg *config.Config, db *gorm.DB) *gin.Engine {
 	r := gin.Default()
 	r.Use(middleware.CORS())
 
-	// Health check (no versioning prefix)
+	// Health checks (no versioning prefix)
 	r.GET("/health", health.Handler)
+	r.GET("/ready", health.Ready(db))
 
 	// Swagger UI
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))

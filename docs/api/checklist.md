@@ -88,7 +88,7 @@
 ## 📊 6. Observabilidad
 
 - [ ] 🟢 Logs sin PII — ni emails, ni IPs, ni tokens.
-- [ ] 🟢 /health y /ready — vive / puede recibir tráfico.
+- [x] 🟢 /health y /ready — vive / puede recibir tráfico.
 - [x] 🟢 Graceful shutdown — terminar lo en curso antes de salir.
 - [ ] 🟢 request-id/trace-id — reconstruir una petición completa.
 - [ ] 🔵 OpenTelemetry — métricas, logs y trazas con un SDK.

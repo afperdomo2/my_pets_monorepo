@@ -100,7 +100,7 @@ Prueban los **queries reales** contra PostgreSQL usando `testcontainers-go`.
 | [`dashboard`](/apps/api/internal/domain/dashboard/) | 2 | — | 4 | **6** |
 | [`exam`](/apps/api/internal/domain/exam/) | 19 | — | 8 | **27** |
 | [`expense`](/apps/api/internal/domain/expense/) | 11 | — | — | **11** |
-| [`health`](/apps/api/internal/domain/health/) | 1 | — | — | **1** |
+| [`health`](/apps/api/internal/domain/health/) | 3 | — | — | **3** |
 | [`health_catalog`](/apps/api/internal/domain/health_catalog/) | 23 | — | 7 | **30** |
 | [`health_record`](/apps/api/internal/domain/health_record/) | 19 | — | 8 | **27** |
 | [`medication`](/apps/api/internal/domain/medication/) | 20 | 7 | — | **27** |
@@ -112,13 +112,13 @@ Prueban los **queries reales** contra PostgreSQL usando `testcontainers-go`.
 | [`vaccine_application`](/apps/api/internal/domain/vaccine_application/) | 20 | — | 8 | **28** |
 | [`validation`](/apps/api/internal/validation/) | — | 9 | — | **9** |
 | [`weight`](/apps/api/internal/domain/weight/) | 13 | — | — | **13** |
-| **Total** | **221** | **86** | **60** | **367** |
+| **Total** | **223** | **86** | **60** | **369** |
 
-> Conteo por caso de prueba (incluye subtests de tablas): `make test-api` ejecuta 307 y `make test-api-integration` 367.
+> Conteo por caso de prueba (incluye subtests de tablas): `make test-api` ejecuta 309 y `make test-api-integration` 369.
 
 ```text
 📈 Cobertura por tipo:
-  ███████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Handler  (221 tests)
+  ████████████████████████████████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Handler  (223 tests)
   ██████████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Pure unit (86 tests)
   ██████████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  Repo     (60 tests)
 ```
