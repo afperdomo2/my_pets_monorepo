@@ -47,6 +47,22 @@ func TestNewRouter_LogsAndEchoesRequestID(t *testing.T) {
 	require.Contains(t, logs.String(), "request_id=req-test-123")
 }
 
+func TestNewRouter_AppliesCORSFromConfig(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := newRouter(&config.Config{
+		JWTSecret:   "test-secret",
+		FrontendURL: "http://localhost:3000",
+	}, nil)
+	req := httptest.NewRequest(http.MethodGet, "/health", nil)
+	req.Header.Set("Origin", "http://localhost:3000")
+	w := httptest.NewRecorder()
+
+	r.ServeHTTP(w, req)
+
+	require.Equal(t, http.StatusOK, w.Code)
+	require.Equal(t, "http://localhost:3000", w.Header().Get("Access-Control-Allow-Origin"))
+}
+
 func TestServe_GracefulShutdownWaitsForInFlightRequest(t *testing.T) {
 	started := make(chan struct{})
 	release := make(chan struct{})

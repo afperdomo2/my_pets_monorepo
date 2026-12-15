@@ -33,7 +33,7 @@
 - [ ] 🔵 Versionado (/v1/...) y política de deprecación — la versión mayor en la ruta y un plan para apagarla.
 - [ ] 🔵 Idempotency keys en POST — reintentar sin duplicar el efecto.
 - [ ] 🔵 Concurrencia optimista — ETag + If-Match; conflicto → 412 o 409.
-- [ ] 🔵 Rate limiting y CORS — limitar abuso y orígenes permitidos.
+- [ ] 🔵 Rate limiting y CORS — limitar abuso y orígenes permitidos. _(CORS restringido a `FRONTEND_URL`; falta rate limiting)_
 - [ ] 🟣 Paginación por cursor — cursor opaco, per_page con máximo duro y orden estable por defecto.
 - [ ] 🟣 Linter de OpenAPI (Spectral) — buenas prácticas, no solo JSON válido.
 - [ ] 🟣 Breaking changes en PR (oasdiff) — avisa antes de romper.
