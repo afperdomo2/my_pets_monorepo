@@ -121,11 +121,14 @@ Resumen operativo:
 
 | Entorno | Acción | Resultado esperado |
 |---|---|---|
-| Staging | mergear un PR a `develop` | build/push a ECR staging y Terraform staging |
-| Prod | mergear `develop → main` + aprobación | build/push a ECR prod y Terraform prod con aprobación |
+| Staging | mergear un PR a `develop` | build/push a ECR staging, deploy ECS staging y Terraform staging |
+| Prod | mergear `develop → main` + aprobación | build/push a ECR prod, deploy ECS prod y Terraform prod con aprobación |
 
-El deploy automático a ECS llega en la Fase 4; por ahora los workflows de app solo publican imágenes
-en ECR.
+El deploy a ECS lo hacen los workflows `deploy-staging.yml` y `deploy-prod.yml`: el job
+`build-push` publica las imágenes y el job `deploy` usa
+`.github/scripts/deploy-ecs-service.sh` para registrar una nueva revisión de task definition,
+actualizar los servicios y esperar a que el rollout quede estable. En prod, el job `deploy` requiere
+aprobación del environment `production`.
 
 ### 2.5 Destruir entornos
 
@@ -174,12 +177,23 @@ aws logs tail /ecs/my-pets-prod-api --follow --region us-east-2
 ### 2.7 Rollback
 
 El procedimiento normal está en [`docs/deploy.md`](docs/deploy.md#7-rollback). ECS usa task
-definitions inmutables y circuit breaker de despliegue.
+definitions inmutables y circuit breaker de despliegue con rollback automático.
 
-`TODO` Fase 4: comando exacto para volver a una revisión anterior.
+Para listar las últimas revisiones de una task definition:
 
 ```bash
-# Referencia (completar con los nombres reales):
+aws ecs list-task-definitions \
+  --family-prefix my-pets-prod-api \
+  --sort DESC \
+  --status ACTIVE \
+  --query 'taskDefinitionArns[:5]' \
+  --output table \
+  --region us-east-2
+```
+
+Para volver a una revisión anterior:
+
+```bash
 aws ecs update-service \
   --cluster my-pets-prod \
   --service my-pets-prod-api \
@@ -187,7 +201,9 @@ aws ecs update-service \
   --region us-east-2
 ```
 
-Alternativa: redeployar el SHA anterior desde el workflow de deploy.
+Repetí el mismo procedimiento para `my-pets-prod-web` si el problema afecta al frontend. El circuit
+breaker de ECS también hace rollback automático cuando detecta que el nuevo deployment no llega a
+estabilizarse.
 
 ### 2.8 ECR y credenciales AWS
 
@@ -241,10 +257,11 @@ usa un default inseguro y loguea un warning), migración fallida.
 
 ### 3.3 Deploy ECS falla
 
-`TODO` Fase 4. Mientras tanto:
-
-1. Revisá el run de GitHub Actions.
-2. Revisá el evento del servicio:
+1. Revisá el run de GitHub Actions: si falló `build-push`, la imagen no llegó a ECR; si falló
+   `deploy`, el script `.github/scripts/deploy-ecs-service.sh` muestra el estado del rollout y los
+   eventos del servicio.
+2. Si en prod el job quedó esperando, falta aprobar el environment `production`.
+3. Revisá los eventos del servicio:
 
 ```bash
 aws ecs describe-services \
@@ -254,9 +271,12 @@ aws ecs describe-services \
   --query 'services[0].events[0:10]'
 ```
 
-3. Revisá los logs del task en CloudWatch.
-4. Causas frecuentes: imagen inexistente en ECR, task role sin permisos, secreto mal referenciado,
-   health check del ALB fallando, CPU/memoria insuficiente.
+4. Revisá los logs del task en CloudWatch.
+5. Causas frecuentes: imagen inexistente en ECR, tag sin permisos, task role sin permisos, secreto
+   mal referenciado, health check del ALB fallando, CPU/memoria insuficiente o un Rollout `FAILED`
+   por deployment circuit breaker. Ante un `FAILED`, el circuit breaker hace rollback automático;
+   para volver manualmente a la revisión anterior seguí el procedimiento de la sección
+   [2.7](#27-rollback).
 
 ### 3.4 ALB 502/503
 

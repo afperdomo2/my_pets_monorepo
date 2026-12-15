@@ -34,7 +34,7 @@ variable "web_repository_url" {
 }
 
 variable "image_tag" {
-  description = "Tag SHA de las imágenes a desplegar. No se permite latest."
+  description = "Tag SHA de la imagen inicial (bootstrap) al crear las task definitions. Los deploys posteriores los actualiza el CI; no se permite latest."
   type        = string
 
   validation {

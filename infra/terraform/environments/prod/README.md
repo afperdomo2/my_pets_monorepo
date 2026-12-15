@@ -91,8 +91,9 @@ Secrets Manager. El `JWT_SECRET` se genera automáticamente. Las task definition
 tag SHA inmutable, nunca `latest`. La URL de `APP_URL`/`FRONTEND_URL` pasará a CloudFront en la
 Fase 5.
 
-Los servicios ECS se crean con Terraform en esta subfase; la actualización automática al mergear a
-`main` se implementa en la Fase 4.
+Los servicios ECS se crean con Terraform; cada merge a `main` publica nuevas imágenes en ECR y
+actualiza automáticamente la task definition y el servicio ECS con el SHA del commit, con
+aprobación del environment `production` (ver [`docs/deploy.md`](../../../../docs/deploy.md)).
 
 ## Variables
 

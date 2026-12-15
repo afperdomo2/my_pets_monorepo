@@ -90,8 +90,9 @@ consume desde ECS. El valor queda en el state remoto cifrado; tratalo como sensi
 Secrets Manager. El `JWT_SECRET` se genera automáticamente. Las task definitions usan imágenes por
 tag SHA inmutable, nunca `latest`.
 
-Los servicios ECS se crean con Terraform en esta subfase; la actualización automática al mergear a
-`develop` se implementa en la Fase 4.
+Los servicios ECS se crean con Terraform; cada merge a `develop` publica nuevas imágenes en ECR y
+actualiza automáticamente la task definition y el servicio ECS con el SHA del commit (ver
+[`docs/deploy.md`](../../../../docs/deploy.md)).
 
 ## Variables
 

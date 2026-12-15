@@ -21,7 +21,7 @@ promoción a `main`, aprobación de producción y despliegue en prod.
 | Build/push a ECR | Operativo | `deploy-staging.yml` y `deploy-prod.yml`, tag SHA |
 | Terraform CI | Operativo | `terraform-plan`, `terraform-staging` y `terraform-prod` |
 | Staging 2.4–2.6 | Aplicado en AWS | Red, RDS, Secrets Manager, ALB, ECS Fargate, roles IAM y logs; aplicación accesible por ALB |
-| Deploy automático a ECS | Pendiente Fase 4 | ECR publica imágenes; la primera actualización de staging fue manual |
+| Deploy automático a ECS | Operativo (Fase 4) | `deploy-staging.yml` y `deploy-prod.yml` publican en ECR y actualizan task definitions y servicios ECS; prod requiere aprobación del environment `production` |
 | Producción | Aplicado en AWS | Red, RDS, Secrets Manager, ALB, ECS Fargate (2 tareas por servicio), roles IAM y logs; aplicación accesible por ALB |
 | CloudFront prod | Pendiente Fase 5 | HTTPS con dominio por defecto de CloudFront |
 | Google OAuth | Pendiente de credenciales | Campos vacíos en `my-pets-<env>-app-secrets` |
@@ -34,7 +34,7 @@ promoción a `main`, aprobación de producción y despliegue en prod.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/deploy-pipeline-dark.png">
-  <img src="diagrams/deploy-pipeline.png" alt="Pipeline de despliegue: local, PR a develop, merge a develop con build a ECR y Terraform staging, verificación de staging, PR a main, merge a main con aprobación de production, Terraform prod y build a ECR; Fase 4 para ECS y Fase 5 para CloudFront quedan pendientes.">
+  <img src="diagrams/deploy-pipeline.png" alt="Pipeline de despliegue: local, PR a develop, merge a develop con build a ECR, deploy a ECS y Terraform staging, verificación de staging, PR a main, merge a main con aprobación de production, Terraform prod, deploy a ECS y build a ECR; Fase 5 para CloudFront queda pendiente.">
 </picture>
 
 *Fuentes editables: [`diagrams/deploy-pipeline.html`](diagrams/deploy-pipeline.html) y
@@ -43,8 +43,9 @@ promoción a `main`, aprobación de producción y despliegue en prod.
 El pipeline tiene dos ideas centrales:
 
 - **Terraform** crea y actualiza la infraestructura AWS.
-- **Los workflows de aplicación** construyen y publican imágenes en ECR.
-- La actualización automática de las task definitions y servicios ECS es la **Fase 4**.
+- **Los workflows de aplicación** construyen y publican imágenes en ECR y actualizan las task
+  definitions y servicios ECS.
+- El deploy automático a ECS está implementado en la **Fase 4**.
 - CloudFront en prod es la **Fase 5**.
 
 ## Etapas del despliegue
@@ -101,20 +102,21 @@ infraestructura, ese workflow no se ejecuta. La protección de ramas actual exig
 
 Al mergear, GitHub Actions puede disparar varios workflows de forma independiente:
 
-| Workflow | Se dispara si cambia | Qué hace | Apply |
+| Workflow | Se dispara si cambia | Qué hace | Apply Terraform |
 |---|---|---|---|
 | `backend.yml` | `apps/api/**` | Lint y tests | No |
 | `frontend.yml` | `apps/web/**` o lockfiles | Lint, type-check y build | No |
-| `deploy-staging.yml` | apps, lockfiles o el propio workflow | Build y push a ECR staging con tag SHA | No |
+| `deploy-staging.yml` | apps, lockfiles, workflow o script de deploy | Build y push a ECR staging con tag SHA; deploy ECS (environment `staging`) | No |
 | `terraform-staging.yml` | `infra/terraform/**` o el propio workflow | Plan + apply de infraestructura staging | Sí, environment `staging` |
 
 Importante: **los workflows no tienen dependencia entre sí**. Si un PR modifica aplicación e
 infraestructura a la vez, `deploy-staging` y `terraform-staging` corren en paralelo. GitHub Actions
-no garantiza que uno termine antes que el otro. Para imponer un orden real habría que unificarlos
-con `needs` o encadenarlos con `workflow_run`.
+no garantiza que uno termine antes que el otro. Si el cambio de infraestructura afecta a ECS, hay
+que coordinar ambos workflows o ejecutar el deploy después del apply.
 
-El apply de 2.6 en staging ya se ejecutó: creó el ALB, los servicios ECS, los roles IAM, el secreto de
-aplicación y los log groups. Las task definitions usan la imagen `a17c624` de ECR.
+El apply de 2.6 en staging creó el ALB, los servicios ECS, los roles IAM, el secreto de aplicación y
+los log groups. Las task definitions usan la imagen inicial `a17c624` de ECR; los deploys
+posteriores reemplazan la revisión con el SHA del commit.
 
 ### 4. Verificación de staging
 
@@ -125,6 +127,7 @@ Después del apply:
 | Infraestructura | `make tf-plan-staging` debe quedar sin cambios |
 | ALB | `terraform output -raw alb_dns_name` / `api_url` |
 | Servicios ECS | `aws ecs describe-services --cluster my-pets-staging ...` |
+| Deploy ECS | El job `deploy-staging` actualiza las task definitions y espera `rolloutState = COMPLETED` en ambos servicios |
 | Logs | `/ecs/my-pets-staging-api` y `/ecs/my-pets-staging-web` en CloudWatch |
 | Base de datos | RDS `available`, privada, con el security group `rds` |
 | Secreto | `my-pets-staging-database-url` y `my-pets-staging-app-secrets` |
@@ -153,17 +156,39 @@ Al mergear a `main`:
 
 | Workflow | Comportamiento |
 |---|---|
-| `deploy-prod.yml` | Build y push de imágenes con tag SHA a ECR prod |
+| `deploy-prod.yml` | Build y push de imágenes con tag SHA a ECR prod; luego el job `deploy-prod` espera aprobación del environment `production` y actualiza las task definitions y servicios ECS |
 | `terraform-prod.yml` | Espera aprobación del environment `production`; después hace plan + apply |
 | `backend.yml` / `frontend.yml` | Verificaciones de push según los paths modificados |
 
 `production` tiene required reviewer (`afperdomo2`) y solo permite ramas protegidas. La aprobación
-ocurre **antes** de que el job de Terraform empiece a ejecutar el plan y el apply.
+del job de deploy ECS ocurre **después** del build/push a ECR y **antes** de registrar la nueva
+revisión de task definition y actualizar los servicios. El job de Terraform pide la misma
+aprobación antes de ejecutar el plan y el apply.
 
-Hoy el deploy de prod no actualiza ECS. La infraestructura base de prod ya está aplicada; si el
-merge cambia `infra/terraform/**`, `terraform-prod` pide aprobación y aplica los cambios. Las
-imágenes nuevas en ECR requieren actualizar las task definitions hasta la Fase 4. CloudFront y el
-endurecimiento de producción quedan para la Fase 5.
+El deploy de prod ya actualiza ECS. Si el merge cambia `infra/terraform/**`, `terraform-prod` pide
+aprobación y aplica los cambios; si cambia la aplicación, `deploy-prod` publica imágenes y actualiza
+ECS. Ambos workflows son independientes y pueden correr en paralelo si el merge toca app e
+infraestructura; conviene coordinarlos cuando el deploy dependa del cambio de infraestructura.
+CloudFront y el endurecimiento de producción quedan para la Fase 5.
+
+### Deploy ECS desde GitHub Actions
+
+Los workflows `deploy-staging.yml` y `deploy-prod.yml` ejecutan dos jobs:
+
+1. `build-push`: construye y publica las imágenes de API y web en ECR con el tag SHA de 7
+   caracteres del commit.
+2. `deploy`: usa `.github/scripts/deploy-ecs-service.sh` para cada servicio:
+   - obtiene la task definition actual del servicio;
+   - reemplaza la imagen del contenedor por `registry/repositorio:<sha>`;
+   - registra una nueva revisión de la task definition;
+   - actualiza el servicio ECS;
+   - espera hasta 15 minutos a que el deployment quede `COMPLETED` con las tareas en estado
+     `running`; si el circuit breaker marca el rollout como `FAILED`, falla el workflow y muestra
+     los eventos del servicio.
+
+Los tags son inmutables y nunca se usa `latest`. El `image_tag` que define Terraform queda como
+valor de bootstrap para la creación inicial; las task definitions y los servicios tienen
+`ignore_changes` para que Terraform no revierta las revisiones creadas por CI.
 
 ### 7. Rollback
 
@@ -171,7 +196,7 @@ El rollback normal todavía es manual y depende de la fase:
 
 | Escenario | Acción actual |
 |---|---|
-| Imagen nueva con problemas | Reejecutar el workflow con el SHA anterior; Fase 4 automatizará el update de ECS |
+| Imagen nueva con problemas | ECS circuit breaker hace rollback automático si el deployment falla; si hace falta, actualizar el servicio a una revisión anterior de la task definition (ver [`RUNBOOK.md`](../RUNBOOK.md#27-rollback)) |
 | Servicio ECS inestable | Revisar task definition anterior y eventos del servicio; ver [`RUNBOOK.md`](../RUNBOOK.md) |
 | Cambio de infraestructura fallido | Revisar el plan y el state; no ejecutar `destroy` automático |
 | State bloqueado | Ver playbook de state lock en [`RUNBOOK.md`](../RUNBOOK.md) |
@@ -186,8 +211,8 @@ siendo operaciones manuales y requieren autorización explícita.
 | `.github/workflows/backend.yml` | PR/push `develop`/`main`, paths de API | Lint + tests Go | — |
 | `.github/workflows/frontend.yml` | PR/push `develop`/`main`, paths de web/lockfiles | Lint + type-check + build | — |
 | `.github/workflows/branch-guard.yml` | PR a `main` | Verifica que venga de `develop` | — |
-| `.github/workflows/deploy-staging.yml` | Push a `develop` o manual | Build + push a ECR staging | — |
-| `.github/workflows/deploy-prod.yml` | Push a `main` o manual | Build + push a ECR prod | — |
+| `.github/workflows/deploy-staging.yml` | Push a `develop` o manual | Build + push a ECR staging + deploy ECS staging | `staging` |
+| `.github/workflows/deploy-prod.yml` | Push a `main` o manual | Build + push a ECR prod + deploy ECS prod, con aprobación | `production` |
 | `.github/workflows/terraform-plan.yml` | PR con cambios en `infra/terraform/**` o manual | Plan staging + prod sin apply | — |
 | `.github/workflows/terraform-staging.yml` | Push a `develop` con cambios de infra o manual | Plan + apply de staging | `staging` |
 | `.github/workflows/terraform-prod.yml` | Push a `main` con cambios de infra o manual | Plan + apply de prod, con aprobación | `production` |
@@ -243,14 +268,14 @@ y variables de repositorio están disponibles para todos los jobs del repositori
 
 | Environment | Protección | Workflow |
 |---|---|---|
-| `staging` | Sin reviewer | `terraform-staging` |
-| `production` | Reviewer `afperdomo2`; solo ramas protegidas | `terraform-prod` |
+| `staging` | Sin reviewer | `terraform-staging`, `deploy-staging` |
+| `production` | Reviewer `afperdomo2`; solo ramas protegidas | `terraform-prod`, `deploy-prod` |
 
 ### Usuarios IAM
 
 | Usuario | Uso | Secretos en GitHub |
 |---|---|---|
-| `my-pets-ci` | Build/push a ECR y, en Fase 4, update de servicios ECS | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` |
+| `my-pets-ci` | Build/push a ECR y deploy a ECS (registrar task definitions y actualizar servicios) | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` |
 | `my-pets-tf-ci` | `terraform plan` / `apply` de staging y prod | `TF_AWS_ACCESS_KEY_ID` / `TF_AWS_SECRET_ACCESS_KEY` |
 
 Los usuarios son distintos a propósito: el usuario de aplicación no tiene permisos para modificar
@@ -343,11 +368,10 @@ contenedor al arrancar la tarea.
 
 ## Pendientes y próximos pasos
 
-1. Implementar Fase 4: actualizar task definition y servicio ECS después del push a ECR.
-2. Implementar 2.7: alarmas y presupuesto.
-3. Preparar CloudFront en Fase 5; al pasar a plan Paid, subir RDS de prod a `db.t4g.small` y 7 días de backup.
-4. Completar credenciales de Google OAuth en `my-pets-<env>-app-secrets`.
-5. Decidir si `terraform-plan` será required check o quedará informativo.
+1. Implementar 2.7: alarmas y presupuesto.
+2. Preparar CloudFront en Fase 5; al pasar a plan Paid, subir RDS de prod a `db.t4g.small` y 7 días de backup.
+3. Completar credenciales de Google OAuth en `my-pets-<env>-app-secrets`.
+4. Decidir si `terraform-plan` será required check o quedará informativo.
 
 ## Fuentes canónicas
 

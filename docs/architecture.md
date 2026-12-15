@@ -58,7 +58,7 @@ logs se retienen 30 días en CloudWatch. GitHub Actions publica las imágenes en
 | Base de datos | Contenedor PostgreSQL | RDS PostgreSQL privada | RDS PostgreSQL privada |
 | Ingress | `localhost:3000` | ALB HTTP | CloudFront HTTPS → ALB HTTP |
 | Imágenes | Build local | ECR staging | ECR prod |
-| Deploy | `make dev-api` / `make docker-dev` | PR a `develop` (Fase 4) | PR `develop → main` (Fase 4) |
+| Deploy | `make dev-api` / `make docker-dev` | Merge a `develop` (deploy ECS automático) | Merge `develop → main` con aprobación (deploy ECS automático) |
 | Secretos | `.env` local | Secrets Manager | Secrets Manager |
 | Logs | Consola / Docker | CloudWatch Logs | CloudWatch Logs |
 

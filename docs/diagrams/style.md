@@ -123,8 +123,8 @@ marcador `.diagram-design` con `profile: my-pets`. Esta tabla permite recrear el
 
 - Siete etapas: local, PR develop, merge develop, staging, PR main, merge main y prod.
 - La etapa `Merge → develop` es focal; el resto usa tinta/muted.
-- Muestra `Terraform` y `ECR` como responsabilidades separadas.
-- Las fases 4 y 5 se documentan como pendientes en los paneles inferiores.
+- Muestra `Terraform`, `ECR` y el deploy a `ECS` como responsabilidades separadas.
+- La Fase 4 se documenta como implementada y la Fase 5 como pendiente en los paneles inferiores.
 
 ### Reglas de la configuración de GitHub
 
@@ -145,5 +145,6 @@ marcador `.diagram-design` con `profile: my-pets`. Esta tabla permite recrear el
 - Fila superior: trigger → workflow `deploy-staging.yml` → ECR staging.
 - Debajo del workflow: usuario IAM `my-pets-ci` y GitHub Secrets usados para autenticar.
 - ECR muestra los dos repositorios y el tag `<sha>` común.
-- La caja punteada `Fase 4 · pendiente` indica que hoy el workflow no actualiza ECS.
+- La caja `Fase 4 · deploy ECS` muestra la actualización automática de task definitions y servicios
+  ECS con el SHA del commit.
 - Fila inferior: checks de PR (`backend.yml`, `frontend.yml`, `branch-guard.yml`).

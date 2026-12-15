@@ -103,11 +103,11 @@ table privada envía el tráfico al VPC Endpoint sin pasar por el NAT Gateway.
   procesado por NAT.
 - El endpoint es de tipo Gateway y está asociado solo a la route table privada.
 
-### 6. GitHub Actions → ECR (CI/CD actual)
+### 6. GitHub Actions → ECR y ECS (CI/CD)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/github-actions-staging-dark.png">
-  <img src="diagrams/github-actions-staging.png" alt="Flujo de GitHub Actions de staging: push a develop dispara deploy-staging.yml, que se autentica con el usuario IAM my-pets-ci y publica imágenes de API y web en ECR con tag SHA; los checks de PR corren backend, frontend y branch guard; la actualización de ECS queda para Fase 4.">
+  <img src="diagrams/github-actions-staging.png" alt="Flujo de GitHub Actions de staging: push a develop dispara deploy-staging.yml, que se autentica con el usuario IAM my-pets-ci, publica imágenes de API y web en ECR con tag SHA y actualiza task definitions y servicios ECS; los checks de PR corren backend, frontend y branch guard.">
 </picture>
 
 *Fuentes editables: [`diagrams/github-actions-staging.html`](diagrams/github-actions-staging.html) y
@@ -116,18 +116,21 @@ table privada envía el tráfico al VPC Endpoint sin pasar por el NAT Gateway.
 
 Puntos clave del workflow:
 
-- `on.push.branches: [develop]` con filtros de `paths`, más `workflow_dispatch` manual.
+- `on.push.branches: [develop]` con filtros de `paths` (incluye el script de deploy ECS), más
+  `workflow_dispatch` manual.
 - `permissions: contents: read`.
-- `concurrency` con `cancel-in-progress: true` por rama.
+- `concurrency` con `cancel-in-progress: false` por rama para no interrumpir un deployment en
+  curso.
 - Usa `apps/api/Dockerfile.aws` y `apps/web/Dockerfile.prod`.
 - Publica imágenes con tag de 7 caracteres del SHA del commit, nunca `latest` (repos
   `IMMUTABLE`).
-- **No actualiza ECS.** El despliegue automático a ECS (registrar task definition con el nuevo SHA
-  y actualizar el servicio) corresponde a la **Fase 4**; por eso el diagrama lo muestra con línea
-  punteada.
+- El job `deploy` usa `.github/scripts/deploy-ecs-service.sh` para registrar una nueva revisión de
+  task definition con la imagen del SHA, actualizar los servicios ECS y esperar a que el rollout
+  quede `COMPLETED`. Si el circuit breaker marca el deployment como `FAILED`, el workflow falla y
+  muestra los eventos del servicio.
 - En Terraform, las task definitions y servicios ECS tienen `ignore_changes` en
-  `container_definitions` y `task_definition` para que en Fase 4 el CI pueda publicar nuevas
-  revisiones sin que Terraform las revierta.
+  `container_definitions` y `task_definition` para que el CI pueda publicar nuevas revisiones sin
+  que Terraform las revierta. El `image_tag` de Terraform es el valor inicial de bootstrap.
 
 Checks de PR (antes de mergear):
 
@@ -302,8 +305,8 @@ el state remoto cifrado de Terraform.
     `iam:PassedToService = ecs-tasks.amazonaws.com`.
   - Logs: lectura de log streams/eventos en `/ecs/my-pets-*`.
   - `sts:GetCallerIdentity`.
-- Hoy se usa para el workflow de ECR; en Fase 4 se usará para actualizar task definitions y
-  servicios ECS.
+- Se usa en los workflows de deploy para publicar en ECR y actualizar task definitions y servicios
+  ECS.
 
 #### Roles de ECS (creados por `module.ecs`)
 
@@ -378,7 +381,7 @@ Además de los IDs de red y RDS, el root module expone:
   en la Fase 5.
 - **Tareas privadas sin IP pública**: todo ingreso pasa por el ALB y la salida a internet por NAT.
 - **Imágenes por SHA inmutable**: nunca `latest`; el tag `a17c624` es la imagen inicial desplegada en staging.
-- **Terraform crea la base de ECS; CI actualiza en Fase 4**: los `ignore_changes` en task
+- **Terraform crea la base de ECS; CI actualiza el deploy**: los `ignore_changes` en task
   definitions y servicios permiten que el workflow registre nuevas revisiones sin que Terraform las
   revierta.
 - **Google OAuth vacío por ahora**: `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` quedan vacíos en
@@ -386,10 +389,9 @@ Además de los IDs de red y RDS, el root module expone:
 
 ## Próximos pasos
 
-1. Revisar y aplicar 2.6 en staging (`make tf-plan-staging` → revisar → `make tf-apply-staging`).
-2. Verificar servicios ECS, ALB, logs y conexión de la API a RDS.
-3. Implementar Fase 4: deploy automático a ECS desde los workflows de GitHub Actions.
-4. Implementar 2.7: alarmas y presupuesto.
-5. Preparar prod y CloudFront en Fase 5.
+1. Recrear los entornos con Terraform cuando se vayan a usar y validar el deploy automático a ECS.
+2. Implementar 2.7: alarmas y presupuesto.
+3. Preparar CloudFront en Fase 5; al pasar a plan Paid, subir RDS de prod a `db.t4g.small` y 7 días
+   de backup.
 
 Volver al resumen de entornos: [`architecture.md`](architecture.md).
