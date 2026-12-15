@@ -47,7 +47,9 @@ func TestNewRouter_LogsAndEchoesRequestID(t *testing.T) {
 
 	require.Equal(t, http.StatusOK, w.Code)
 	require.Equal(t, "req-test-123", w.Header().Get(middleware.RequestIDHeader))
-	require.Contains(t, logs.String(), "request_id=req-test-123")
+	require.Contains(t, logs.String(), `"request_id":"req-test-123"`)
+	require.Contains(t, logs.String(), `"status":200`)
+	require.Contains(t, logs.String(), `"method":"GET"`)
 	require.NotContains(t, logs.String(), "203.0.113.10")
 	require.NotContains(t, logs.String(), "198.51.100.20")
 	require.NotContains(t, logs.String(), "192.0.2.30")

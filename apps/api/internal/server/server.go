@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log"
@@ -131,17 +132,31 @@ func serve(ctx context.Context, srv *http.Server, ln net.Listener, timeout time.
 	return nil
 }
 
+type requestLogEntry struct {
+	Timestamp string  `json:"timestamp"`
+	Level     string  `json:"level"`
+	Method    string  `json:"method"`
+	Path      string  `json:"path"`
+	Status    int     `json:"status"`
+	LatencyMs float64 `json:"latency_ms"`
+	RequestID string  `json:"request_id"`
+}
+
 func requestLogFormatter(param gin.LogFormatterParams) string {
-	requestID := middleware.RequestIDFromContext(param.Request.Context())
-	return fmt.Sprintf(
-		"[GIN] %s | %3d | %13v | %-7s %s | request_id=%s\n",
-		param.TimeStamp.Format("2006/01/02 - 15:04:05"),
-		param.StatusCode,
-		param.Latency,
-		param.Method,
-		param.Path,
-		requestID,
-	)
+	entry := requestLogEntry{
+		Timestamp: param.TimeStamp.UTC().Format(time.RFC3339Nano),
+		Level:     "info",
+		Method:    param.Method,
+		Path:      param.Path,
+		Status:    param.StatusCode,
+		LatencyMs: float64(param.Latency.Microseconds()) / 1000,
+		RequestID: middleware.RequestIDFromContext(param.Request.Context()),
+	}
+	encoded, err := json.Marshal(entry)
+	if err != nil {
+		return fmt.Sprintf(`{"level":"error","message":"failed to encode request log"}`) + "\n"
+	}
+	return string(encoded) + "\n"
 }
 
 func newRouter(cfg *config.Config, db *gorm.DB) *gin.Engine {

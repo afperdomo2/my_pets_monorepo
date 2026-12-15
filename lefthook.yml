@@ -8,7 +8,7 @@ pre-commit:
       glob: "apps/api/**/*.go"
 
     - name: format-api
-      run: test -z "$(gofmt -l apps/api)" || { echo "Ejecutá gofmt -w apps/api"; exit 1; }
+      run: sh scripts/format-go-staged.sh
       glob: "apps/api/**/*.go"
 
     - name: gitleaks
