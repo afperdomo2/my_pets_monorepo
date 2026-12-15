@@ -59,10 +59,17 @@ const todayLabel = computed(() =>
 }
 .today-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--space-6);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
   align-items: start;
 }
+
+@media (max-width: 1024px) {
+  .today-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 768px) {
   .today-view {
     padding: var(--space-5) var(--space-4);

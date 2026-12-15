@@ -9,6 +9,11 @@ import { createPetSchema, updatePetSchema } from '@/schemas/pet'
 import { estimatedBirthDate, toGrams } from '@/utils/pet'
 import { PET_SPECIES } from '@/constants/species'
 import { PET_SEX_OPTIONS } from '@/constants/petProfile'
+import {
+  PET_COLOR_PRESETS,
+  isColorSelected,
+  toggleColorValue,
+} from '@/constants/petColors'
 import { PET_SIZE_VALUES, PET_SIZE_LABELS, PET_SIZE_DESCRIPTIONS, PET_SIZE_ICONS } from '@/constants/petSize'
 import type { Pet } from '@/types/pet'
 import type { PetSize } from '@/constants/petSize'
@@ -98,6 +103,10 @@ const [emergencyContactName] = defineField('emergency_contact_name')
 const [emergencyContactPhone] = defineField('emergency_contact_phone')
 const [insuranceProvider] = defineField('insurance_provider')
 const [insurancePolicy] = defineField('insurance_policy')
+
+function toggleColor(value: string) {
+  color.value = toggleColorValue(color.value, value)
+}
 
 // Clear size when species changes away from 'dog'
 watch(() => values.species, (newSpecies) => {
@@ -436,7 +445,7 @@ function close() {
 
             <!-- Perfil ampliado -->
             <h3 class="form-section-title">Perfil</h3>
-            <div class="form-row">
+            <div class="form-row form-row--align-end">
               <div class="field">
                 <label class="field-label">Sexo</label>
                 <select v-model="sex" class="field-input field-select">
@@ -446,16 +455,42 @@ function close() {
                   </option>
                 </select>
               </div>
-              <div class="field">
-                <label class="field-label">Color</label>
-                <input v-model="color" class="field-input" placeholder="Ej. Negro y blanco" autocomplete="off" />
-              </div>
+              <label class="checkbox-field checkbox-field--boxed">
+                <input v-model="sterilized" type="checkbox" />
+                <span>Esterilizado / castrado</span>
+              </label>
             </div>
 
-            <label class="checkbox-field">
-              <input v-model="sterilized" type="checkbox" />
-              <span>Esterilizado / castrado</span>
-            </label>
+            <div class="field">
+              <label class="field-label" for="pet-color">
+                Color <span class="field-hint">(elegí uno o varios, o escribilo)</span>
+              </label>
+              <div class="color-presets" role="group" aria-label="Colores frecuentes">
+                <button
+                  v-for="preset in PET_COLOR_PRESETS"
+                  :key="preset.value"
+                  type="button"
+                  class="color-preset"
+                  :class="{ 'color-preset--active': isColorSelected(color, preset.value) }"
+                  :aria-pressed="isColorSelected(color, preset.value)"
+                  @click="toggleColor(preset.value)"
+                >
+                  <span
+                    class="color-preset__dot"
+                    :style="{ background: preset.swatch }"
+                    aria-hidden="true"
+                  />
+                  {{ preset.value }}
+                </button>
+              </div>
+              <input
+                id="pet-color"
+                v-model="color"
+                class="field-input"
+                placeholder="Ej. Negro y blanco"
+                autocomplete="off"
+              />
+            </div>
 
             <div class="form-row">
               <div class="field">
@@ -667,6 +702,61 @@ function close() {
   width: 16px;
   height: 16px;
   accent-color: var(--color-accent);
+}
+
+.form-row--align-end {
+  align-items: end;
+}
+
+.checkbox-field--boxed {
+  min-height: 42px;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.color-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.color-preset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.color-preset:hover {
+  border-color: var(--color-accent-muted);
+  color: var(--color-text-primary);
+}
+
+.color-preset--active {
+  background: var(--color-accent-light);
+  border-color: var(--color-accent-muted);
+  color: var(--color-accent-dark);
+}
+
+.color-preset__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  flex-shrink: 0;
 }
 
 textarea.field-input {

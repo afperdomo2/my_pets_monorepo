@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { IconClock } from '@tabler/icons-vue'
+import DashboardPanel from '@/components/dashboard/DashboardPanel.vue'
 import { useUpcomingAppointments } from '@/composables/useAppointments'
 import { useGetPets } from '@/composables/usePets'
 import { formatAppointmentDateTime } from '@/constants/appointment'
@@ -18,94 +19,83 @@ const petNames = computed(() => {
 </script>
 
 <template>
-  <section class="panel">
-    <div class="panel-header">
-      <h2 class="panel-title">
-        <IconClock :size="18" :stroke-width="1.75" />
-        Próximas citas
-      </h2>
-      <RouterLink to="/appointments" class="link">Ver todas</RouterLink>
-    </div>
-    <p v-if="isLoading" class="panel-state">Cargando citas…</p>
-    <p v-else-if="isError" class="panel-state panel-state--error">No se pudieron cargar las citas.</p>
-    <p v-else-if="appointments.length === 0" class="panel-state">No hay citas próximas.</p>
+  <DashboardPanel title="Próximas citas" :icon="IconClock">
+    <template #actions>
+      <RouterLink to="/appointments" class="panel-link">Ver todas</RouterLink>
+    </template>
+
+    <p v-if="isLoading" class="dash-state">Cargando citas…</p>
+    <p v-else-if="isError" class="dash-state dash-state--error">
+      No se pudieron cargar las citas.
+    </p>
+    <p v-else-if="appointments.length === 0" class="dash-state">No hay citas próximas.</p>
     <ul v-else class="appt-list">
       <li v-for="appt in appointments" :key="appt.id" class="appt-row">
-        <div>
-          <p class="appt-title">{{ appt.title }} · {{ petNames.get(appt.pet_id) ?? 'Mascota' }}</p>
-          <p class="appt-meta">
-            {{ formatAppointmentDateTime(appt.starts_at) }}
-            <template v-if="appt.clinic"> · {{ appt.clinic }}</template>
-          </p>
-        </div>
+        <p class="appt-title">{{ appt.title }} · {{ petNames.get(appt.pet_id) ?? 'Mascota' }}</p>
+        <p class="appt-meta">
+          {{ formatAppointmentDateTime(appt.starts_at) }}
+          <template v-if="appt.clinic"> · {{ appt.clinic }}</template>
+        </p>
       </li>
     </ul>
-  </section>
+  </DashboardPanel>
 </template>
 
 <style scoped>
-.panel {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-xl);
-  padding: var(--space-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  box-shadow: var(--shadow-sm);
-}
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.panel-title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-.link {
+.panel-link {
   font-size: var(--text-xs);
   font-weight: 600;
   color: var(--color-accent);
   text-decoration: none;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
 }
-.panel-state {
+
+.panel-link:hover {
+  background: var(--color-accent-light);
+  color: var(--color-accent-dark);
+}
+
+.dash-state {
   margin: 0;
+  padding: var(--space-2) 0;
   font-size: var(--text-sm);
   color: var(--color-text-tertiary);
 }
-.panel-state--error {
-  color: var(--color-error);
+
+.dash-state--error {
+  color: var(--color-danger);
 }
+
 .appt-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
 }
+
 .appt-row {
-  padding-bottom: var(--space-3);
+  padding: var(--space-3) 0;
   border-bottom: 1px solid var(--color-border-light);
 }
+
+.appt-row:first-child {
+  padding-top: 0;
+}
+
 .appt-row:last-child {
   border-bottom: none;
   padding-bottom: 0;
 }
+
 .appt-title {
   margin: 0;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text-primary);
 }
+
 .appt-meta {
   margin: 2px 0 0;
   font-size: var(--text-xs);

@@ -38,6 +38,20 @@
   --color-error-light:    #fef2f2;
   --color-error-border:   #fecaca;
 
+  /* Estados semánticos suaves (para badges y acciones) */
+  --color-success:        #2f6b4f;
+  --color-success-soft:   #f1f7f3;
+  --color-success-border: #dce9e1;
+  --color-warning:        #855a20;
+  --color-warning-soft:   #faf5e8;
+  --color-warning-border: #eee1c7;
+  --color-danger:         #a83226;
+  --color-danger-soft:    #fdf3f2;
+  --color-danger-border:  #f3d8d5;
+  --color-info:           #3f5f7a;
+  --color-info-soft:      #f1f5f8;
+  --color-info-border:    #dbe5ec;
+
   /* Sidebar */
   --sidebar-width:            260px;
   --sidebar-bg:               #FFFFFF;
@@ -163,6 +177,19 @@ img, svg {
 
 ul, ol {
   list-style: none;
+}
+
+/* ── Utilidades ───────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ── Accesibilidad ────────────────────────────────────────── */

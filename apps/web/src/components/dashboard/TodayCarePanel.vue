@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { IconCalendarEvent, IconRefresh } from '@tabler/icons-vue'
+import { IconCalendarEvent, IconCheck, IconX } from '@tabler/icons-vue'
+import DashboardPanel from '@/components/dashboard/DashboardPanel.vue'
+import ActionButton from '@/components/ui/ActionButton.vue'
+import StatusPill from '@/components/ui/StatusPill.vue'
 import {
   useTodayCare,
   useCreateCareLog,
@@ -9,6 +12,8 @@ import {
 import { todayLocalDate } from '@/composables/useMedications'
 import { getCareCategoryLabel } from '@/constants/care'
 import type { TodayTask } from '@/types/care'
+
+type PillTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info'
 
 const today = ref(todayLocalDate())
 const { data, isLoading, isError, isFetching, refetch } = useTodayCare(today)
@@ -21,10 +26,23 @@ const actionError = ref('')
 const tasks = computed<TodayTask[]>(() => {
   const list = data.value?.tasks ?? []
   return [...list].sort((a, b) => {
-    if (a.pet_name !== b.pet_name) return a.pet_name.localeCompare(b.pet_name)
-    return a.scheduled_time.localeCompare(b.scheduled_time)
+    if (a.scheduled_time !== b.scheduled_time) {
+      return a.scheduled_time.localeCompare(b.scheduled_time)
+    }
+    return a.pet_name.localeCompare(b.pet_name)
   })
 })
+
+const statusMeta: Record<string, { label: string; tone: PillTone }> = {
+  pending: { label: 'Pendiente', tone: 'neutral' },
+  done: { label: 'Hecho', tone: 'success' },
+  skipped: { label: 'Omitido', tone: 'warning' },
+  missed: { label: 'Vencido', tone: 'danger' },
+}
+
+function pillFor(status: string) {
+  return statusMeta[status] ?? { label: status, tone: 'neutral' as PillTone }
+}
 
 async function markTask(task: TodayTask, status: 'done' | 'skipped') {
   actionError.value = ''
@@ -55,240 +73,188 @@ async function undoTask(task: TodayTask) {
     busyKey.value = null
   }
 }
-
-const statusLabels: Record<string, string> = {
-  pending: 'Pendiente',
-  done: 'Hecho',
-  skipped: 'Omitido',
-  missed: 'Vencido',
-}
 </script>
 
 <template>
-  <section class="panel">
-    <div class="panel-header">
-      <h2 class="panel-title">
-        <IconCalendarEvent :size="18" :stroke-width="1.75" />
-        Rutina de hoy
-      </h2>
-      <button type="button" class="btn-refresh" :disabled="isFetching" aria-label="Actualizar" @click="refetch()">
-        <IconRefresh :size="16" :class="{ spinning: isFetching }" />
-      </button>
-    </div>
+  <DashboardPanel
+    title="Rutina de hoy"
+    :icon="IconCalendarEvent"
+    refreshable
+    :is-fetching="isFetching"
+    @refresh="refetch()"
+  >
+    <p v-if="actionError" class="dash-error" role="alert">{{ actionError }}</p>
 
-    <p v-if="actionError" class="panel-error" role="alert">{{ actionError }}</p>
-
-    <div v-if="isLoading" class="panel-state">Cargando rutina…</div>
-    <div v-else-if="isError" class="panel-state panel-state--error">
+    <div v-if="isLoading" class="dash-state">Cargando rutina…</div>
+    <div v-else-if="isError" class="dash-state dash-state--error">
       No se pudo cargar la rutina de hoy.
     </div>
-    <div v-else-if="tasks.length === 0" class="panel-state">
+    <div v-else-if="tasks.length === 0" class="dash-state">
       No hay tareas de rutina para hoy.
     </div>
 
-    <ul v-else class="task-list">
-      <li v-for="task in tasks" :key="`${task.task_id}-${task.scheduled_time}`" class="task-row">
-        <div class="task-info">
-          <span class="task-time">{{ task.scheduled_time }}</span>
-          <div>
-            <p class="task-name">{{ task.title }} · {{ task.pet_name }}</p>
-            <p class="task-detail">{{ getCareCategoryLabel(task.category) }}</p>
+    <ul v-else class="item-list">
+      <li
+        v-for="task in tasks"
+        :key="`${task.task_id}-${task.scheduled_time}`"
+        class="item-row"
+        :class="{ 'item-row--done': task.status === 'done' }"
+      >
+        <div class="item-info">
+          <span class="item-time">{{ task.scheduled_time }}</span>
+          <div class="item-text">
+            <p class="item-name">{{ task.title }} · {{ task.pet_name }}</p>
+            <div class="item-meta">
+              <span class="item-detail">{{ getCareCategoryLabel(task.category) }}</span>
+              <StatusPill :label="pillFor(task.status).label" :tone="pillFor(task.status).tone" />
+            </div>
           </div>
         </div>
-        <div class="task-actions">
-          <span class="task-status" :class="`task-status--${task.status}`">
-            {{ statusLabels[task.status] ?? task.status }}
-          </span>
+        <div class="item-actions">
           <template v-if="task.status === 'pending' || task.status === 'missed'">
-            <button
-              type="button"
-              class="btn-done"
+            <ActionButton
+              variant="subtle"
+              size="sm"
               :disabled="busyKey === `${task.task_id}-${task.scheduled_time}`"
               @click="markTask(task, 'done')"
             >
+              <IconCheck :size="14" :stroke-width="2" aria-hidden="true" />
               Hecho
-            </button>
-            <button
-              type="button"
-              class="btn-skip"
+            </ActionButton>
+            <ActionButton
+              variant="ghost"
+              size="sm"
               :disabled="busyKey === `${task.task_id}-${task.scheduled_time}`"
               @click="markTask(task, 'skipped')"
             >
+              <IconX :size="14" :stroke-width="2" aria-hidden="true" />
               Omitir
-            </button>
+            </ActionButton>
           </template>
-          <button
+          <ActionButton
             v-else
-            type="button"
-            class="btn-undo"
+            variant="ghost"
+            size="sm"
             :disabled="busyKey === `${task.task_id}-${task.scheduled_time}`"
             @click="undoTask(task)"
           >
             Deshacer
-          </button>
+          </ActionButton>
         </div>
       </li>
     </ul>
-  </section>
+  </DashboardPanel>
 </template>
 
 <style scoped>
-.panel {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-xl);
-  padding: var(--space-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  box-shadow: var(--shadow-sm);
-}
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.panel-title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+.dash-state {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-.btn-refresh {
-  border: 1px solid var(--color-border-light);
-  background: var(--color-surface);
-  color: var(--color-text-tertiary);
-  border-radius: var(--radius-md);
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-.spinning {
-  animation: spin 1s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.panel-state {
+  padding: var(--space-2) 0;
   font-size: var(--text-sm);
   color: var(--color-text-tertiary);
-  padding: var(--space-4) 0;
 }
-.panel-state--error,
-.panel-error {
-  color: var(--color-error);
-  font-size: var(--text-sm);
+
+.dash-state--error,
+.dash-error {
   margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-danger);
 }
-.task-list {
+
+.item-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
 }
-.task-row {
+
+.item-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  flex-wrap: wrap;
-  padding-bottom: var(--space-3);
+  padding: var(--space-3) 0;
   border-bottom: 1px solid var(--color-border-light);
 }
-.task-row:last-child {
+
+.item-row:first-child {
+  padding-top: 0;
+}
+
+.item-row:last-child {
   border-bottom: none;
   padding-bottom: 0;
 }
-.task-info {
+
+.item-info {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
 }
-.task-time {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--color-text-secondary);
-  background: var(--color-bg-alt);
-  border-radius: var(--radius-md);
-  padding: var(--space-1) var(--space-2);
+
+.item-time {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 52px;
-  text-align: center;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-alt);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
-.task-name {
+
+.item-text {
+  min-width: 0;
+}
+
+.item-name {
   margin: 0;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-text-primary);
+  overflow-wrap: anywhere;
 }
-.task-detail {
-  margin: 2px 0 0;
-  font-size: var(--text-xs);
-  color: var(--color-text-tertiary);
+
+.item-row--done .item-name {
+  color: var(--color-text-secondary);
 }
-.task-actions {
+
+.item-meta {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   flex-wrap: wrap;
+  margin-top: 2px;
 }
-.task-status {
+
+.item-detail {
+  margin: 0;
   font-size: var(--text-xs);
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-  background: var(--color-bg-alt);
-  color: var(--color-text-secondary);
+  color: var(--color-text-tertiary);
 }
-.task-status--done {
-  background: #dcfce7;
-  color: #166534;
+
+.item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  flex-shrink: 0;
 }
-.task-status--skipped {
-  background: #fef9c3;
-  color: #854d0e;
-}
-.task-status--missed {
-  background: #fee2e2;
-  color: #991b1b;
-}
-.task-status--pending {
-  background: #dbeafe;
-  color: #1e40af;
-}
-.btn-done,
-.btn-skip,
-.btn-undo {
-  border-radius: var(--radius-md);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  padding: var(--space-1) var(--space-3);
-  cursor: pointer;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-}
-.btn-done {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-text-inverse);
-}
-.btn-done:disabled,
-.btn-skip:disabled,
-.btn-undo:disabled {
-  opacity: 0.5;
-  cursor: default;
+
+@media (max-width: 600px) {
+  .item-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .item-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
 }
 </style>
