@@ -63,9 +63,20 @@ jobs:
       - name: Bundle size budget
         run: node scripts/check-bundle-size.mjs
 
+      - name: Servir build para Lighthouse
+        run: |
+          nohup pnpm --filter web exec vite preview --host 127.0.0.1 --port 3000 --strictPort > /tmp/vite-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/login >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/vite-preview.log
+          exit 1
+
       - name: Lighthouse CI
         uses: treosh/lighthouse-ci-action@v12
         with:
-          staticDistDir: apps/web/dist
           configPath: ./apps/web/.lighthouserc.json
           uploadArtifacts: true
