@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
-import { IconArrowLeft, IconEdit, IconTrash, IconPaw, IconVaccine, IconPill, IconStethoscope, IconFileText } from '@tabler/icons-vue'
+import { IconArrowLeft, IconEdit, IconTrash, IconPaw, IconVaccine, IconPill, IconStethoscope, IconFileText, IconScale } from '@tabler/icons-vue'
+import { getPetSexLabel } from '@/constants/petProfile'
 import { useGetPet, useDeletePet } from '@/composables/usePets'
 import PetFormModal from '@/components/pets/PetFormModal.vue'
 import ConfirmDeleteModal from '@/components/pets/ConfirmDeleteModal.vue'
@@ -79,7 +80,33 @@ const TABS = [
   { label: 'Vacunas', name: 'pet-detail-vaccines', icon: IconVaccine },
   { label: 'Desparasitación', name: 'pet-detail-deworming', icon: IconPill },
   { label: 'Exámenes', name: 'pet-detail-exams', icon: IconStethoscope },
+  { label: 'Peso', name: 'pet-detail-weight', icon: IconScale },
 ]
+
+const profileRows = computed(() => {
+  const p = pet.value
+  if (!p) return []
+  const rows: { label: string; value: string }[] = []
+  if (p.sex) rows.push({ label: 'Sexo', value: getPetSexLabel(p.sex) })
+  if (p.color) rows.push({ label: 'Color', value: p.color })
+  if (p.sterilized) rows.push({ label: 'Esterilizado', value: 'Sí' })
+  if (p.microchip_number) {
+    const date = p.microchip_date ? ` (${formatDate(p.microchip_date)})` : ''
+    rows.push({ label: 'Microchip', value: `${p.microchip_number}${date}` })
+  }
+  if (p.allergies) rows.push({ label: 'Alergias', value: p.allergies })
+  if (p.chronic_conditions) rows.push({ label: 'Condiciones', value: p.chronic_conditions })
+  const vet = [p.vet_name, p.vet_clinic, p.vet_phone].filter(Boolean).join(' · ')
+  if (vet) rows.push({ label: 'Veterinario', value: vet })
+  const emergency = [p.emergency_contact_name, p.emergency_contact_phone]
+    .filter(Boolean)
+    .join(' · ')
+  if (emergency) rows.push({ label: 'Contacto de emergencia', value: emergency })
+  const insurance = [p.insurance_provider, p.insurance_policy].filter(Boolean).join(' · ')
+  if (insurance) rows.push({ label: 'Seguro', value: insurance })
+  if (p.notes) rows.push({ label: 'Notas', value: p.notes })
+  return rows
+})
 </script>
 
 <template>
@@ -170,6 +197,17 @@ const TABS = [
               >
                 {{ lifeStageLabel(pet.life_stage) }}
               </span>
+            </div>
+
+            <!-- Ficha ampliada -->
+            <div v-if="profileRows.length > 0" class="profile-card">
+              <h2 class="profile-card-title">Ficha</h2>
+              <dl class="profile-list">
+                <div v-for="row in profileRows" :key="row.label" class="profile-row">
+                  <dt>{{ row.label }}</dt>
+                  <dd>{{ row.value }}</dd>
+                </div>
+              </dl>
             </div>
 
             <!-- Actions -->
@@ -697,5 +735,49 @@ const TABS = [
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+/* ── Ficha ampliada ──────────────────── */
+.profile-card {
+  border-top: 1px solid var(--color-border-light);
+  padding-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.profile-card-title {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-tertiary);
+}
+
+.profile-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.profile-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.profile-row dt {
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+.profile-row dd {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 </style>

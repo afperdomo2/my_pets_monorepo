@@ -8,6 +8,7 @@ import { useCreatePet, useUpdatePet } from '@/composables/usePets'
 import { createPetSchema, updatePetSchema } from '@/schemas/pet'
 import { estimatedBirthDate, toGrams } from '@/utils/pet'
 import { PET_SPECIES } from '@/constants/species'
+import { PET_SEX_OPTIONS } from '@/constants/petProfile'
 import { PET_SIZE_VALUES, PET_SIZE_LABELS, PET_SIZE_DESCRIPTIONS, PET_SIZE_ICONS } from '@/constants/petSize'
 import type { Pet } from '@/types/pet'
 import type { PetSize } from '@/constants/petSize'
@@ -60,6 +61,21 @@ const { defineField, handleSubmit, errors, resetForm, setErrors, setFieldValue, 
     birth_date_exact: false,
     weight_grams: undefined,
     size: undefined,
+    sex: undefined,
+    color: undefined,
+    sterilized: false,
+    microchip_number: undefined,
+    microchip_date: undefined,
+    allergies: undefined,
+    chronic_conditions: undefined,
+    notes: undefined,
+    vet_name: undefined,
+    vet_clinic: undefined,
+    vet_phone: undefined,
+    emergency_contact_name: undefined,
+    emergency_contact_phone: undefined,
+    insurance_provider: undefined,
+    insurance_policy: undefined,
   },
 })
 
@@ -67,6 +83,21 @@ const [name, nameAttrs] = defineField('name')
 const [species, speciesAttrs] = defineField('species')
 const [breed, breedAttrs] = defineField('breed')
 const [birthDate] = defineField('birth_date')
+const [sex] = defineField('sex')
+const [color] = defineField('color')
+const [sterilized] = defineField('sterilized')
+const [microchipNumber] = defineField('microchip_number')
+const [microchipDate] = defineField('microchip_date')
+const [allergies] = defineField('allergies')
+const [chronicConditions] = defineField('chronic_conditions')
+const [notes] = defineField('notes')
+const [vetName] = defineField('vet_name')
+const [vetClinic] = defineField('vet_clinic')
+const [vetPhone] = defineField('vet_phone')
+const [emergencyContactName] = defineField('emergency_contact_name')
+const [emergencyContactPhone] = defineField('emergency_contact_phone')
+const [insuranceProvider] = defineField('insurance_provider')
+const [insurancePolicy] = defineField('insurance_policy')
 
 // Clear size when species changes away from 'dog'
 watch(() => values.species, (newSpecies) => {
@@ -109,6 +140,21 @@ watch(
           birth_date_exact: pet.birth_date_exact,
           weight_grams: undefined,
           size: (pet.size as PetSize | undefined) ?? undefined,
+          sex: pet.sex ?? undefined,
+          color: pet.color ?? undefined,
+          sterilized: pet.sterilized ?? false,
+          microchip_number: pet.microchip_number ?? undefined,
+          microchip_date: pet.microchip_date ? pet.microchip_date.slice(0, 10) : undefined,
+          allergies: pet.allergies ?? undefined,
+          chronic_conditions: pet.chronic_conditions ?? undefined,
+          notes: pet.notes ?? undefined,
+          vet_name: pet.vet_name ?? undefined,
+          vet_clinic: pet.vet_clinic ?? undefined,
+          vet_phone: pet.vet_phone ?? undefined,
+          emergency_contact_name: pet.emergency_contact_name ?? undefined,
+          emergency_contact_phone: pet.emergency_contact_phone ?? undefined,
+          insurance_provider: pet.insurance_provider ?? undefined,
+          insurance_policy: pet.insurance_policy ?? undefined,
         },
       })
     } else {
@@ -126,6 +172,21 @@ watch(
           birth_date_exact: false,
           weight_grams: undefined,
           size: undefined,
+          sex: undefined,
+          color: undefined,
+          sterilized: false,
+          microchip_number: undefined,
+          microchip_date: undefined,
+          allergies: undefined,
+          chronic_conditions: undefined,
+          notes: undefined,
+          vet_name: undefined,
+          vet_clinic: undefined,
+          vet_phone: undefined,
+          emergency_contact_name: undefined,
+          emergency_contact_phone: undefined,
+          insurance_provider: undefined,
+          insurance_policy: undefined,
         },
       })
     }
@@ -143,7 +204,7 @@ const handleSave = handleSubmit(async (formValues) => {
       }
       await createPet.mutateAsync(payload)
     } else if (props.pet) {
-      // For edit, only send the base fields (no weight_grams / life_stage / species)
+      // For edit, only send editable fields (no weight_grams / life_stage / species)
       // Species cannot be changed after creation
       await updatePet.mutateAsync({
         id: props.pet.id,
@@ -153,6 +214,21 @@ const handleSave = handleSubmit(async (formValues) => {
           birth_date: formValues.birth_date,
           birth_date_exact: formValues.birth_date_exact,
           size: formValues.size,
+          sex: formValues.sex,
+          color: formValues.color,
+          sterilized: formValues.sterilized,
+          microchip_number: formValues.microchip_number,
+          microchip_date: formValues.microchip_date,
+          allergies: formValues.allergies,
+          chronic_conditions: formValues.chronic_conditions,
+          notes: formValues.notes,
+          vet_name: formValues.vet_name,
+          vet_clinic: formValues.vet_clinic,
+          vet_phone: formValues.vet_phone,
+          emergency_contact_name: formValues.emergency_contact_name,
+          emergency_contact_phone: formValues.emergency_contact_phone,
+          insurance_provider: formValues.insurance_provider,
+          insurance_policy: formValues.insurance_policy,
         },
       })
     }
@@ -358,6 +434,97 @@ function close() {
               </div>
             </template>
 
+            <!-- Perfil ampliado -->
+            <h3 class="form-section-title">Perfil</h3>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label">Sexo</label>
+                <select v-model="sex" class="field-input field-select">
+                  <option :value="undefined">Sin especificar</option>
+                  <option v-for="opt in PET_SEX_OPTIONS" :key="opt.value" :value="opt.value">
+                    {{ opt.label }}
+                  </option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label">Color</label>
+                <input v-model="color" class="field-input" placeholder="Ej. Negro y blanco" autocomplete="off" />
+              </div>
+            </div>
+
+            <label class="checkbox-field">
+              <input v-model="sterilized" type="checkbox" />
+              <span>Esterilizado / castrado</span>
+            </label>
+
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label">Número de microchip</label>
+                <input v-model="microchipNumber" class="field-input" placeholder="Opcional" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label class="field-label">Fecha de microchip</label>
+                <DatePicker
+                  :model-value="microchipDate ?? null"
+                  :max-date="new Date()"
+                  placeholder="Seleccionar fecha"
+                  @update:model-value="microchipDate = $event ?? undefined"
+                />
+              </div>
+            </div>
+
+            <h3 class="form-section-title">Salud</h3>
+            <div class="field">
+              <label class="field-label">Alergias <span class="field-hint">(opcional)</span></label>
+              <textarea v-model="allergies" class="field-input" rows="2" maxlength="2000" placeholder="Ej. Alérgico a la penicilina" />
+            </div>
+            <div class="field">
+              <label class="field-label">Condiciones crónicas <span class="field-hint">(opcional)</span></label>
+              <textarea v-model="chronicConditions" class="field-input" rows="2" maxlength="2000" placeholder="Ej. Displasia de cadera" />
+            </div>
+            <div class="field">
+              <label class="field-label">Notas generales <span class="field-hint">(opcional)</span></label>
+              <textarea v-model="notes" class="field-input" rows="2" maxlength="2000" placeholder="Cualquier dato relevante" />
+            </div>
+
+            <h3 class="form-section-title">Veterinario y emergencia</h3>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label">Veterinario</label>
+                <input v-model="vetName" class="field-input" placeholder="Nombre" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label class="field-label">Clínica</label>
+                <input v-model="vetClinic" class="field-input" placeholder="Clínica veterinaria" autocomplete="off" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label">Teléfono del veterinario</label>
+                <input v-model="vetPhone" class="field-input" type="tel" placeholder="Opcional" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label class="field-label">Contacto de emergencia</label>
+                <input v-model="emergencyContactName" class="field-input" placeholder="Nombre" autocomplete="off" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Teléfono de emergencia</label>
+              <input v-model="emergencyContactPhone" class="field-input" type="tel" placeholder="Opcional" autocomplete="off" />
+            </div>
+
+            <h3 class="form-section-title">Seguro</h3>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label">Aseguradora</label>
+                <input v-model="insuranceProvider" class="field-input" placeholder="Opcional" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label class="field-label">Número de póliza</label>
+                <input v-model="insurancePolicy" class="field-input" placeholder="Opcional" autocomplete="off" />
+              </div>
+            </div>
+
             <!-- Actions -->
             <div class="modal-actions">
               <button type="button" class="btn-secondary" @click="close">Cancelar</button>
@@ -400,7 +567,10 @@ function close() {
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-xl);
   width: 100%;
-  max-width: 520px;
+  max-width: 560px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 
@@ -470,6 +640,38 @@ function close() {
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-6);
+  overflow-y: auto;
+}
+
+.form-section-title {
+  margin: var(--space-2) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-light);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-tertiary);
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.checkbox-field input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-accent);
+}
+
+textarea.field-input {
+  resize: vertical;
+  min-height: 60px;
 }
 
 .form-row {

@@ -2371,6 +2371,158 @@
                 }
             }
         },
+        "/api/v1/pets/{id}/weights": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Devuelve las mediciones de peso de una mascota ordenadas cronológicamente.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "weights"
+                ],
+                "summary": "Listar historial de peso de una mascota",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la mascota",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: []WeightEntry",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "id inválido",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "autenticación requerida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "mascota no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "mensaje de error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Registra una medición de peso y actualiza el peso actual de la mascota.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "weights"
+                ],
+                "summary": "Registrar una medición de peso",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la mascota",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Datos de la medición",
+                        "name": "weight",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/weight.CreatePayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "data: WeightEntry",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "error de validación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "autenticación requerida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "mascota no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "mensaje de error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/reports/coverage": {
             "get": {
                 "security": [
@@ -3332,6 +3484,151 @@
                 }
             }
         },
+        "/api/v1/weights/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Actualiza una medición de peso existente.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "weights"
+                ],
+                "summary": "Actualizar una medición de peso",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la medición",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Datos de la medición",
+                        "name": "weight",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/weight.UpdatePayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: WeightEntry",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "error de validación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "autenticación requerida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "medición no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "mensaje de error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Elimina una medición de peso y recalcula el peso actual de la mascota.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "weights"
+                ],
+                "summary": "Eliminar una medición de peso",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la medición",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "mensaje de confirmación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "autenticación requerida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "medición no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "mensaje de error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/health": {
             "get": {
                 "description": "Endpoint de verificación de salud (liveness) del servicio.",
@@ -3697,6 +3994,10 @@
                 "species"
             ],
             "properties": {
+                "allergies": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
                 "birth_date": {
                     "type": "string"
                 },
@@ -3707,13 +4008,57 @@
                     "type": "string",
                     "maxLength": 100
                 },
+                "chronic_conditions": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "color": {
+                    "type": "string",
+                    "maxLength": 50
+                },
+                "emergency_contact_name": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "emergency_contact_phone": {
+                    "type": "string",
+                    "maxLength": 30
+                },
+                "insurance_policy": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "insurance_provider": {
+                    "type": "string",
+                    "maxLength": 100
+                },
                 "life_stage": {
                     "type": "string"
+                },
+                "microchip_date": {
+                    "type": "string"
+                },
+                "microchip_number": {
+                    "type": "string",
+                    "maxLength": 50
                 },
                 "name": {
                     "type": "string",
                     "maxLength": 100,
                     "minLength": 1
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "sex": {
+                    "description": "Perfil ampliado (opcional)",
+                    "type": "string",
+                    "enum": [
+                        "male",
+                        "female",
+                        "unknown"
+                    ]
                 },
                 "size": {
                     "type": "string"
@@ -3729,8 +4074,24 @@
                         "other"
                     ]
                 },
+                "sterilized": {
+                    "type": "boolean"
+                },
+                "vet_clinic": {
+                    "type": "string",
+                    "maxLength": 150
+                },
+                "vet_name": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "vet_phone": {
+                    "type": "string",
+                    "maxLength": 30
+                },
                 "weight_grams": {
                     "type": "integer",
+                    "maximum": 500000,
                     "minimum": 1
                 }
             }
@@ -3742,6 +4103,10 @@
                 "name"
             ],
             "properties": {
+                "allergies": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
                 "birth_date": {
                     "type": "string"
                 },
@@ -3752,13 +4117,72 @@
                     "type": "string",
                     "maxLength": 100
                 },
+                "chronic_conditions": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "color": {
+                    "type": "string",
+                    "maxLength": 50
+                },
+                "emergency_contact_name": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "emergency_contact_phone": {
+                    "type": "string",
+                    "maxLength": 30
+                },
+                "insurance_policy": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "insurance_provider": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "microchip_date": {
+                    "type": "string"
+                },
+                "microchip_number": {
+                    "type": "string",
+                    "maxLength": 50
+                },
                 "name": {
                     "type": "string",
                     "maxLength": 100,
                     "minLength": 1
                 },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "sex": {
+                    "description": "Perfil ampliado (opcional)",
+                    "type": "string",
+                    "enum": [
+                        "male",
+                        "female",
+                        "unknown"
+                    ]
+                },
                 "size": {
                     "type": "string"
+                },
+                "sterilized": {
+                    "type": "boolean"
+                },
+                "vet_clinic": {
+                    "type": "string",
+                    "maxLength": 150
+                },
+                "vet_name": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "vet_phone": {
+                    "type": "string",
+                    "maxLength": 30
                 }
             }
         },
@@ -3861,6 +4285,48 @@
                 "notes": {
                     "type": "string",
                     "maxLength": 1000
+                }
+            }
+        },
+        "weight.CreatePayload": {
+            "type": "object",
+            "required": [
+                "measured_at",
+                "weight_grams"
+            ],
+            "properties": {
+                "measured_at": {
+                    "type": "string"
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 500
+                },
+                "weight_grams": {
+                    "type": "integer",
+                    "maximum": 500000,
+                    "minimum": 1
+                }
+            }
+        },
+        "weight.UpdatePayload": {
+            "type": "object",
+            "required": [
+                "measured_at",
+                "weight_grams"
+            ],
+            "properties": {
+                "measured_at": {
+                    "type": "string"
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 500
+                },
+                "weight_grams": {
+                    "type": "integer",
+                    "maximum": 500000,
+                    "minimum": 1
                 }
             }
         }

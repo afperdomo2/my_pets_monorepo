@@ -15,8 +15,26 @@ type Pet struct {
 	WeightGrams    *int      `json:"weight_grams"     gorm:"default:null"`
 	LifeStage      *string   `json:"life_stage"       gorm:"type:varchar(20);default:null"`
 	Size           *string   `json:"size"             gorm:"type:varchar(20);default:null"`
-	CreatedAt      time.Time `json:"created_at" gorm:"type:timestamptz;not null;default:now()"`
-	UpdatedAt      time.Time `json:"updated_at" gorm:"type:timestamptz;not null;default:now()"`
+
+	// Perfil ampliado (todos opcionales para mantener compatibilidad)
+	Sex                   *string    `json:"sex"                     gorm:"type:varchar(10);default:null"`
+	Color                 *string    `json:"color"                   gorm:"type:varchar(50);default:null"`
+	Sterilized            bool       `json:"sterilized"              gorm:"not null;default:false"`
+	MicrochipNumber       *string    `json:"microchip_number"        gorm:"type:varchar(50);default:null;index"`
+	MicrochipDate         *time.Time `json:"microchip_date"          gorm:"type:date;default:null"`
+	Allergies             *string    `json:"allergies"               gorm:"type:text;default:null"`
+	ChronicConditions     *string    `json:"chronic_conditions"      gorm:"type:text;default:null"`
+	Notes                 *string    `json:"notes"                   gorm:"type:text;default:null"`
+	VetName               *string    `json:"vet_name"                gorm:"type:varchar(100);default:null"`
+	VetClinic             *string    `json:"vet_clinic"              gorm:"type:varchar(150);default:null"`
+	VetPhone              *string    `json:"vet_phone"               gorm:"type:varchar(30);default:null"`
+	EmergencyContactName  *string    `json:"emergency_contact_name"  gorm:"type:varchar(100);default:null"`
+	EmergencyContactPhone *string    `json:"emergency_contact_phone" gorm:"type:varchar(30);default:null"`
+	InsuranceProvider     *string    `json:"insurance_provider"      gorm:"type:varchar(100);default:null"`
+	InsurancePolicy       *string    `json:"insurance_policy"        gorm:"type:varchar(100);default:null"`
+
+	CreatedAt time.Time `json:"created_at" gorm:"type:timestamptz;not null;default:now()"`
+	UpdatedAt time.Time `json:"updated_at" gorm:"type:timestamptz;not null;default:now()"`
 
 	// Relaciones
 	Exams []Exam `json:"exams" gorm:"foreignKey:PetID"`

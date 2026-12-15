@@ -239,6 +239,9 @@ definitions:
     type: object
   pet.CreatePetPayload:
     properties:
+      allergies:
+        maxLength: 2000
+        type: string
       birth_date:
         type: string
       birth_date_exact:
@@ -246,11 +249,44 @@ definitions:
       breed:
         maxLength: 100
         type: string
+      chronic_conditions:
+        maxLength: 2000
+        type: string
+      color:
+        maxLength: 50
+        type: string
+      emergency_contact_name:
+        maxLength: 100
+        type: string
+      emergency_contact_phone:
+        maxLength: 30
+        type: string
+      insurance_policy:
+        maxLength: 100
+        type: string
+      insurance_provider:
+        maxLength: 100
+        type: string
       life_stage:
+        type: string
+      microchip_date:
+        type: string
+      microchip_number:
+        maxLength: 50
         type: string
       name:
         maxLength: 100
         minLength: 1
+        type: string
+      notes:
+        maxLength: 2000
+        type: string
+      sex:
+        description: Perfil ampliado (opcional)
+        enum:
+        - male
+        - female
+        - unknown
         type: string
       size:
         type: string
@@ -263,7 +299,19 @@ definitions:
         - fish
         - other
         type: string
+      sterilized:
+        type: boolean
+      vet_clinic:
+        maxLength: 150
+        type: string
+      vet_name:
+        maxLength: 100
+        type: string
+      vet_phone:
+        maxLength: 30
+        type: string
       weight_grams:
+        maximum: 500000
         minimum: 1
         type: integer
     required:
@@ -273,6 +321,9 @@ definitions:
     type: object
   pet.UpdatePetPayload:
     properties:
+      allergies:
+        maxLength: 2000
+        type: string
       birth_date:
         type: string
       birth_date_exact:
@@ -280,11 +331,55 @@ definitions:
       breed:
         maxLength: 100
         type: string
+      chronic_conditions:
+        maxLength: 2000
+        type: string
+      color:
+        maxLength: 50
+        type: string
+      emergency_contact_name:
+        maxLength: 100
+        type: string
+      emergency_contact_phone:
+        maxLength: 30
+        type: string
+      insurance_policy:
+        maxLength: 100
+        type: string
+      insurance_provider:
+        maxLength: 100
+        type: string
+      microchip_date:
+        type: string
+      microchip_number:
+        maxLength: 50
+        type: string
       name:
         maxLength: 100
         minLength: 1
         type: string
+      notes:
+        maxLength: 2000
+        type: string
+      sex:
+        description: Perfil ampliado (opcional)
+        enum:
+        - male
+        - female
+        - unknown
+        type: string
       size:
+        type: string
+      sterilized:
+        type: boolean
+      vet_clinic:
+        maxLength: 150
+        type: string
+      vet_name:
+        maxLength: 100
+        type: string
+      vet_phone:
+        maxLength: 30
         type: string
     required:
     - birth_date
@@ -361,6 +456,36 @@ definitions:
       notes:
         maxLength: 1000
         type: string
+    type: object
+  weight.CreatePayload:
+    properties:
+      measured_at:
+        type: string
+      notes:
+        maxLength: 500
+        type: string
+      weight_grams:
+        maximum: 500000
+        minimum: 1
+        type: integer
+    required:
+    - measured_at
+    - weight_grams
+    type: object
+  weight.UpdatePayload:
+    properties:
+      measured_at:
+        type: string
+      notes:
+        maxLength: 500
+        type: string
+      weight_grams:
+        maximum: 500000
+        minimum: 1
+        type: integer
+    required:
+    - measured_at
+    - weight_grams
     type: object
 host: localhost:8080
 info:
@@ -1928,6 +2053,106 @@ paths:
       summary: Actualizar una mascota (debe pertenecer al usuario autenticado)
       tags:
       - pets
+  /api/v1/pets/{id}/weights:
+    get:
+      description: Devuelve las mediciones de peso de una mascota ordenadas cronológicamente.
+      parameters:
+      - description: ID de la mascota
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: []WeightEntry'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: id inválido
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: mascota no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: mensaje de error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Listar historial de peso de una mascota
+      tags:
+      - weights
+    post:
+      consumes:
+      - application/json
+      description: Registra una medición de peso y actualiza el peso actual de la
+        mascota.
+      parameters:
+      - description: ID de la mascota
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Datos de la medición
+        in: body
+        name: weight
+        required: true
+        schema:
+          $ref: '#/definitions/weight.CreatePayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 'data: WeightEntry'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: mascota no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: mensaje de error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Registrar una medición de peso
+      tags:
+      - weights
   /api/v1/reports/coverage:
     get:
       description: Calcula la cobertura del esquema obligatorio de vacunas y desparasitaciones
@@ -2560,6 +2785,100 @@ paths:
       summary: Listar aplicaciones de un registro de salud
       tags:
       - vaccine-applications
+  /api/v1/weights/{id}:
+    delete:
+      description: Elimina una medición de peso y recalcula el peso actual de la mascota.
+      parameters:
+      - description: ID de la medición
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: mensaje de confirmación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: medición no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: mensaje de error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Eliminar una medición de peso
+      tags:
+      - weights
+    put:
+      consumes:
+      - application/json
+      description: Actualiza una medición de peso existente.
+      parameters:
+      - description: ID de la medición
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Datos de la medición
+        in: body
+        name: weight
+        required: true
+        schema:
+          $ref: '#/definitions/weight.UpdatePayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: WeightEntry'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: medición no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: mensaje de error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Actualizar una medición de peso
+      tags:
+      - weights
   /health:
     get:
       description: Endpoint de verificación de salud (liveness) del servicio.

@@ -51,26 +51,76 @@ func (r *gormRepo) GetByID(ctx context.Context, id, userID string) (models.Pet, 
 	return p, nil
 }
 
+// parseOptionalDate convierte una fecha opcional "YYYY-MM-DD" en *time.Time.
+func parseOptionalDate(value *string) (*time.Time, error) {
+	if value == nil || *value == "" {
+		return nil, nil
+	}
+	parsed, err := time.Parse("2006-01-02", *value)
+	if err != nil {
+		return nil, err
+	}
+	return &parsed, nil
+}
+
 func (r *gormRepo) Create(ctx context.Context, userID string, payload CreatePetPayload) (models.Pet, error) {
 	birthDate, err := time.Parse("2006-01-02", payload.BirthDate)
 	if err != nil {
 		return models.Pet{}, fmt.Errorf("pet.Create: invalid birth_date format: %w", err)
 	}
-
-	p := models.Pet{
-		UserID:         userID,
-		Name:           payload.Name,
-		Species:        payload.Species,
-		Breed:          payload.Breed,
-		BirthDate:      birthDate,
-		BirthDateExact: payload.BirthDateExact,
-		WeightGrams:    payload.WeightGrams,
-		LifeStage:      payload.LifeStage,
-		Size:           payload.Size,
+	microchipDate, err := parseOptionalDate(payload.MicrochipDate)
+	if err != nil {
+		return models.Pet{}, fmt.Errorf("pet.Create: invalid microchip_date format: %w", err)
 	}
 
-	if result := r.db.WithContext(ctx).Create(&p); result.Error != nil {
-		return models.Pet{}, fmt.Errorf("pet.Create: %w", result.Error)
+	p := models.Pet{
+		UserID:                userID,
+		Name:                  payload.Name,
+		Species:               payload.Species,
+		Breed:                 payload.Breed,
+		BirthDate:             birthDate,
+		BirthDateExact:        payload.BirthDateExact,
+		WeightGrams:           payload.WeightGrams,
+		LifeStage:             payload.LifeStage,
+		Size:                  payload.Size,
+		Sex:                   payload.Sex,
+		Color:                 payload.Color,
+		Sterilized:            payload.Sterilized,
+		MicrochipNumber:       payload.MicrochipNumber,
+		MicrochipDate:         microchipDate,
+		Allergies:             payload.Allergies,
+		ChronicConditions:     payload.ChronicConditions,
+		Notes:                 payload.Notes,
+		VetName:               payload.VetName,
+		VetClinic:             payload.VetClinic,
+		VetPhone:              payload.VetPhone,
+		EmergencyContactName:  payload.EmergencyContactName,
+		EmergencyContactPhone: payload.EmergencyContactPhone,
+		InsuranceProvider:     payload.InsuranceProvider,
+		InsurancePolicy:       payload.InsurancePolicy,
+	}
+
+	if err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if result := tx.Create(&p); result.Error != nil {
+			return fmt.Errorf("pet.Create: %w", result.Error)
+		}
+		// Si se registra peso inicial, crear la primera medición del historial.
+		if p.WeightGrams != nil && *p.WeightGrams > 0 {
+			now := time.Now().UTC()
+			measuredAt := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
+			entry := models.WeightEntry{
+				PetID:       p.ID,
+				UserID:      userID,
+				WeightGrams: *p.WeightGrams,
+				MeasuredAt:  measuredAt,
+			}
+			if result := tx.Create(&entry); result.Error != nil {
+				return fmt.Errorf("pet.Create weight entry: %w", result.Error)
+			}
+		}
+		return nil
+	}); err != nil {
+		return models.Pet{}, err
 	}
 	return p, nil
 }
@@ -89,6 +139,10 @@ func (r *gormRepo) Update(ctx context.Context, id, userID string, payload Update
 	if err != nil {
 		return models.Pet{}, fmt.Errorf("pet.Update: invalid birth_date format: %w", err)
 	}
+	microchipDate, err := parseOptionalDate(payload.MicrochipDate)
+	if err != nil {
+		return models.Pet{}, fmt.Errorf("pet.Update: invalid microchip_date format: %w", err)
+	}
 
 	p.Name = payload.Name
 	p.Breed = payload.Breed
@@ -98,6 +152,21 @@ func (r *gormRepo) Update(ctx context.Context, id, userID string, payload Update
 	p.LifeStage = payload.LifeStage // recalculated by handler for dogs; nil for other species
 	// WeightGrams is intentionally not updated here.
 	// Species is intentionally not updated here — it cannot be changed after creation.
+	p.Sex = payload.Sex
+	p.Color = payload.Color
+	p.Sterilized = payload.Sterilized
+	p.MicrochipNumber = payload.MicrochipNumber
+	p.MicrochipDate = microchipDate
+	p.Allergies = payload.Allergies
+	p.ChronicConditions = payload.ChronicConditions
+	p.Notes = payload.Notes
+	p.VetName = payload.VetName
+	p.VetClinic = payload.VetClinic
+	p.VetPhone = payload.VetPhone
+	p.EmergencyContactName = payload.EmergencyContactName
+	p.EmergencyContactPhone = payload.EmergencyContactPhone
+	p.InsuranceProvider = payload.InsuranceProvider
+	p.InsurancePolicy = payload.InsurancePolicy
 
 	if result := r.db.WithContext(ctx).Save(&p); result.Error != nil {
 		return models.Pet{}, fmt.Errorf("pet.Update: %w", result.Error)
@@ -139,6 +208,11 @@ func (r *gormRepo) Delete(ctx context.Context, id, userID string) error {
 		if err := tx.Where("pet_id = ?", id).
 			Delete(&models.HealthRecord{}).Error; err != nil {
 			return fmt.Errorf("pet.Delete health_records: %w", err)
+		}
+
+		if err := tx.Where("pet_id = ?", id).
+			Delete(&models.WeightEntry{}).Error; err != nil {
+			return fmt.Errorf("pet.Delete weight_entries: %w", err)
 		}
 
 		result := tx.Where("id = ? AND user_id = ?", id, userID).

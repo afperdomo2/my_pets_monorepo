@@ -19,6 +19,7 @@ import (
 	domainSetup "github.com/my-pets/api/internal/domain/setup"
 	domainUser "github.com/my-pets/api/internal/domain/user"
 	"github.com/my-pets/api/internal/domain/vaccine_application"
+	"github.com/my-pets/api/internal/domain/weight"
 	"github.com/my-pets/api/internal/middleware"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
@@ -111,6 +112,11 @@ func Run(cfg *config.Config, db *gorm.DB) {
 		reportRepo := report.NewGormRepo(db)
 		reportHandler := report.NewHandler(reportRepo)
 		report.RegisterRoutes(protected, reportHandler)
+
+		// Weight domain (historial de peso por mascota)
+		weightRepo := weight.NewGormRepo(db)
+		weightHandler := weight.NewHandler(weightRepo)
+		weight.RegisterRoutes(protected, weightHandler)
 	}
 
 	log.Printf("Server running on :%s", cfg.Port)
