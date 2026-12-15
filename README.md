@@ -22,6 +22,32 @@
 
 ---
 
+## 📸 Capturas
+
+Vistas principales de la aplicación en local (datos de prueba, tema claro).
+
+| Login | Inicio |
+|---|---|
+| <img src="docs/screenshots/login.webp" alt="Pantalla de inicio de sesión con el panel de marca de My Pets"> | <img src="docs/screenshots/inicio.webp" alt="Dashboard con mascotas registradas, tareas pendientes y próximas tareas de salud"> |
+| Acceso con correo o Google. | Resumen de mascotas, salud y tareas pendientes. |
+
+| Mascotas | Vacunas |
+|---|---|
+| <img src="docs/screenshots/mascotas.webp" alt="Listado de mascotas en tarjetas con búsqueda y límite de mascotas"> | <img src="docs/screenshots/vacunas.webp" alt="Vacunas: próximas aplicaciones e historial de vacunación"> |
+| Registro de mascotas con búsqueda y edición. | Próximas aplicaciones e historial de vacunación. |
+
+| Detalle de mascota · Vacunas | Detalle de mascota · Exámenes |
+|---|---|
+| <img src="docs/screenshots/mascota-vacunas.webp" alt="Detalle de la mascota Nala en la pestaña de vacunas con su carnet de vacunación"> | <img src="docs/screenshots/mascota-examenes.webp" alt="Detalle de la mascota Nala en la pestaña de exámenes con su historial"> |
+| Carnet de vacunación y datos de la mascota. | Historial de exámenes con estados programado y completado. |
+
+| Guía de salud | Usuarios |
+|---|---|
+| <img src="docs/screenshots/guia-salud.webp" alt="Guía de salud con el catálogo de vacunas, frecuencias y especies"> | <img src="docs/screenshots/usuarios.webp" alt="Gestión de usuarios con roles, mascotas asignadas y acceso"> |
+| Catálogo de esquemas preventivos por especie. | Gestión de accesos, roles y límite de mascotas. |
+
+---
+
 ## 📁 Estructura
 
 ```
@@ -32,7 +58,7 @@ my_pets_monorepo/
 │   │   ├── internal/        # Config, dominios, middleware, server
 │   │   └── docs/            # Swagger generado
 │   └── web/                 # Frontend — Vue 3 + Vite 7 + TS
-├── .github/workflows/       # CI, branch guard y deploy a ECR
+├── .github/workflows/       # CI, deploy a ECR y Terraform
 ├── .github/ISSUE_TEMPLATE/  # Plantillas de bug y propuesta
 ├── CONTRIBUTING.md          # Guía de contribución
 ├── RUNBOOK.md               # Operación, deploy e incidentes
@@ -40,6 +66,7 @@ my_pets_monorepo/
 │   ├── api/                 # Comandos, convenciones y testing backend
 │   ├── web/                 # Comandos, convenciones y pitfalls frontend
 │   ├── diagrams/            # Arquitectura y flujo de ramas (HTML + PNG)
+│   ├── screenshots/         # Capturas de la app para el README
 │   ├── github/              # Flujo de ramas, checks y plantillas
 │   ├── adr/                 # Decisiones de arquitectura y proceso
 │   ├── architecture.md      # Arquitectura detallada
@@ -75,15 +102,15 @@ my_pets_monorepo/
 ## 🧭 Arquitectura
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.png">
-  <img src="docs/diagrams/architecture.png" alt="Arquitectura de producción: usuario → CloudFront → ALB → ECS Fargate (web y api) → RDS PostgreSQL; GitHub Actions publica imágenes en ECR.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-prod-detail-dark.png">
+  <img src="docs/diagrams/architecture-prod-detail.png" alt="Detalle de producción: usuario → CloudFront HTTPS → ALB HTTP origin en subred pública con NAT Gateway; subred privada con ECS Fargate web/api (2 tareas cada uno) y RDS PostgreSQL; Internet Gateway, VPC Endpoint S3, ECR, Secrets Manager, CloudWatch Logs, roles IAM de ECS y GitHub Actions publicando imágenes en ECR.">
 </picture>
 
-En **prod**, CloudFront entrega HTTPS sin dominio propio y reenvía al ALB; el ALB enruta `/` a ECS web y `/api/*` a ECS api. La API habla con RDS PostgreSQL en subred privada. GitHub Actions publica las imágenes en ECR.
+En **prod**, CloudFront entrega HTTPS sin dominio propio y reenvía por HTTP al ALB; el ALB enruta `/` a ECS web y `/api/*` a ECS api. La API habla con RDS PostgreSQL en subred privada, ECS sale a internet por NAT Gateway, usa Secrets Manager para sus secretos, escribe logs en CloudWatch y el tráfico a S3 usa un Gateway Endpoint. GitHub Actions publica las imágenes en ECR.
 
-En **local** con `pnpm dev`, Vite sirve la SPA en `:3000` y hace proxy de `/api/*` a la API en `:8080`; con `make docker-dev`, el stack completo se levanta en Docker Compose. En **staging** se usa la misma topología que prod pero con ALB HTTP, sin CloudFront.
+En **local** con `pnpm dev`, Vite sirve la SPA en `:3000` y hace proxy de `/api/*` a la API en `:8080`; con `make docker-dev`, el stack completo se levanta en Docker Compose. En **staging** se usa la misma topología que prod pero con ALB HTTP directo, sin CloudFront.
 
-Los diagramas de los tres entornos están en [`docs/architecture.md`](docs/architecture.md). La fuente editable de prod es [`docs/diagrams/architecture.html`](docs/diagrams/architecture.html).
+Los diagramas de los tres entornos están en [`docs/architecture.md`](docs/architecture.md). La fuente editable del diagrama detallado de prod es [`docs/diagrams/architecture-prod-detail.html`](docs/diagrams/architecture-prod-detail.html). El detalle de recursos y flujos de staging está en [`docs/architecture-staging.md`](docs/architecture-staging.md). El ciclo completo de despliegue, Terraform, GitHub Environments y secrets/variables está en [`docs/deploy.md`](docs/deploy.md).
 
 ---
 
@@ -348,14 +375,19 @@ protección: [`docs/github/workflows.md`](docs/github/workflows.md).
 | [`branch-guard.yml`](.github/workflows/branch-guard.yml) | PR a `main` | siempre |
 | [`deploy-staging.yml`](.github/workflows/deploy-staging.yml) | Push a `develop` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow |
 | [`deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Push a `main` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow |
+| [`terraform-plan.yml`](.github/workflows/terraform-plan.yml) | PR a `develop`/`main` o manual | `infra/terraform/**`, workflows de Terraform |
+| [`terraform-staging.yml`](.github/workflows/terraform-staging.yml) | Push a `develop` o manual | `infra/terraform/**`, workflow |
+| [`terraform-prod.yml`](.github/workflows/terraform-prod.yml) | Push a `main` o manual | `infra/terraform/**`, workflow |
 
 - Backend: `go vet` + `go test` (handler + unit, sin Docker).
 - Frontend: `pnpm install` → `lint` → `type-check` → `build`.
 - Branch guard: un PR a `main` solo puede venir de `develop`.
 - Dependabot: **solo alertas de seguridad**. No abre PRs ni ramas; las correcciones se hacen a mano
   en una rama normal. Ver `Security → Dependabot alerts`.
-- Deploy: por ahora solo build y push de imágenes a ECR (`develop` → staging, `main` → prod); el
-  despliegue en ECS se implementa en la siguiente fase.
+- Deploy: build y push de imágenes a ECR (`develop` → staging, `main` → prod); el despliegue en
+  ECS se implementa en la siguiente fase.
+- Terraform: plan en PR; apply de staging al mergear a `develop`; apply de prod con aprobación del
+  environment `production`. El flujo completo está en [`docs/deploy.md`](docs/deploy.md).
 - Los repo tests con Docker solo se ejecutan localmente bajo pedido.
 
 ---
@@ -388,6 +420,7 @@ Config: [`lefthook.yml`](lefthook.yml)
 | [`docs/web/conventions.md`](docs/web/conventions.md) | Convenciones Vue/TS |
 | [`docs/web/pitfalls.md`](docs/web/pitfalls.md) | Pitfalls del frontend |
 | [`docs/architecture.md`](docs/architecture.md) | Arquitectura por entorno (local, staging, prod) |
+| [`docs/deploy.md`](docs/deploy.md) | Pipeline completo: local, PR, workflows, Terraform, environments y despliegue |
 | [`infra/terraform/README.md`](infra/terraform/README.md) | Terraform, state remoto y comandos |
 | [`infra/terraform/environments/staging/README.md`](infra/terraform/environments/staging/README.md) | Variables, state y comandos de staging |
 | [`infra/terraform/environments/prod/README.md`](infra/terraform/environments/prod/README.md) | Variables, state y comandos de prod |

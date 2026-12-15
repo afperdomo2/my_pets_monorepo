@@ -2,13 +2,13 @@
 
 Entorno de producción de My Pets. Se despliega desde `main` con promoción desde `develop`.
 
-> **Alcance actual (2.3):** provider, backend remoto, tags y los repos ECR `my-pets-prod-api` y
-> `my-pets-prod-web`. El diagrama muestra la arquitectura objetivo; red, RDS, ECS y ALB se agregan en
-> las subfases 2.4–2.6 y CloudFront en la Fase 5.
+> **Alcance actual (2.6):** provider, backend remoto, tags, ECR, red, RDS PostgreSQL 16 con su
+> secreto `DATABASE_URL`, ALB HTTP, cluster ECS Fargate (api + web), secretos de aplicación y
+> CloudWatch Logs. La observabilidad, CloudFront y el endurecimiento se agregan en 2.7 y la Fase 5.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../../../docs/diagrams/architecture-dark.png">
-  <img src="../../../../docs/diagrams/architecture.png" alt="Prod: usuario → CloudFront HTTPS → ALB → ECS Fargate (web y api) → RDS PostgreSQL; GitHub Actions publica imágenes en ECR.">
+  <source media="(prefers-color-scheme: dark)" srcset="../../../../docs/diagrams/architecture-prod-detail-dark.png">
+  <img src="../../../../docs/diagrams/architecture-prod-detail.png" alt="Detalle de prod: usuario → CloudFront HTTPS → ALB HTTP origin en subred pública con NAT Gateway; subred privada con ECS Fargate web/api (2 tareas cada uno) y RDS PostgreSQL; Internet Gateway, VPC Endpoint S3, ECR, Secrets Manager, CloudWatch Logs, roles IAM de ECS y GitHub Actions publicando imágenes en ECR.">
 </picture>
 
 Más entornos y la comparación completa: [`docs/architecture.md`](../../../../docs/architecture.md).
@@ -30,6 +30,66 @@ cd infra/terraform/bootstrap/state
 cp terraform.tfvars.example terraform.tfvars
 terraform init && terraform apply
 ```
+
+## Red
+
+| Recurso | Valor |
+|---|---|
+| VPC | `10.30.0.0/16` (`my-pets-prod-vpc`) |
+| Zonas | `us-east-2a`, `us-east-2b` |
+| Subredes públicas | `10.30.0.0/24`, `10.30.1.0/24` |
+| Subredes privadas | `10.30.10.0/24`, `10.30.11.0/24` |
+| NAT Gateway | 1 en subred pública, con Elastic IP |
+| S3 Gateway Endpoint | Adjunto a la route table privada |
+| Security groups | `alb`, `ecs`, `rds` |
+
+Reglas principales:
+
+- `alb`: TCP 80 desde `0.0.0.0/0`; salida TCP 80/8080 hacia `ecs`.
+- `ecs`: entrada TCP 80/8080 desde `alb`; salida TCP 443 a internet (vía NAT), TCP 5432 hacia
+  `rds` y DNS TCP/UDP 53.
+- `rds`: entrada TCP 5432 desde `ecs`; sin salida.
+
+## Base de datos
+
+| Recurso | Valor |
+|---|---|
+| Motor | PostgreSQL 16 |
+| Identifier | `my-pets-prod-postgres` |
+| Instancia | `db.t4g.small` |
+| Almacenamiento | 20 GB gp3 cifrado |
+| Red | 2 subredes privadas + SG `rds` (solo ECS :5432) |
+| Base de datos | `my_pets` |
+| Backup retention | 7 días |
+| `deletion_protection` | `true` |
+| `skip_final_snapshot` | `false` (snapshot final `my-pets-prod-final`) |
+| Secreto | `my-pets-prod-database-url` en Secrets Manager (`DATABASE_URL` con `sslmode=require`) |
+
+La contraseña maestra se genera con `random_password` y no se escribe en `tfvars`; el secreto se
+consume desde ECS. El valor queda en el state remoto cifrado; tratalo como sensible.
+
+## Cómputo y ALB
+
+| Recurso | Valor |
+|---|---|
+| ALB | HTTP :80 en subredes públicas; `/` → web, `/api/*` → api |
+| Cluster ECS | `my-pets-prod` |
+| Servicios ECS | `my-pets-prod-api` y `my-pets-prod-web` |
+| Plataforma | Fargate en subredes privadas, sin IP pública |
+| Imagen inicial | tag `a17c624` (API y web) |
+| CPU/memoria | `512` / `1024` MB por tarea |
+| `desired_count` | `2` tareas por servicio |
+| Task role / Execution role | `my-pets-prod-ecs-task` / `my-pets-prod-ecs-execution` |
+| Log groups | `/ecs/my-pets-prod-api` y `/ecs/my-pets-prod-web` (30 días) |
+| Secreto de app | `my-pets-prod-app-secrets` con `JWT_SECRET`, `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` |
+
+`GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` se crean vacíos; se pueden completar más adelante en
+Secrets Manager. El `JWT_SECRET` se genera automáticamente. Las task definitions usan imágenes por
+tag SHA inmutable, nunca `latest`. La URL de `APP_URL`/`FRONTEND_URL` pasará a CloudFront en la
+Fase 5.
+
+Los servicios ECS se crean con Terraform en esta subfase; la actualización automática al mergear a
+`main` se implementa en la Fase 4.
 
 ## Variables
 
@@ -83,8 +143,8 @@ terraform plan -destroy
 terraform destroy
 ```
 
-A partir de 2.5, RDS tendrá `deletion_protection = true` y snapshot final; para destruir habrá que
-desactivar la protección primero. CloudFront se agrega en la Fase 5.
+RDS tiene `deletion_protection = true` y snapshot final; para destruir habrá que desactivar la
+protección primero. El ALB tiene `deletion_protection = true`; habrá que desactivarla para destruir prod. CloudFront se agrega en la Fase 5.
 
 ## Recursos previstos
 
@@ -92,9 +152,9 @@ desactivar la protección primero. CloudFront se agrega en la Fase 5.
 |---|---|
 | 2.2 | Usuario IAM `my-pets-ci` y permisos de CI (manual) |
 | 2.3 | ECR `my-pets-prod-api` y `my-pets-prod-web` ✅ |
-| 2.4 | VPC, subredes, NAT Gateway, security groups |
-| 2.5 | RDS PostgreSQL, Secrets Manager |
-| 2.6 | ECS Fargate, ALB, CloudWatch Logs |
+| 2.4 | VPC, subredes, NAT Gateway, S3 Gateway Endpoint, security groups ✅ |
+| 2.5 | RDS PostgreSQL, Secrets Manager ✅ |
+| 2.6 | ECS Fargate, ALB, CloudWatch Logs ✅ |
 | 5 | CloudFront, alarmas y backups de producción |
 
 El detalle de state, credenciales y convenciones está en

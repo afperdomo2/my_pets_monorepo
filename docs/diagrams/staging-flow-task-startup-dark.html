@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arranque de una tarea Fargate · My Pets</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #171c26;
+      --color-ink:    #f3f5f9;
+      --color-muted:  #aab3c2;
+      --color-accent: #6f9dff;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: .66rem;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: .5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + .75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flujo 3 · My Pets · staging</p>
+    <h1>Arranque de una tarea Fargate</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="staging-flow-task-startup-dark-title staging-flow-task-startup-dark-desc">
+        <title id="staging-flow-task-startup-dark-title">Flujo 3 · arranque de una tarea Fargate</title>
+        <desc id="staging-flow-task-startup-dark-desc">Secuencia de arranque de una tarea ECS Fargate: pull de imagen desde ECR, lectura de secretos, inicio del contenedor y envío de logs a CloudWatch.</desc>
+                <defs>
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(243,245,249,0.08)"/>
+          </pattern>
+          <marker id="staging-flow-task-startup-dark-arrow-muted" viewBox="0 0 8 6" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#aab3c2"/>
+          </marker>
+          <marker id="staging-flow-task-startup-dark-arrow-link" viewBox="0 0 8 6" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#78a7ff"/>
+          </marker>
+          <marker id="staging-flow-task-startup-dark-arrow-accent" viewBox="0 0 8 6" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#6f9dff"/>
+          </marker>
+          <marker id="staging-flow-task-startup-dark-arrow-open" viewBox="0 0 8 6" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polyline points="0 0, 7 3, 0 6" fill="none" stroke="#aab3c2" stroke-width="1.2"/>
+          </marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#171c26"/>
+        <rect width="100%" height="100%" fill="url(#dots)" opacity="0.5"/>
+        <text x="48" y="52" fill="#aab3c2" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.16em">FLUJO 3 · ARRANQUE DE UNA TAREA FARGATE</text>
+        <line x1="48" y1="64" x2="1232" y2="64" stroke="rgba(243,245,249,0.12)" stroke-width="1"/>
+        <text x="48" y="86" fill="#8f99aa" font-size="9.8" font-family="'Geist', sans-serif" font-style="italic">ECS service → execution role → secretos → contenedor → logs</text>
+<path d="M324 215 H348" fill="none" stroke="#aab3c2" stroke-width="1.4" marker-end="url(#staging-flow-task-startup-dark-arrow-muted)"/>
+<path d="M628 215 H652" fill="none" stroke="#aab3c2" stroke-width="1.4" marker-end="url(#staging-flow-task-startup-dark-arrow-muted)"/>
+<path d="M932 215 H956" fill="none" stroke="#aab3c2" stroke-width="1.4" marker-end="url(#staging-flow-task-startup-dark-arrow-muted)"/>
+<rect x="48" y="130" width="268" height="176" rx="6" fill="#171c26" stroke="rgba(197,203,214,0.30)" stroke-width="1"/>
+<rect x="64" y="146" width="72" height="17" rx="2" fill="transparent" stroke="rgba(197,203,214,0.30)" stroke-width="1"/>
+<text x="73" y="158" fill="#aab3c2" font-size="8.5" font-family="'Geist Mono', monospace" font-weight="600" letter-spacing="0.06em">1 · PULL</text>
+<text x="64" y="190" fill="#f3f5f9" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Execution Role → ECR</text>
+<text x="64" y="214" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">imagen api/web :496b790</text>
+<text x="64" y="234" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">443 por NAT Gateway</text>
+<text x="64" y="254" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">capas S3 por VPC Endpoint</text>
+<rect x="352" y="130" width="268" height="176" rx="6" fill="#171c26" stroke="rgba(197,203,214,0.30)" stroke-width="1"/>
+<rect x="368" y="146" width="84" height="17" rx="2" fill="transparent" stroke="rgba(197,203,214,0.30)" stroke-width="1"/>
+<text x="377" y="158" fill="#aab3c2" font-size="8.5" font-family="'Geist Mono', monospace" font-weight="600" letter-spacing="0.06em">2 · SECRETS</text>
+<text x="368" y="190" fill="#f3f5f9" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Execution Role → Secrets</text>
+<text x="368" y="214" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">DATABASE_URL</text>
+<text x="368" y="234" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">app-secrets: JWT_SECRET,</text>
+<text x="368" y="254" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">GOOGLE_CLIENT_ID/SECRET vacíos</text>
+<rect x="656" y="130" width="268" height="176" rx="6" fill="#171c26" stroke="#6f9dff" stroke-width="1.5"/>
+<rect x="672" y="146" width="72" height="17" rx="2" fill="rgba(111,157,255,0.12)" stroke="#6f9dff" stroke-width="1"/>
+<text x="681" y="158" fill="#6f9dff" font-size="8.5" font-family="'Geist Mono', monospace" font-weight="600" letter-spacing="0.06em">3 · START</text>
+<text x="672" y="190" fill="#f3f5f9" font-size="14" font-weight="600" font-family="'Geist', sans-serif">ECS → Fargate task</text>
+<text x="672" y="214" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">inyecta secretos como env</text>
+<text x="672" y="234" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">api :8080 / web :80</text>
+<text x="672" y="254" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">subred privada, sin IP pública</text>
+<rect x="960" y="130" width="268" height="176" rx="6" fill="#171c26" stroke="rgba(197,203,214,0.30)" stroke-width="1"/>
+<rect x="976" y="146" width="72" height="17" rx="2" fill="transparent" stroke="rgba(197,203,214,0.30)" stroke-width="1"/>
+<text x="985" y="158" fill="#aab3c2" font-size="8.5" font-family="'Geist Mono', monospace" font-weight="600" letter-spacing="0.06em">4 · LOGS</text>
+<text x="976" y="190" fill="#f3f5f9" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Fargate → CloudWatch</text>
+<text x="976" y="214" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">driver awslogs</text>
+<text x="976" y="234" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">/ecs/my-pets-staging-api</text>
+<text x="976" y="254" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">/ecs/my-pets-staging-web · 7d</text>
+<rect x="48" y="382" width="560" height="130" rx="6" fill="#171c26" stroke="rgba(197,203,214,0.30)" stroke-width="1"/>
+<rect x="64" y="398" width="72" height="17" rx="2" fill="transparent" stroke="rgba(197,203,214,0.30)" stroke-width="1"/>
+<text x="73" y="410" fill="#aab3c2" font-size="8.5" font-family="'Geist Mono', monospace" font-weight="600" letter-spacing="0.06em">ROLES</text>
+<text x="64" y="442" fill="#f3f5f9" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Dos roles IAM distintos</text>
+<text x="64" y="466" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">my-pets-staging-ecs-execution: ECR + CloudWatch + Secrets Manager</text>
+<text x="64" y="486" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">my-pets-staging-ecs-task: sin permisos AWS por ahora (lo usa la app)</text>
+<rect x="640" y="382" width="592" height="130" rx="6" fill="#171c26" stroke="rgba(197,203,214,0.30)" stroke-width="1"/>
+<rect x="656" y="398" width="72" height="17" rx="2" fill="transparent" stroke="rgba(197,203,214,0.30)" stroke-width="1"/>
+<text x="665" y="410" fill="#aab3c2" font-size="8.5" font-family="'Geist Mono', monospace" font-weight="600" letter-spacing="0.06em">NOTAS</text>
+<text x="656" y="442" fill="#f3f5f9" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Red y salida</text>
+<text x="656" y="466" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">Tráfico 443 de la tarea sale por NAT Gateway (EIP 13.58.115.115)</text>
+<text x="656" y="486" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">Capas de ECR hacia S3 usan el VPC Endpoint, no el NAT</text>
+<text x="656" y="506" fill="#aab3c2" font-size="9.8" font-family="'Geist Mono', monospace">Si no puede leer imagen o secreto, la tarea queda STOPPED</text>
+<text x="48" y="662" fill="#8f99aa" font-size="9.8" font-family="'Geist', sans-serif" font-style="italic">Los nombres de roles coinciden con los permisos de my-pets-ci; el usuario CI no interviene en el arranque de tareas.</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>

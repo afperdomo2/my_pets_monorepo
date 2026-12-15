@@ -1,0 +1,43 @@
+# Módulo alb
+
+Crea un Application Load Balancer público en las subredes públicas con:
+
+- Listener HTTP en el puerto 80.
+- Regla por defecto: `/` y cualquier ruta no coincidente → target group `web` (puerto 80).
+- Regla de prioridad 10: `/api/*` → target group `api` (puerto 8080).
+- Health checks: `web` en `/`, `api` en `/health` (ambos esperan HTTP 200).
+
+## Uso
+
+```hcl
+module "alb" {
+  source = "../../modules/alb"
+
+  name                  = "my-pets-staging"
+  vpc_id                = module.network.vpc_id
+  public_subnet_ids     = module.network.public_subnet_ids
+  alb_security_group_id = module.network.alb_security_group_id
+  deletion_protection   = false
+}
+```
+
+## Variables
+
+| Variable | Descripción |
+|---|---|
+| `name` | Prefijo de nombres del ALB y target groups |
+| `vpc_id` | VPC de los target groups |
+| `public_subnet_ids` | Exactamente 2 subredes públicas |
+| `alb_security_group_id` | SG del ALB creado por `network` |
+| `deletion_protection` | Protección contra borrado (default `false`) |
+
+## Outputs
+
+`alb_arn`, `alb_dns_name`, `alb_zone_id`, `listener_arn`, `web_target_group_arn`,
+`api_target_group_arn`.
+
+## Notas
+
+- En staging no hay HTTPS: el listener es HTTP :80. En prod, CloudFront terminará HTTPS y
+  reenviará por HTTP al ALB en Fase 5.
+- Los target groups usan `target_type = "ip"` porque Fargate con `awsvpc` registra IPs privadas.

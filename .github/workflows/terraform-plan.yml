@@ -1,0 +1,75 @@
+name: Terraform Plan
+
+on:
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - "infra/terraform/**"
+      - ".github/workflows/terraform-plan.yml"
+      - ".github/workflows/terraform-staging.yml"
+      - ".github/workflows/terraform-prod.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-plan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: plan (${{ matrix.environment }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [staging, prod]
+
+    defaults:
+      run:
+        working-directory: infra/terraform/environments/${{ matrix.environment }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+
+      - name: Check terraform fmt
+        working-directory: .
+        run: terraform fmt -check -recursive infra/terraform
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.TF_AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.TF_AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.TF_AWS_REGION }}
+
+      - name: Generate terraform.tfvars
+        run: |
+          cat > terraform.tfvars <<EOF
+          aws_region     = "${{ vars.TF_AWS_REGION }}"
+          aws_account_id = "${{ vars.AWS_ACCOUNT_ID }}"
+          project_name   = "${{ vars.TF_PROJECT_NAME }}"
+          environment    = "${{ matrix.environment }}"
+          owner          = "${{ vars.TF_OWNER }}"
+          repository     = "${{ vars.TF_REPOSITORY }}"
+          EOF
+
+      - name: Terraform init
+        run: terraform init -input=false -lock-timeout=5m
+
+      - name: Terraform validate
+        run: terraform validate
+
+      - name: Terraform plan
+        env:
+          TF_IN_AUTOMATION: "1"
+        run: terraform plan -input=false -lock=false -no-color

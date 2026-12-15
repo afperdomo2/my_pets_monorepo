@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salida de la subred privada · My Pets</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:  #f8f9fb;
+      --color-ink:    #1f2430;
+      --color-muted:  #5b6577;
+      --color-accent: #2f63c7;
+      --font-sans:    'Geist', system-ui, sans-serif;
+      --font-serif:   'Instrument Serif', serif;
+      --font-mono:    'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: .66rem;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: .5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + .75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Flujos 4 y 5 · My Pets · staging</p>
+    <h1>Salida de la subred privada</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="staging-flow-egress-title staging-flow-egress-desc">
+        <title id="staging-flow-egress-title">Flujos 4 y 5 · salida de la subred privada</title>
+        <desc id="staging-flow-egress-desc">Decisión de ruteo del tráfico saliente de Fargate: hacia S3 usa el VPC Endpoint por la route table privada, el resto sale por NAT Gateway e Internet Gateway.</desc>
+                <defs>
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(31,36,48,0.10)"/>
+          </pattern>
+          <marker id="staging-flow-egress-arrow-muted" viewBox="0 0 8 6" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#5b6577"/>
+          </marker>
+          <marker id="staging-flow-egress-arrow-link" viewBox="0 0 8 6" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/>
+          </marker>
+          <marker id="staging-flow-egress-arrow-accent" viewBox="0 0 8 6" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#2f63c7"/>
+          </marker>
+          <marker id="staging-flow-egress-arrow-open" viewBox="0 0 8 6" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polyline points="0 0, 7 3, 0 6" fill="none" stroke="#5b6577" stroke-width="1.2"/>
+          </marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f8f9fb"/>
+        <rect width="100%" height="100%" fill="url(#dots)" opacity="0.5"/>
+        <text x="48" y="52" fill="#5b6577" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.16em">FLUJOS 4 Y 5 · SALIDA DE LA SUBRED PRIVADA</text>
+        <line x1="48" y1="64" x2="1232" y2="64" stroke="rgba(31,36,48,0.12)" stroke-width="1"/>
+<path d="M640 124 V150" fill="none" stroke="#5b6577" stroke-width="1.4" marker-end="url(#staging-flow-egress-arrow-muted)"/>
+        <path d="M520 204 H308 Q300 204 300 212 V280" fill="none" stroke="#5b6577" stroke-width="1.4" marker-end="url(#staging-flow-egress-arrow-muted)"/>
+        <path d="M760 204 H972 Q980 204 980 212 V280" fill="none" stroke="#5b6577" stroke-width="1.4" marker-end="url(#staging-flow-egress-arrow-muted)"/>
+        <path d="M300 342 V386" fill="none" stroke="#5b6577" stroke-width="1.4" marker-end="url(#staging-flow-egress-arrow-muted)"/>
+        <path d="M300 448 V492" fill="none" stroke="#5b6577" stroke-width="1.4" marker-end="url(#staging-flow-egress-arrow-muted)"/>
+        <path d="M980 342 V368" fill="none" stroke="#5b6577" stroke-width="1.4" marker-end="url(#staging-flow-egress-arrow-muted)"/>
+        <path d="M980 430 V456" fill="none" stroke="#5b6577" stroke-width="1.4" marker-end="url(#staging-flow-egress-arrow-muted)"/>
+        <path d="M980 518 V544" fill="none" stroke="#5b6577" stroke-width="1.4" marker-end="url(#staging-flow-egress-arrow-muted)"/>
+        <rect x="380" y="184" width="62" height="12" rx="2" fill="#f8f9fb"/>
+        <text x="411" y="193" fill="#697283" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.04em">SÍ · S3</text>
+        <rect x="830" y="184" width="68" height="12" rx="2" fill="#f8f9fb"/>
+        <text x="864" y="193" fill="#697283" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.04em">NO · OTRO</text>
+<rect x="520" y="84" width="240" height="40" rx="20" fill="#eef1f6" stroke="#c5cbd6" stroke-width="1"/>
+        <text x="640" y="109" fill="#1f2430" font-size="12.5" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Tráfico saliente de Fargate</text>
+<polygon points="640,156 760,204 640,252 520,204" fill="#ffffff" stroke="#c5cbd6" stroke-width="1"/>
+        <text x="640" y="209" fill="#1f2430" font-size="12.5" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">¿Destino S3?</text>
+<rect x="120" y="286" width="360" height="56" rx="6" fill="#ffffff" stroke="#c5cbd6" stroke-width="1"/>
+        <text x="300.0" y="310" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Route table privada</text>
+        <text x="300.0" y="328" fill="#5b6577" font-size="8.4" font-family="'Geist Mono', monospace" text-anchor="middle">prefijo S3 pl-7ba54012 → VPC Endpoint</text>
+<rect x="120" y="392" width="360" height="56" rx="6" fill="#ffffff" stroke="#c5cbd6" stroke-width="1"/>
+        <text x="300.0" y="416" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">VPC Endpoint S3</text>
+        <text x="300.0" y="434" fill="#5b6577" font-size="8.4" font-family="'Geist Mono', monospace" text-anchor="middle">vpce-039c2fede3dd6240f · tipo Gateway</text>
+<rect x="120" y="498" width="360" height="56" rx="6" fill="#ffffff" stroke="#c5cbd6" stroke-width="1"/>
+        <text x="300.0" y="522" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Amazon S3</text>
+        <text x="300.0" y="540" fill="#5b6577" font-size="8.4" font-family="'Geist Mono', monospace" text-anchor="middle">tráfico sin salir por NAT Gateway</text>
+<rect x="800" y="286" width="360" height="56" rx="6" fill="#ffffff" stroke="#c5cbd6" stroke-width="1"/>
+        <text x="980.0" y="310" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Route table privada</text>
+        <text x="980.0" y="328" fill="#5b6577" font-size="8.4" font-family="'Geist Mono', monospace" text-anchor="middle">0.0.0.0/0 → NAT Gateway</text>
+<rect x="800" y="374" width="360" height="56" rx="6" fill="#ffffff" stroke="#c5cbd6" stroke-width="1"/>
+        <text x="980.0" y="398" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">NAT Gateway + Elastic IP</text>
+        <text x="980.0" y="416" fill="#5b6577" font-size="8.4" font-family="'Geist Mono', monospace" text-anchor="middle">13.58.115.115 · salida TCP 443</text>
+<rect x="800" y="462" width="360" height="56" rx="6" fill="#ffffff" stroke="#c5cbd6" stroke-width="1"/>
+        <text x="980.0" y="486" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Internet Gateway</text>
+        <text x="980.0" y="504" fill="#5b6577" font-size="8.4" font-family="'Geist Mono', monospace" text-anchor="middle">borde de la VPC</text>
+<rect x="800" y="550" width="360" height="56" rx="6" fill="#ffffff" stroke="#c5cbd6" stroke-width="1"/>
+        <text x="980.0" y="574" fill="#1f2430" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Internet / endpoints públicos</text>
+        <text x="980.0" y="592" fill="#5b6577" font-size="8.4" font-family="'Geist Mono', monospace" text-anchor="middle">ECR API · Secrets Manager · CloudWatch · Google OAuth</text>
+<text x="48" y="662" fill="#697283" font-size="9.8" font-family="'Geist', sans-serif" font-style="italic">El prefijo pl-7ba54012 solo está asociado a la route table privada; el resto del tráfico HTTPS sale por NAT Gateway con la EIP 13.58.115.115.</text>
+<text x="48" y="682" fill="#697283" font-size="9.8" font-family="'Geist', sans-serif" font-style="italic">Security group ecs: salida TCP 443, DNS TCP/UDP 53 y TCP 5432 hacia RDS.</text>
+</svg>
+    </div>
+  </div>
+</body>
+</html>

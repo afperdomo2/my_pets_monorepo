@@ -114,15 +114,18 @@ pnpm --filter web build
 
 ### 2.4 Deploy
 
-El deploy automático se implementa en la Fase 4.
+El flujo completo de despliegue está en [`docs/deploy.md`](docs/deploy.md): local, PR, workflows,
+Terraform, staging, promoción a producción, environments y rollback.
+
+Resumen operativo:
 
 | Entorno | Acción | Resultado esperado |
 |---|---|---|
-| Staging | mergear un PR a `develop` | build + push a ECR staging + deploy ECS staging |
-| Prod | mergear `develop → main` con aprobación | build + push a ECR prod + deploy ECS prod |
+| Staging | mergear un PR a `develop` | build/push a ECR staging y Terraform staging |
+| Prod | mergear `develop → main` + aprobación | build/push a ECR prod y Terraform prod con aprobación |
 
-Por ahora `deploy-staging.yml` y `deploy-prod.yml` solo construyen y publican imágenes en ECR
-(`develop` → staging, `main` → prod); todavía no actualizan ECS.
+El deploy automático a ECS llega en la Fase 4; por ahora los workflows de app solo publican imágenes
+en ECR.
 
 ### 2.5 Destruir entornos
 
@@ -170,7 +173,8 @@ aws logs tail /ecs/my-pets-prod-api --follow --region us-east-2
 
 ### 2.7 Rollback
 
-ECS usa task definitions inmutables y el circuit breaker de despliegue.
+El procedimiento normal está en [`docs/deploy.md`](docs/deploy.md#7-rollback). ECS usa task
+definitions inmutables y circuit breaker de despliegue.
 
 `TODO` Fase 4: comando exacto para volver a una revisión anterior.
 
