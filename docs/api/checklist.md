@@ -103,10 +103,10 @@
 ## 🐳 7. Contenedores y entorno local
 
 - [x] 🟢 Multi-stage — compila en una etapa y ejecuta en otra.
-- [x] 🟢 No root + imagen mínima — distroless o alpine. _(API: alpine + USER app; imagen web nginx pendiente de non-root)_
+- [x] 🟢 No root + imagen mínima — distroless o alpine. _(API alpine + USER app; web nginx-unprivileged)_
 - [x] 🟢 .dockerignore — no copiar node_modules, .git ni secretos.
 - [x] 🟢 docker-compose — todo el stack local con un comando.
-- [ ] 🔵 Solo lectura, sin escalada — menos superficie de ataque.
+- [x] 🔵 Solo lectura, sin escalada — menos superficie de ataque. _(readonlyRootFilesystem en ECS; read_only y no-new-privileges en Compose)_
 - [x] 🔵 HEALTHCHECK — el contenedor informa si está sano.
 - [ ] 🟣 Imágenes por digest — build reproducible.
 

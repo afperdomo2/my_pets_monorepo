@@ -15,7 +15,7 @@ resource "aws_lb" "this" {
 
 resource "aws_lb_target_group" "web" {
   name        = "${var.name}-web"
-  port        = 80
+  port        = 8080
   protocol    = "HTTP"
   target_type = "ip"
   vpc_id      = var.vpc_id

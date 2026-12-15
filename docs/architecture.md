@@ -111,7 +111,7 @@ La infraestructura vive en [`../infra/terraform/`](../infra/terraform/README.md)
   ambos entornos por el plan Free de AWS (prod usa `db.t4g.micro`; al pasar a plan Paid se sube a
   `db.t4g.small` y 7 días), `deletion_protection` y snapshot final en prod. La contraseña se genera
   con `random_password` y el `DATABASE_URL` se guarda en Secrets Manager (`my-pets-<env>-database-url`).
-- Cómputo: ECS Fargate en subredes privadas (`api` en :8080 y `web` en :80) detrás de un ALB HTTP
+- Cómputo: ECS Fargate en subredes privadas (`api` en :8080 y `web` en :8080, nginx sin root) detrás de un ALB HTTP
   que enruta `/` a web y `/api/*` a api; en prod el ALB solo acepta tráfico de CloudFront, que
   termina HTTPS. Roles `my-pets-<env>-ecs-execution` y
   `my-pets-<env>-ecs-task`; logs en `/ecs/my-pets-<env>-api` y `/ecs/my-pets-<env>-web`; secreto
