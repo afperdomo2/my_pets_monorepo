@@ -31,9 +31,9 @@
 - [ ] 🔵 Envelope único — mismo sobre {data, meta} en éxito y {error} en fallo, en todos los endpoints.
 - [x] 🔵 Convenciones de campos — snake_case, fechas ISO 8601 UTC y dinero en unidad mínima, nunca float.
 - [x] 🔵 Versionado (/v1/...) y política de deprecación — la versión mayor en la ruta y un plan para apagarla. _(/api/v1 y política en docs/api/conventions.md)_
-- [ ] 🔵 Idempotency keys en POST — reintentar sin duplicar el efecto.
+- [x] 🔵 Idempotency keys en POST — reintentar sin duplicar el efecto. _(middleware Idempotency en memoria; TTL 10 min)_
 - [ ] 🔵 Concurrencia optimista — ETag + If-Match; conflicto → 412 o 409.
-- [ ] 🔵 Rate limiting y CORS — limitar abuso y orígenes permitidos. _(CORS restringido a `FRONTEND_URL`; falta rate limiting)_
+- [x] 🔵 Rate limiting y CORS — limitar abuso y orígenes permitidos. _(CORS restringido a FRONTEND_URL + RateLimit 120 req/min por IP en /api/v1)__
 - [ ] 🟣 Paginación por cursor — cursor opaco, per_page con máximo duro y orden estable por defecto.
 - [ ] 🟣 Linter de OpenAPI (Spectral) — buenas prácticas, no solo JSON válido.
 - [ ] 🟣 Breaking changes en PR (oasdiff) — avisa antes de romper.
@@ -50,7 +50,7 @@
 - [x] 🔵 Concurrencia (race detector) — si hay hilos o workers.
 - [ ] 🔵 Autorización (BOLA/IDOR) — A no lee los datos de B.
 - [ ] 🔵 Cobertura (Codecov) — tendencia, no meta absoluta.
-- [ ] 🔵 Probar idempotencia — mismo Idempotency-Key devuelve la misma respuesta, sin duplicados.
+- [x] 🔵 Probar idempotencia — mismo Idempotency-Key devuelve la misma respuesta, sin duplicados. _(test de middleware Idempotency)_
 - [ ] 🟣 Carga y estrés (k6) — límites y punto de degradación.
 - [ ] 🟣 Fuzzing — entradas aleatorias para encontrar crashes.
 - [ ] 🟣 Mutación — ¿los tests detectan los errores?

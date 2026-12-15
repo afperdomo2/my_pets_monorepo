@@ -182,6 +182,8 @@ func newRouter(cfg *config.Config, db *gorm.DB) *gin.Engine {
 
 	// Versioned API root group
 	v1 := r.Group("/api/v1")
+	v1.Use(middleware.RateLimit(120, time.Minute))
+	v1.Use(middleware.Idempotency(10 * time.Minute))
 
 	// ── Public routes (no JWT) ──────────────────────────────────────────────
 	// Setup endpoints (must be registered before auth, publicly accessible)
