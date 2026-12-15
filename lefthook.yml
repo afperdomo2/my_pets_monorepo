@@ -7,6 +7,14 @@ pre-commit:
       run: make lint-api
       glob: "apps/api/**/*.go"
 
+    - name: format-api
+      run: test -z "$(gofmt -l apps/api)" || { echo "Ejecutá gofmt -w apps/api"; exit 1; }
+      glob: "apps/api/**/*.go"
+
+    - name: gitleaks
+      run: sh scripts/gitleaks-staged.sh
+      glob: "*"
+
     - name: test-api
       run: make test-api
       glob: "apps/api/**/*.go"
