@@ -1772,12 +1772,8 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: 'message: examen eliminado'
-          schema:
-            additionalProperties:
-              type: string
-            type: object
+        "204":
+          description: sin contenido
         "400":
           description: id inválido
           schema:
@@ -2302,12 +2298,8 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: 'message: health catalog deleted'
-          schema:
-            additionalProperties:
-              type: string
-            type: object
+        "204":
+          description: sin contenido
         "400":
           description: id inválido
           schema:
@@ -2648,12 +2640,8 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: 'message: registro eliminado'
-          schema:
-            additionalProperties:
-              type: string
-            type: object
+        "204":
+          description: sin contenido
         "400":
           description: id inválido
           schema:
@@ -3368,12 +3356,8 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: 'message: pet deleted'
-          schema:
-            additionalProperties:
-              type: string
-            type: object
+        "204":
+          description: sin contenido
         "400":
           description: id inválido
           schema:
@@ -3848,12 +3832,8 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: 'message: user deleted'
-          schema:
-            additionalProperties:
-              type: string
-            type: object
+        "204":
+          description: sin contenido
         "400":
           description: id inválido
           schema:
@@ -4069,12 +4049,8 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: 'message: aplicación eliminada'
-          schema:
-            additionalProperties:
-              type: string
-            type: object
+        "204":
+          description: sin contenido
         "400":
           description: id inválido
           schema:

@@ -149,6 +149,7 @@ func (h *Handler) CreateApplication(c *gin.Context) {
 		// Log error but don't fail the request
 	}
 
+	c.Header("Location", "/api/v1/vaccine-applications/"+created.ID)
 	c.JSON(http.StatusCreated, gin.H{"data": created})
 }
 
@@ -227,7 +228,7 @@ func (h *Handler) UpdateApplication(c *gin.Context) {
 //	@Produce	json
 //	@Security	CookieAuth
 //	@Param		id	path		string	true	"ID de la aplicación"
-//	@Success	200	{object}	map[string]string	"message: aplicación eliminada"
+//	@Success	204	"sin contenido"
 //	@Failure	400	{object}	map[string]string	"id inválido"
 //	@Failure	401	{object}	map[string]string	"autenticación requerida"
 //	@Failure	404	{object}	map[string]string	"aplicación no encontrada"
@@ -249,5 +250,5 @@ func (h *Handler) DeleteApplication(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "aplicación eliminada"})
+	c.Status(http.StatusNoContent)
 }

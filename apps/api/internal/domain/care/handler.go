@@ -118,6 +118,7 @@ func (h *Handler) CreateTask(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al crear tarea"})
 		return
 	}
+	c.Header("Location", "/api/v1/care-tasks/"+task.ID)
 	c.JSON(http.StatusCreated, gin.H{"data": task})
 }
 
@@ -204,7 +205,7 @@ func (h *Handler) DeleteTask(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al eliminar tarea"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "tarea eliminada"})
+	c.Status(http.StatusNoContent)
 }
 
 // Today maneja GET /api/v1/care-tasks/today
@@ -317,6 +318,7 @@ func (h *Handler) CreateLog(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al registrar tarea"})
 		return
 	}
+	c.Header("Location", "/api/v1/care-logs/"+log.ID)
 	c.JSON(http.StatusCreated, gin.H{"data": log})
 }
 
@@ -345,5 +347,5 @@ func (h *Handler) DeleteLog(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al eliminar registro"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "registro eliminado"})
+	c.Status(http.StatusNoContent)
 }

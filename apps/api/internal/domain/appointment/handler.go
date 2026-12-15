@@ -112,6 +112,7 @@ func (h *Handler) Create(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al crear cita"})
 		return
 	}
+	c.Header("Location", "/api/v1/appointments/"+item.ID)
 	c.JSON(http.StatusCreated, gin.H{"data": item})
 }
 
@@ -213,5 +214,5 @@ func (h *Handler) Delete(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al eliminar cita"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "cita eliminada"})
+	c.Status(http.StatusNoContent)
 }

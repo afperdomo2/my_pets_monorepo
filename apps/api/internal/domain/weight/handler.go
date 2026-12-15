@@ -90,6 +90,7 @@ func (h *Handler) Create(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al registrar peso"})
 		return
 	}
+	c.Header("Location", "/api/v1/weights/"+entry.ID)
 	c.JSON(http.StatusCreated, gin.H{"data": entry})
 }
 
@@ -160,5 +161,5 @@ func (h *Handler) Delete(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al eliminar peso"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "peso eliminado"})
+	c.Status(http.StatusNoContent)
 }

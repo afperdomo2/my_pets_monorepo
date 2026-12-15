@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/gin-gonic/gin/binding"
 	"github.com/my-pets/api/internal/config"
 	"github.com/my-pets/api/internal/database"
 	"github.com/my-pets/api/internal/domain/activity"
@@ -160,6 +161,7 @@ func requestLogFormatter(param gin.LogFormatterParams) string {
 }
 
 func newRouter(cfg *config.Config, db *gorm.DB) *gin.Engine {
+	binding.EnableDecoderDisallowUnknownFields = true
 	r := gin.New()
 	r.Use(gin.LoggerWithFormatter(requestLogFormatter))
 	r.Use(gin.Recovery())

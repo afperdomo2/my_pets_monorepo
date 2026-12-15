@@ -147,6 +147,7 @@ func (h *Handler) Create(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al crear medicamento"})
 		return
 	}
+	c.Header("Location", "/api/v1/medications/"+med.ID)
 	c.JSON(http.StatusCreated, gin.H{"data": med})
 }
 
@@ -263,7 +264,7 @@ func (h *Handler) Delete(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al eliminar medicamento"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "medicamento eliminado"})
+	c.Status(http.StatusNoContent)
 }
 
 // Today maneja GET /api/v1/medications/today
@@ -371,6 +372,7 @@ func (h *Handler) CreateLog(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al registrar toma"})
 		return
 	}
+	c.Header("Location", "/api/v1/medication-logs/"+log.ID)
 	c.JSON(http.StatusCreated, gin.H{"data": log})
 }
 
@@ -399,5 +401,5 @@ func (h *Handler) DeleteLog(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al eliminar registro de toma"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "registro de toma eliminado"})
+	c.Status(http.StatusNoContent)
 }

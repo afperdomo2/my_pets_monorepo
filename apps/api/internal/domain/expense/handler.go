@@ -111,6 +111,7 @@ func (h *Handler) Create(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al crear gasto"})
 		return
 	}
+	c.Header("Location", "/api/v1/expenses/"+item.ID)
 	c.JSON(http.StatusCreated, gin.H{"data": item})
 }
 
@@ -176,7 +177,7 @@ func (h *Handler) Delete(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al eliminar gasto"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "gasto eliminado"})
+	c.Status(http.StatusNoContent)
 }
 
 // Summary maneja GET /api/v1/expenses/summary

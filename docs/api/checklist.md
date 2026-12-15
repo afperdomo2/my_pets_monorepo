@@ -18,10 +18,10 @@
 ## 🔌 2. Diseño de la API
 
 - [ ] 🟢 Rutas REST por recurso — plural, sin verbos, sin barra final, anidación de un nivel.
-- [ ] 🟢 Status HTTP semántico — 201+Location al crear, 204 al borrar, 409/412/422/429 al fallar; nunca 200 con error.
+- [x] 🟢 Status HTTP semántico — 201+Location al crear, 204 al borrar, 409/412/422/429 al fallar; nunca 200 con error. _(201+Location y DELETE 204 aplicados; 400/401/403/404/409/500 semánticos)_
 - [ ] 🟢 DTOs separados de la entidad — no exponer el modelo ni bindear el request a la entidad (mass assignment).
 - [ ] 🟢 Errores estándar (RFC 9457) — un solo formato JSON para todos.
-- [ ] 🟢 Validación estricta de entrada — rechazar por defecto.
+- [x] 🟢 Validación estricta de entrada — rechazar por defecto. _(binding tags + DisallowUnknownFields global + límite de body)_
 - [ ] 🟢 Paginación, filtros y ordenamiento — mismos nombres en cada recurso.
 - [x] 🟢 Límite de body y timeouts — una petición lenta no agota recursos. _(timeouts HTTP configurados + límite de body de 1 MiB con 413)_
 - [x] 🟢 AuthN/AuthZ documentadas — JWT, OAuth2 o API key con scopes.
@@ -30,7 +30,7 @@
 - [x] 🔵 Colección Postman / Bruno / .http — con variables por entorno.
 - [ ] 🔵 Envelope único — mismo sobre {data, meta} en éxito y {error} en fallo, en todos los endpoints.
 - [x] 🔵 Convenciones de campos — snake_case, fechas ISO 8601 UTC y dinero en unidad mínima, nunca float.
-- [ ] 🔵 Versionado (/v1/...) y política de deprecación — la versión mayor en la ruta y un plan para apagarla.
+- [x] 🔵 Versionado (/v1/...) y política de deprecación — la versión mayor en la ruta y un plan para apagarla. _(/api/v1 y política en docs/api/conventions.md)_
 - [ ] 🔵 Idempotency keys en POST — reintentar sin duplicar el efecto.
 - [ ] 🔵 Concurrencia optimista — ETag + If-Match; conflicto → 412 o 409.
 - [ ] 🔵 Rate limiting y CORS — limitar abuso y orígenes permitidos. _(CORS restringido a `FRONTEND_URL`; falta rate limiting)_
