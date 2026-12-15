@@ -28,6 +28,8 @@ const typeOptions = [
   { value: 'exam', label: 'Exámenes' },
   { value: 'medication_log', label: 'Medicamentos' },
   { value: 'care_log', label: 'Rutina diaria' },
+  { value: 'expense', label: 'Gastos' },
+  { value: 'appointment', label: 'Citas' },
 ]
 
 const typeIcons: Record<string, string> = {

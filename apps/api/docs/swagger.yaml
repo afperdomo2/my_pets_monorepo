@@ -34,6 +34,104 @@ definitions:
       total_pages:
         type: integer
     type: object
+  appointment.CreatePayload:
+    properties:
+      address:
+        maxLength: 200
+        type: string
+      clinic:
+        maxLength: 150
+        type: string
+      duration_minutes:
+        maximum: 1440
+        minimum: 5
+        type: integer
+      notes:
+        maxLength: 1000
+        type: string
+      pet_id:
+        type: string
+      phone:
+        maxLength: 30
+        type: string
+      reason:
+        maxLength: 1000
+        type: string
+      starts_at:
+        type: string
+      status:
+        enum:
+        - scheduled
+        - completed
+        - cancelled
+        type: string
+      title:
+        maxLength: 150
+        minLength: 1
+        type: string
+      vet_name:
+        maxLength: 100
+        type: string
+    required:
+    - pet_id
+    - starts_at
+    - title
+    type: object
+  appointment.StatusPayload:
+    properties:
+      status:
+        enum:
+        - scheduled
+        - completed
+        - cancelled
+        type: string
+    required:
+    - status
+    type: object
+  appointment.UpdatePayload:
+    properties:
+      address:
+        maxLength: 200
+        type: string
+      clinic:
+        maxLength: 150
+        type: string
+      duration_minutes:
+        maximum: 1440
+        minimum: 5
+        type: integer
+      notes:
+        maxLength: 1000
+        type: string
+      pet_id:
+        type: string
+      phone:
+        maxLength: 30
+        type: string
+      reason:
+        maxLength: 1000
+        type: string
+      starts_at:
+        type: string
+      status:
+        enum:
+        - scheduled
+        - completed
+        - cancelled
+        type: string
+      title:
+        maxLength: 150
+        minLength: 1
+        type: string
+      vet_name:
+        maxLength: 100
+        type: string
+    required:
+    - pet_id
+    - starts_at
+    - status
+    - title
+    type: object
   auth.ChangePasswordPayload:
     properties:
       confirm_password:
@@ -264,6 +362,68 @@ definitions:
         type: string
       scheduled_date:
         type: string
+    type: object
+  expense.CreatePayload:
+    properties:
+      amount_cents:
+        minimum: 1
+        type: integer
+      category:
+        enum:
+        - vet
+        - food
+        - medicine
+        - grooming
+        - insurance
+        - accessories
+        - other
+        type: string
+      currency:
+        type: string
+      date:
+        type: string
+      description:
+        maxLength: 200
+        minLength: 1
+        type: string
+      pet_id:
+        type: string
+    required:
+    - amount_cents
+    - category
+    - date
+    - description
+    type: object
+  expense.UpdatePayload:
+    properties:
+      amount_cents:
+        minimum: 1
+        type: integer
+      category:
+        enum:
+        - vet
+        - food
+        - medicine
+        - grooming
+        - insurance
+        - accessories
+        - other
+        type: string
+      currency:
+        type: string
+      date:
+        type: string
+      description:
+        maxLength: 200
+        minLength: 1
+        type: string
+      pet_id:
+        type: string
+    required:
+    - amount_cents
+    - category
+    - date
+    - description
     type: object
   health_catalog.CreateHealthCatalogPayload:
     properties:
@@ -815,6 +975,203 @@ paths:
       summary: Feed de actividad
       tags:
       - activity
+  /api/v1/appointments:
+    get:
+      description: Lista las citas del usuario autenticado con filtros de alcance
+        y paginación.
+      parameters:
+      - description: Número de página
+        in: query
+        name: page
+        type: integer
+      - description: Elementos por página
+        in: query
+        name: per_page
+        type: integer
+      - description: ID de mascota
+        in: query
+        name: pet_id
+        type: string
+      - description: upcoming, past o vacío
+        in: query
+        name: scope
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: data, total, page, per_page, total_pages
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: parámetro inválido
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Listar citas veterinarias
+      tags:
+      - appointments
+    post:
+      consumes:
+      - application/json
+      description: Registra una nueva cita para una mascota.
+      parameters:
+      - description: Datos de la cita
+        in: body
+        name: appointment
+        required: true
+        schema:
+          $ref: '#/definitions/appointment.CreatePayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 'data: Appointment'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: mascota no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Crear cita veterinaria
+      tags:
+      - appointments
+  /api/v1/appointments/{id}:
+    delete:
+      description: Elimina una cita veterinaria.
+      parameters:
+      - description: ID de la cita
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: mensaje de confirmación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Eliminar cita
+      tags:
+      - appointments
+    put:
+      consumes:
+      - application/json
+      description: Actualiza una cita existente.
+      parameters:
+      - description: ID de la cita
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Datos actualizados
+        in: body
+        name: appointment
+        required: true
+        schema:
+          $ref: '#/definitions/appointment.UpdatePayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: Appointment'
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Actualizar cita veterinaria
+      tags:
+      - appointments
+  /api/v1/appointments/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      description: Marca una cita como programada, completada o cancelada.
+      parameters:
+      - description: ID de la cita
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Nuevo estado
+        in: body
+        name: status
+        required: true
+        schema:
+          $ref: '#/definitions/appointment.StatusPayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: Appointment'
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Cambiar estado de cita
+      tags:
+      - appointments
+  /api/v1/appointments/upcoming:
+    get:
+      description: Devuelve las próximas citas programadas del usuario.
+      parameters:
+      - description: Cantidad máxima (por defecto 5)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: []Appointment'
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Próximas citas
+      tags:
+      - appointments
   /api/v1/auth/google:
     get:
       description: Inicia el flujo de autenticación OAuth con Google. Redirige a la
@@ -1703,6 +2060,183 @@ paths:
       summary: Listar exámenes de una mascota (paginado)
       tags:
       - exams
+  /api/v1/expenses:
+    get:
+      description: Lista los gastos del usuario autenticado con filtros y paginación.
+      parameters:
+      - description: Número de página
+        in: query
+        name: page
+        type: integer
+      - description: Elementos por página
+        in: query
+        name: per_page
+        type: integer
+      - description: ID de mascota
+        in: query
+        name: pet_id
+        type: string
+      - description: Categoría
+        in: query
+        name: category
+        type: string
+      - description: Fecha desde YYYY-MM-DD
+        in: query
+        name: from
+        type: string
+      - description: Fecha hasta YYYY-MM-DD
+        in: query
+        name: to
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: data, total, page, per_page, total_pages
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Listar gastos
+      tags:
+      - expenses
+    post:
+      consumes:
+      - application/json
+      description: Registra un gasto, opcionalmente asociado a una mascota.
+      parameters:
+      - description: Datos del gasto
+        in: body
+        name: expense
+        required: true
+        schema:
+          $ref: '#/definitions/expense.CreatePayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 'data: Expense'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: mascota no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Crear gasto
+      tags:
+      - expenses
+  /api/v1/expenses/{id}:
+    delete:
+      description: Elimina un gasto del usuario autenticado.
+      parameters:
+      - description: ID del gasto
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: mensaje de confirmación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Eliminar gasto
+      tags:
+      - expenses
+    put:
+      consumes:
+      - application/json
+      description: Actualiza un gasto existente.
+      parameters:
+      - description: ID del gasto
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Datos actualizados
+        in: body
+        name: expense
+        required: true
+        schema:
+          $ref: '#/definitions/expense.UpdatePayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: Expense'
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Actualizar gasto
+      tags:
+      - expenses
+  /api/v1/expenses/summary:
+    get:
+      description: Devuelve totales por moneda y categoría para el rango y mascota
+        indicados.
+      parameters:
+      - description: ID de mascota
+        in: query
+        name: pet_id
+        type: string
+      - description: Fecha desde YYYY-MM-DD
+        in: query
+        name: from
+        type: string
+      - description: Fecha hasta YYYY-MM-DD
+        in: query
+        name: to
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: SummaryReport'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: fecha inválida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Resumen de gastos
+      tags:
+      - expenses
   /api/v1/health-catalogs:
     post:
       consumes:

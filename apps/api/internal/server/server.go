@@ -9,10 +9,12 @@ import (
 	"github.com/my-pets/api/internal/config"
 	"github.com/my-pets/api/internal/database"
 	"github.com/my-pets/api/internal/domain/activity"
+	"github.com/my-pets/api/internal/domain/appointment"
 	domainAuth "github.com/my-pets/api/internal/domain/auth"
 	"github.com/my-pets/api/internal/domain/care"
 	"github.com/my-pets/api/internal/domain/dashboard"
 	"github.com/my-pets/api/internal/domain/exam"
+	"github.com/my-pets/api/internal/domain/expense"
 	"github.com/my-pets/api/internal/domain/health"
 	healthCatalog "github.com/my-pets/api/internal/domain/health_catalog"
 	healthRecord "github.com/my-pets/api/internal/domain/health_record"
@@ -130,6 +132,16 @@ func Run(cfg *config.Config, db *gorm.DB) {
 		careRepo := care.NewGormRepo(db)
 		careHandler := care.NewHandler(careRepo)
 		care.RegisterRoutes(protected, careHandler)
+
+		// Expense domain (control de gastos)
+		expenseRepo := expense.NewGormRepo(db)
+		expenseHandler := expense.NewHandler(expenseRepo)
+		expense.RegisterRoutes(protected, expenseHandler)
+
+		// Appointment domain (citas veterinarias)
+		appointmentRepo := appointment.NewGormRepo(db)
+		appointmentHandler := appointment.NewHandler(appointmentRepo)
+		appointment.RegisterRoutes(protected, appointmentHandler)
 
 		// Activity domain (feed derivado de actividad)
 		activityRepo := activity.NewGormRepo(db)

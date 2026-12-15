@@ -2,6 +2,7 @@
 import PetAvatar from '@/components/pets/PetAvatar.vue'
 import TodayMedicationsPanel from '@/components/dashboard/TodayMedicationsPanel.vue'
 import ActivityFeedPanel from '@/components/dashboard/ActivityFeedPanel.vue'
+import MonthlyExpensesCard from '@/components/dashboard/MonthlyExpensesCard.vue'
 import { useDashboardSummary } from '@/composables/useDashboard'
 import { useGetUpcomingRecordsPaged } from '@/composables/useHealthRecords'
 import { getSpeciesLabel } from '@/constants/species'
@@ -265,6 +266,7 @@ function isOverdue(dueDate: string): boolean {
       </div>
 
       <TodayMedicationsPanel />
+      <MonthlyExpensesCard class="activity-span" />
       <ActivityFeedPanel class="activity-span" />
     </div>
   </div>

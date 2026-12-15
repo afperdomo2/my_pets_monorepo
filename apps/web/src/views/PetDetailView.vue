@@ -251,6 +251,12 @@ const profileRows = computed(() => {
               >
                 Certificado
               </RouterLink>
+              <RouterLink
+                :to="{ name: 'pet-emergency-card', params: { id } }"
+                class="btn-report-link"
+              >
+                Ficha de emergencia
+              </RouterLink>
             </div>
 
             <!-- Tabs navigation -->

@@ -109,6 +109,16 @@ const router = createRouter({
           component: () => import('../views/VaccinesView.vue'),
         },
         {
+          path: 'expenses',
+          name: 'expenses',
+          component: () => import('../views/ExpensesView.vue'),
+        },
+        {
+          path: 'appointments',
+          name: 'appointments',
+          component: () => import('../views/AppointmentsView.vue'),
+        },
+        {
           path: 'reports',
           name: 'reports',
           component: () => import('../views/ReportsView.vue'),
@@ -155,6 +165,13 @@ const router = createRouter({
       path: '/reports/pets/:petId/certificate',
       name: 'report-pet-certificate',
       component: () => import('../views/PetVaccinationCertificateView.vue'),
+      meta: { requiresAuth: true },
+    },
+    // Ficha de emergencia imprimible (sin AppLayout, protegido por JWT)
+    {
+      path: '/pets/:id/emergency-card',
+      name: 'pet-emergency-card',
+      component: () => import('../views/PetEmergencyCardView.vue'),
       meta: { requiresAuth: true },
     },
 

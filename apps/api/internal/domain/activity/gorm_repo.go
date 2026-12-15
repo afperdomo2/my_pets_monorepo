@@ -259,5 +259,79 @@ func (r *gormRepo) List(ctx context.Context, ownerID, petID, activityType string
 		}
 	}
 
+	// Gastos
+	if activityType == "" || activityType == "expense" {
+		type expenseRow struct {
+			ID          string
+			PetID       *string
+			PetName     *string
+			Category    string
+			AmountCents int64
+			Currency    string
+			Description string
+			CreatedAt   time.Time
+		}
+		var rows []expenseRow
+		if err := db.Table("expenses AS e").
+			Select("e.id, e.pet_id, p.name AS pet_name, e.category, e.amount_cents, e.currency, e.description, e.created_at").
+			Joins("LEFT JOIN pets p ON p.id = e.pet_id").
+			Where("e.user_id = ?", ownerID).
+			Scan(&rows).Error; err != nil {
+			return ActivityReport{}, fmt.Errorf("activity expenses: %w", err)
+		}
+		for _, row := range rows {
+			amount := float64(row.AmountCents) / 100
+			title := fmt.Sprintf("Registró gasto en %s: %.2f %s", row.Category, amount, row.Currency)
+			if row.Description != "" {
+				title = fmt.Sprintf("Registró gasto: %s (%.2f %s)", row.Description, amount, row.Currency)
+			}
+			var desc *string
+			if row.PetName != nil {
+				d := "Mascota: " + *row.PetName
+				desc = &d
+			}
+			items = append(items, ActivityItem{
+				ID: "expense:" + row.ID, Type: "expense", Action: "created",
+				Title: title, Description: desc, PetID: row.PetID, PetName: row.PetName, OccurredAt: row.CreatedAt,
+			})
+		}
+	}
+
+	// Citas veterinarias
+	if activityType == "" || activityType == "appointment" {
+		type appointmentRow struct {
+			ID        string
+			PetID     string
+			PetName   string
+			Title     string
+			Status    string
+			StartsAt  time.Time
+			CreatedAt time.Time
+			UpdatedAt time.Time
+		}
+		var rows []appointmentRow
+		if err := db.Table("appointments AS a").
+			Select("a.id, a.pet_id, p.name AS pet_name, a.title, a.status, a.starts_at, a.created_at, a.updated_at").
+			Joins("JOIN pets p ON p.id = a.pet_id").
+			Where("a.user_id = ?", ownerID).
+			Scan(&rows).Error; err != nil {
+			return ActivityReport{}, fmt.Errorf("activity appointments: %w", err)
+		}
+		for _, row := range rows {
+			pid, pname := row.PetID, row.PetName
+			item := ActivityItem{
+				ID: "appointment:" + row.ID, Type: "appointment", Action: "created",
+				Title: fmt.Sprintf("Agendó cita %s para %s", row.Title, row.PetName),
+				PetID: &pid, PetName: &pname, OccurredAt: row.CreatedAt,
+			}
+			if row.Status == "completed" {
+				item.Action = "completed"
+				item.Title = fmt.Sprintf("Completó cita %s de %s", row.Title, row.PetName)
+				item.OccurredAt = row.UpdatedAt
+			}
+			items = append(items, item)
+		}
+	}
+
 	return FilterAndPaginate(items, petID, activityType, page, perPage), nil
 }

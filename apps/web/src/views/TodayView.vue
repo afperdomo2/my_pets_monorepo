@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import TodayCarePanel from '@/components/dashboard/TodayCarePanel.vue'
 import TodayMedicationsPanel from '@/components/dashboard/TodayMedicationsPanel.vue'
 import TodayHealthPanel from '@/components/dashboard/TodayHealthPanel.vue'
+import TodayAppointmentsPanel from '@/components/dashboard/TodayAppointmentsPanel.vue'
 
 const todayLabel = computed(() =>
   new Date().toLocaleDateString('es-ES', {
@@ -25,6 +26,7 @@ const todayLabel = computed(() =>
       <TodayCarePanel />
       <TodayMedicationsPanel />
       <TodayHealthPanel />
+      <TodayAppointmentsPanel />
     </div>
   </div>
 </template>

@@ -12,6 +12,8 @@ import {
   IconListCheck,
   IconDownload,
   IconCalendarEvent,
+  IconCash,
+  IconClock,
   IconX,
 } from '@tabler/icons-vue'
 import { useAuthStore } from '@/stores/auth'
@@ -68,6 +70,8 @@ const navItems = [
   { to: '/pets',     name: 'pets',     label: 'Mascotas',  icon: IconPaw },
   { to: '/vaccines', name: 'vaccines', label: 'Vacunas',   icon: IconVaccine },
   { to: '/reports',  name: 'reports',  label: 'Reportes',  icon: IconChartBar },
+  { to: '/expenses', name: 'expenses', label: 'Gastos',    icon: IconCash },
+  { to: '/appointments', name: 'appointments', label: 'Citas', icon: IconClock },
 ]
 
 const adminNavItems = [
