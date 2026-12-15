@@ -131,7 +131,7 @@ async function confirmDelete() {
 
     <Teleport to="body">
       <div v-if="toDelete" class="modal-backdrop" @click.self="toDelete = null">
-        <div class="confirm-modal" role="dialog" aria-label="Eliminar medicamento">
+        <div class="confirm-modal" v-focus-trap aria-modal="true" role="dialog" aria-label="Eliminar medicamento">
           <h3>¿Eliminar {{ toDelete.name }}?</h3>
           <p>Se eliminará el medicamento y todo su historial de tomas.</p>
           <div class="confirm-actions">

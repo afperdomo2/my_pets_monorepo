@@ -18,7 +18,7 @@ const router = useRouter()
         </div>
 
         <div class="panel-headline">
-          <h2>Empieza tu<br /><em>historia.</em></h2>
+          <p class="panel-headline__title">Empieza tu<br /><em>historia.</em></p>
           <p>Crea tu cuenta y lleva un registro completo del bienestar de tus mascotas.</p>
         </div>
 
@@ -124,7 +124,7 @@ const router = useRouter()
   color: #fff;
 }
 
-.panel-headline h2 {
+.panel-headline__title {
   font-family: var(--font-display);
   font-size: var(--text-4xl);
   font-weight: 600;
@@ -133,7 +133,7 @@ const router = useRouter()
   margin-bottom: var(--space-4);
 }
 
-.panel-headline h2 em {
+.panel-headline__title em {
   font-style: italic;
   opacity: 0.85;
 }

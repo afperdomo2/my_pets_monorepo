@@ -40,10 +40,10 @@
 
 ## ♿ 4. Accesibilidad (a11y)
 
-- [ ] 🟢 HTML semántico — botones que son button, labels asociados y headings en orden.
+- [ ] 🟢 HTML semántico — botones que son button, labels asociados y headings en orden. _(corregido orden de headings en auth y botón fuera del link; quedan labels sin asociar)_
 - [ ] 🟢 Navegación completa por teclado — todo lo clickeable se alcanza con Tab y se activa con Enter.
 - [ ] 🟢 Contraste suficiente — WCAG AA como mínimo en texto y controles.
-- [ ] 🔵 Foco visible y gestionado — en modales y cambios de ruta el foco no se pierde.
+- [x] 🔵 Foco visible y gestionado — en modales y cambios de ruta el foco no se pierde. _(directiva focus-trap en diálogos y foco al contenido tras navegar)_
 - [ ] 🔵 Textos alternativos y ARIA solo cuando hace falta — el HTML semántico primero.
 - [ ] 🔵 axe o Lighthouse a11y en CI — sin violaciones críticas antes de mergear.
 - [ ] 🟣 Lectores de pantalla probados — NVDA o VoiceOver en el flujo principal.

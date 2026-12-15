@@ -139,7 +139,7 @@ async function handleSubmit() {
 <template>
   <Teleport to="body">
     <div class="modal-backdrop" @click.self="emit('close')">
-      <div class="modal" role="dialog" :aria-label="isEdit ? 'Editar medicamento' : 'Nuevo medicamento'">
+      <div class="modal" v-focus-trap aria-modal="true" role="dialog" :aria-label="isEdit ? 'Editar medicamento' : 'Nuevo medicamento'">
         <div class="modal-header">
           <div>
             <h2 class="modal-title">{{ isEdit ? 'Editar medicamento' : 'Nuevo medicamento' }}</h2>

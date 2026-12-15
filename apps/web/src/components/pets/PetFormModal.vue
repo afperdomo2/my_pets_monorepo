@@ -257,7 +257,7 @@ function close() {
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="modelValue" class="modal-backdrop" @click.self="close">
-        <div class="modal" role="dialog" :aria-label="mode === 'create' ? 'Nueva mascota' : 'Editar mascota'">
+        <div class="modal" v-focus-trap aria-modal="true" role="dialog" :aria-label="mode === 'create' ? 'Nueva mascota' : 'Editar mascota'">
           <!-- Header -->
           <div class="modal-header">
             <div class="modal-header__text">

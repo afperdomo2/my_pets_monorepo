@@ -7,6 +7,7 @@ import { VueQueryPlugin, QueryClient } from '@tanstack/vue-query'
 import App from './App.vue'
 import router from './router'
 import { useAuthStore } from '@/stores/auth'
+import { focusTrap } from '@/directives/focusTrap'
 
 const app = createApp(App)
 const pinia = createPinia()
@@ -25,6 +26,8 @@ const queryClient = new QueryClient({
     },
   },
 })
+
+app.directive('focus-trap', focusTrap)
 
 app.use(pinia)
 app.use(router)

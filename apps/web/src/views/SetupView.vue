@@ -55,7 +55,7 @@ const handleSetup = handleSubmit(async (values) => {
         </div>
 
         <div class="panel-headline">
-          <h2>Configura tu<br /><em>sistema.</em></h2>
+          <p class="panel-headline__title">Configura tu<br /><em>sistema.</em></p>
           <p>Crea el primer usuario administrador para comenzar a usar la plataforma.</p>
         </div>
 
@@ -234,7 +234,7 @@ const handleSetup = handleSubmit(async (values) => {
   color: #fff;
 }
 
-.panel-headline h2 {
+.panel-headline__title {
   font-family: var(--font-display);
   font-size: var(--text-4xl);
   font-weight: 600;
@@ -243,7 +243,7 @@ const handleSetup = handleSubmit(async (values) => {
   margin-bottom: var(--space-4);
 }
 
-.panel-headline h2 em {
+.panel-headline__title em {
   font-style: italic;
   opacity: 0.85;
 }

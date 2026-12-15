@@ -156,21 +156,23 @@ function isActive(itemName: string): boolean {
       <div class="sidebar-divider" />
 
       <!-- User profile -->
-      <RouterLink
-        to="/profile"
-        class="sidebar-user"
-        :class="{ 'sidebar-user--active': isActive('profile') }"
-        :aria-current="isActive('profile') ? 'page' : undefined"
-      >
-        <div class="user-avatar">{{ userInitials }}</div>
-        <div class="user-info">
-          <span class="user-name">{{ authStore.user?.name ?? '—' }}</span>
-          <span class="user-role">{{ userRole }}</span>
-        </div>
-        <button class="user-logout" title="Cerrar sesión" @click.prevent="handleLogout">
+      <div class="sidebar-user-row">
+        <RouterLink
+          to="/profile"
+          class="sidebar-user"
+          :class="{ 'sidebar-user--active': isActive('profile') }"
+          :aria-current="isActive('profile') ? 'page' : undefined"
+        >
+          <div class="user-avatar">{{ userInitials }}</div>
+          <div class="user-info">
+            <span class="user-name">{{ authStore.user?.name ?? '—' }}</span>
+            <span class="user-role">{{ userRole }}</span>
+          </div>
+        </RouterLink>
+        <button type="button" class="user-logout" title="Cerrar sesión" aria-label="Cerrar sesión" @click="handleLogout">
           <IconLogout :size="16" :stroke-width="1.75" />
         </button>
-      </RouterLink>
+      </div>
     </div>
   </aside>
 
@@ -184,6 +186,7 @@ function isActive(itemName: string): boolean {
       >
         <div
           class="install-modal"
+          v-focus-trap
           role="dialog"
           aria-modal="true"
           aria-labelledby="install-modal-title"
@@ -408,12 +411,20 @@ function isActive(itemName: string): boolean {
 }
 
 /* ── User card ────────────────────────────────────────────── */
+.sidebar-user-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 var(--space-3);
+}
+
 .sidebar-user {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  margin: 0 var(--space-3);
+  flex: 1;
+  min-width: 0;
   border-radius: var(--radius-md);
   transition: background var(--transition-fast);
   text-decoration: none;

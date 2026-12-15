@@ -236,4 +236,13 @@ router.beforeEach(async (to) => {
   }
 })
 
+router.afterEach(() => {
+  window.requestAnimationFrame(() => {
+    const target = document.querySelector<HTMLElement>('#main-content, main, h1')
+    if (!target) return
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+    target.focus({ preventScroll: true })
+  })
+})
+
 export default router

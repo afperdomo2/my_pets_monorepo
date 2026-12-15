@@ -209,7 +209,7 @@ function onMonthChange() {
 
     <Teleport to="body">
       <div v-if="toDelete" class="modal-backdrop" @click.self="toDelete = null">
-        <div class="confirm-modal" role="dialog" aria-label="Eliminar gasto">
+        <div class="confirm-modal" v-focus-trap aria-modal="true" role="dialog" aria-label="Eliminar gasto">
           <h3>¿Eliminar este gasto?</h3>
           <p>
             Se eliminará "{{ toDelete.description }}" por

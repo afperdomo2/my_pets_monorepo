@@ -193,7 +193,7 @@ function deltaLabel(grams: number): string {
 
     <Teleport to="body">
       <div v-if="entryToDelete" class="modal-backdrop" @click.self="entryToDelete = null">
-        <div class="confirm-modal" role="dialog" aria-label="Eliminar medición">
+        <div class="confirm-modal" v-focus-trap aria-modal="true" role="dialog" aria-label="Eliminar medición">
           <h3>¿Eliminar esta medición?</h3>
           <p>
             Se eliminará el peso de {{ formatWeight(entryToDelete.weight_grams) }} del

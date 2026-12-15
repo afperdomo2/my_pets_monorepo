@@ -56,7 +56,7 @@ function handleGoogleLogin() {
         </div>
 
         <div class="panel-headline">
-          <h2>Cuida lo que más<br /><em>importa.</em></h2>
+          <p class="panel-headline__title">Cuida lo que más<br /><em>importa.</em></p>
           <p>Gestiona la salud y el bienestar de tus mascotas en un solo lugar.</p>
         </div>
 
@@ -220,7 +220,7 @@ function handleGoogleLogin() {
   color: #fff;
 }
 
-.panel-headline h2 {
+.panel-headline__title {
   font-family: var(--font-display);
   font-size: var(--text-4xl);
   font-weight: 600;
@@ -229,7 +229,7 @@ function handleGoogleLogin() {
   margin-bottom: var(--space-4);
 }
 
-.panel-headline h2 em {
+.panel-headline__title em {
   font-style: italic;
   opacity: 0.85;
 }

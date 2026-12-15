@@ -202,7 +202,7 @@ async function confirmDelete() {
 
     <Teleport to="body">
       <div v-if="toDelete" class="modal-backdrop" @click.self="toDelete = null">
-        <div class="confirm-modal" role="dialog" aria-label="Eliminar cita">
+        <div class="confirm-modal" v-focus-trap aria-modal="true" role="dialog" aria-label="Eliminar cita">
           <h3>¿Eliminar la cita "{{ toDelete.title }}"?</h3>
           <p>Esta acción no se puede deshacer.</p>
           <div class="confirm-actions">

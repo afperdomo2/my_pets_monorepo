@@ -147,7 +147,7 @@ async function confirmDelete() {
 
     <Teleport to="body">
       <div v-if="toDelete" class="modal-backdrop" @click.self="toDelete = null">
-        <div class="confirm-modal" role="dialog" aria-label="Eliminar tarea">
+        <div class="confirm-modal" v-focus-trap aria-modal="true" role="dialog" aria-label="Eliminar tarea">
           <h3>¿Eliminar {{ toDelete.title }}?</h3>
           <p>Se eliminará la tarea y su historial de cumplimiento.</p>
           <div class="confirm-actions">
