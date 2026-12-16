@@ -13,9 +13,7 @@ El repositorio usa dos generadores:
 | Entorno | Fuente editable | PNG claro | PNG oscuro |
 |---|---|---|---|
 | Local | [`architecture-local.html`](architecture-local.html) | [`architecture-local.png`](architecture-local.png) | [`architecture-local-dark.png`](architecture-local-dark.png) |
-| Staging resumen | [`architecture-staging.html`](architecture-staging.html) | [`architecture-staging.png`](architecture-staging.png) | [`architecture-staging-dark.png`](architecture-staging-dark.png) |
 | Staging detalle | [`architecture-staging-detail.html`](architecture-staging-detail.html) | [`architecture-staging-detail.png`](architecture-staging-detail.png) | [`architecture-staging-detail-dark.png`](architecture-staging-detail-dark.png) |
-| Prod resumen | [`architecture.html`](architecture.html) | [`architecture.png`](architecture.png) | [`architecture-dark.png`](architecture-dark.png) |
 | Prod detalle | [`architecture-prod-detail.html`](architecture-prod-detail.html) | [`architecture-prod-detail.png`](architecture-prod-detail.png) | [`architecture-prod-detail-dark.png`](architecture-prod-detail-dark.png) |
 
 Cada HTML es autocontenido: fuentes, iconos y estilos van embebidos como data URIs. El tema oscuro
@@ -28,7 +26,7 @@ de texto fuera del diagrama no recortan la parte inferior. Para el tema oscuro s
 `data-theme="dark"` en stack-diagram o el archivo `-dark.html` en Diagram Design. Tamaños:
 
 - Local: **2000×1080** (`1000×540`).
-- Staging, prod y flujos CI/CD: **2560×1440** (`1280×720`).
+- Flujos de staging y CI/CD: **2560×1440** (`1280×720`).
 - Staging detalle: **3200×2100** (`1600×1050`).
 - Prod detalle: **3360×2100** (`1680×1050`).
 - Pipeline de despliegue: **3200×1800** (`1600×900`).
@@ -58,6 +56,8 @@ stack-diagram.
   por SNS y el presupuesto por AWS Budgets.
 - El detalle de prod suma CloudFront (`HTTPS edge`) fuera de la VPC, `origin HTTP` hacia el ALB,
   tareas `x2` y logs de 30 días; su lede menciona observabilidad y presupuesto.
+- El detalle de prod agrega Google OAuth como nodo externo fuera de AWS Cloud, con logo de svgl y
+  flecha punteada neutral desde NAT Gateway etiquetada `OAuth · 443`.
 - Las reglas exactas de SGs quedan en `docs/architecture-staging.md` para no saturar el dibujo.
 
 ## Flujos de ramas y CI/CD (Diagram Design)

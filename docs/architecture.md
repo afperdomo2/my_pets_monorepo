@@ -40,14 +40,16 @@ Detalle completo de recursos, datos y flujos de staging:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/architecture-prod-detail-dark.png">
-  <img src="diagrams/architecture-prod-detail.png" alt="Detalle de prod: usuario → CloudFront HTTPS → ALB HTTP origin en subred pública con NAT Gateway; subred privada con ECS Fargate web/api (2 tareas cada uno) y RDS PostgreSQL; Internet Gateway, VPC Endpoint S3, ECR, Secrets Manager, roles IAM de ECS, bloque punteado de observabilidad y costos (CloudWatch logs · alarmas · dashboard → SNS → email y AWS Budgets → email) y GitHub Actions publicando imágenes en ECR.">
+  <img src="diagrams/architecture-prod-detail.png" alt="Detalle de prod: usuario → CloudFront HTTPS → ALB HTTP origin en subred pública con NAT Gateway; subred privada con ECS Fargate web/api (2 tareas cada uno) y RDS PostgreSQL; Internet Gateway, VPC Endpoint S3, ECR, Secrets Manager, Google OAuth (login externo vía NAT 443), roles IAM de ECS, bloque punteado de observabilidad y costos (CloudWatch logs · alarmas · dashboard → SNS → email y AWS Budgets → email) y GitHub Actions publicando imágenes en ECR.">
 </picture>
 
 CloudFront entrega HTTPS con su dominio por defecto y reenvía por HTTP al ALB (el origen no tiene
 dominio ni certificado propio); el security group del ALB solo acepta tráfico desde el prefix list
 de CloudFront. El ALB enruta `/` a ECS web y `/api/*` a ECS api. La API habla con
 RDS PostgreSQL en subred privada; ECS sale a internet por el NAT Gateway, usa el S3 Gateway Endpoint
-para S3 y lee sus secretos desde Secrets Manager. Cada servicio ECS corre 2 tareas en prod y los
+para S3 y lee sus secretos desde Secrets Manager. El login con Google OAuth usa esa misma salida
+HTTPS por el NAT Gateway: el navegador hace el consentimiento y la API intercambia el código con
+Google por el puerto 443. Cada servicio ECS corre 2 tareas en prod y los
 logs se retienen 30 días en CloudWatch. `APP_URL` y `FRONTEND_URL` usan la URL HTTPS de CloudFront,
 y las cookies de autenticación detectan HTTPS detrás de CloudFront/ALB. GitHub Actions publica las
 imágenes en ECR. El bloque punteado de observabilidad y costos muestra CloudWatch, SNS y email, más
