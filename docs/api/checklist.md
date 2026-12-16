@@ -106,7 +106,7 @@
 - [x] 🟢 No root + imagen mínima — distroless o alpine. _(API alpine + USER app; web nginx-unprivileged)_
 - [x] 🟢 .dockerignore — no copiar node_modules, .git ni secretos.
 - [x] 🟢 docker-compose — todo el stack local con un comando.
-- [x] 🔵 Solo lectura, sin escalada — menos superficie de ataque. _(readonlyRootFilesystem en ECS; read_only y no-new-privileges en Compose)_
+- [x] 🔵 Solo lectura, sin escalada — menos superficie de ataque. _(readonlyRootFilesystem en API ECS; read_only y no-new-privileges en Compose)_
 - [x] 🔵 HEALTHCHECK — el contenedor informa si está sano.
 - [ ] 🟣 Imágenes por digest — build reproducible.
 

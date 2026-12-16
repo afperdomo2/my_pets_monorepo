@@ -188,29 +188,16 @@ resource "aws_ecs_task_definition" "web" {
   execution_role_arn       = aws_iam_role.execution.arn
   task_role_arn            = aws_iam_role.task.arn
 
-  volume {
-    name = "web-tmp"
-  }
-
-  volume {
-    name = "web-cache"
-  }
-
   container_definitions = jsonencode([
     {
-      name                   = "web"
-      image                  = "${var.web_repository_url}:${var.image_tag}"
-      essential              = true
-      readonlyRootFilesystem = true
+      name      = "web"
+      image     = "${var.web_repository_url}:${var.image_tag}"
+      essential = true
       portMappings = [
         {
           containerPort = 8080
           protocol      = "tcp"
         }
-      ]
-      mountPoints = [
-        { sourceVolume = "web-tmp", containerPath = "/tmp", readOnly = false },
-        { sourceVolume = "web-cache", containerPath = "/var/cache/nginx", readOnly = false },
       ]
       logConfiguration = {
         logDriver = "awslogs"
