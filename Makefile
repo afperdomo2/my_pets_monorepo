@@ -19,8 +19,8 @@ COMPOSE_FILE ?= docker-compose.prod.yml
 COMPOSE      = docker compose -f $(COMPOSE_FILE)
 TEST_FLAGS   ?= -v
 
-.PHONY: help dev-api build-api test-api test-api-integration lint-api tidy swag clean \
-        dev-web build-web lint-web type-check-web \
+.PHONY: help dev-api build-api test-api test-api-integration seed-dev lint-api tidy swag clean \
+        dev-web build-web lint-web type-check-web test-web \
         docker-dev docker-down docker-logs \
         tf-fmt tf-validate tf-bootstrap-plan tf-bootstrap-apply \
         tf-plan-staging tf-apply-staging tf-destroy-staging \
@@ -37,8 +37,7 @@ help: ## Mostrar esta ayuda (target por defecto)
 	@printf "  %-22s %s\n" "TEST_FLAGS" "Flags extra para go test (actual: $(TEST_FLAGS))"
 	@printf "  %-22s %s\n" "TF_DIR" "Directorio Terraform (actual: $(TF_DIR))"
 	@printf "\nEjemplos:\n"
-	@printf "  make test-api TEST_FLAGS=\"-run TestLogin -v\"\n"
-	@printf "  make docker-dev COMPOSE_FILE=docker-compose.aws.yml\n\n"
+	@printf "  make test-api TEST_FLAGS=\"-run TestLogin -v\"\n\n"
 
 ##@ Backend (Go)
 
@@ -65,6 +64,9 @@ swag: ## Regenerar Swagger en apps/api/docs/ (instala swag si falta)
 test-api: ## Tests de handlers y unitarios (rápido, sin Docker)
 	@cd $(API_DIR) && go test ./... $(TEST_FLAGS)
 
+seed-dev: ## Cargar datos falsos en el Postgres de desarrollo (DATABASE_URL)
+	@cd $(API_DIR) && go run ./cmd/seed
+
 test-api-integration: ## Tests + repositorio con Postgres real (requiere Docker, ~5 min)
 	@docker info >/dev/null 2>&1 || { \
 		echo "Error: Docker no está disponible. Iniciá Docker y reintentá."; \
@@ -88,6 +90,9 @@ lint-web: ## Oxlint + ESLint del frontend
 
 type-check-web: ## Chequeo de tipos con vue-tsc
 	@pnpm --filter web type-check
+
+test-web: ## Tests unitarios del frontend (Vitest, lógica pura)
+	@pnpm --filter web test
 
 ##@ Docker
 

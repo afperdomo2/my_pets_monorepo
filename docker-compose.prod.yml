@@ -28,6 +28,11 @@ services:
     labels: *production-labels
     expose:
       - "8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
     environment:
       PORT: "8080"
       GIN_MODE: release
@@ -54,9 +59,15 @@ services:
       dockerfile: apps/web/Dockerfile.prod
     labels: *production-labels
     ports:
-      - "80:80"
+      - "80:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://localhost:80/ || exit 1"]
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/ || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3

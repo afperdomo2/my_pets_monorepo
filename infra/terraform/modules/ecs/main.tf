@@ -144,6 +144,7 @@ resource "aws_ecs_task_definition" "api" {
           protocol      = "tcp"
         }
       ]
+      readonlyRootFilesystem = true
       environment = [
         { name = "PORT", value = "8080" },
         { name = "GIN_MODE", value = "release" },
@@ -194,7 +195,7 @@ resource "aws_ecs_task_definition" "web" {
       essential = true
       portMappings = [
         {
-          containerPort = 80
+          containerPort = 8080
           protocol      = "tcp"
         }
       ]
@@ -282,7 +283,7 @@ resource "aws_ecs_service" "web" {
   load_balancer {
     target_group_arn = var.web_target_group_arn
     container_name   = "web"
-    container_port   = 80
+    container_port   = 8080
   }
 
   deployment_circuit_breaker {

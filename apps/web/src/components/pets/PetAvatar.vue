@@ -69,11 +69,11 @@ function getInitials(name: string): string {
 }
 
 /* Background colors per species */
-.bg--dog    { background: #fef3c7; color: #92400e; }
-.bg--cat    { background: #ede9fe; color: #5b21b6; }
-.bg--bird   { background: #cffafe; color: #0e7490; }
-.bg--rabbit { background: #fce7f3; color: #9d174d; }
-.bg--fish   { background: #dbeafe; color: #1e40af; }
+.bg--dog    { background: var(--color-species-dog-bg); color: var(--color-species-dog-text); }
+.bg--cat    { background: var(--color-species-cat-bg); color: var(--color-species-cat-text); }
+.bg--bird   { background: var(--color-species-bird-bg); color: var(--color-species-bird-text); }
+.bg--rabbit { background: var(--color-species-rabbit-bg); color: var(--color-species-rabbit-text); }
+.bg--fish   { background: var(--color-species-fish-bg); color: var(--color-species-fish-text); }
 .bg--other  { background: var(--color-accent-light); color: var(--color-accent-dark); }
 
 /* Sizes */

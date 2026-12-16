@@ -35,10 +35,10 @@ func parseAppID(c *gin.Context) (string, bool) {
 }
 
 // GetApplicationsByHealthRecord maneja GET /api/v1/vaccine-applications/health-record/:id
-// Retorna todas las aplicaciones de un health_record específico.
+// Retorna todas las aplicaciones de un health_record del usuario autenticado.
 //
 //	@Summary	Listar aplicaciones de un registro de salud
-//	@Description	Obtiene todas las aplicaciones de un registro de salud específico.
+//	@Description	Obtiene todas las aplicaciones de un registro de salud del usuario autenticado.
 //	@Tags		vaccine-applications
 //	@Produce	json
 //	@Security	CookieAuth
@@ -55,7 +55,7 @@ func (h *Handler) GetApplicationsByHealthRecord(c *gin.Context) {
 		return
 	}
 
-	apps, err := h.repo.GetByHealthRecordID(c.Request.Context(), healthRecordID)
+	apps, err := h.repo.GetByHealthRecordID(c.Request.Context(), healthRecordID, ownerID(c))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al obtener aplicaciones"})
 		return
@@ -65,10 +65,10 @@ func (h *Handler) GetApplicationsByHealthRecord(c *gin.Context) {
 }
 
 // GetApplicationByID maneja GET /api/v1/vaccine-applications/:id
-// Retorna una aplicación específica por su ID.
+// Retorna una aplicación específica del usuario autenticado.
 //
 //	@Summary	Obtener aplicación por ID
-//	@Description	Obtiene una aplicación específica por su ID.
+//	@Description	Obtiene una aplicación específica por su ID si pertenece al usuario autenticado.
 //	@Tags		vaccine-applications
 //	@Produce	json
 //	@Security	CookieAuth
@@ -85,7 +85,7 @@ func (h *Handler) GetApplicationByID(c *gin.Context) {
 		return
 	}
 
-	app, err := h.repo.GetByID(c.Request.Context(), id)
+	app, err := h.repo.GetByID(c.Request.Context(), id, ownerID(c))
 	if errors.Is(err, ErrNotFound) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "aplicación no encontrada"})
 		return
@@ -110,6 +110,7 @@ func (h *Handler) GetApplicationByID(c *gin.Context) {
 //	@Param		app	body		CreatePayload	true	"Datos de la aplicación"
 //	@Success	201	{object}	map[string]interface{}	"data: VaccineApplication"
 //	@Failure	400	{object}	map[string]string		"error de validación"
+//	@Failure	404	{object}	map[string]string		"registro de salud no encontrado"
 //	@Failure	401	{object}	map[string]string		"autenticación requerida"
 //	@Failure	500	{object}	map[string]string		"mensaje de error"
 //	@Router		/api/v1/vaccine-applications [post]
@@ -126,31 +127,37 @@ func (h *Handler) CreateApplication(c *gin.Context) {
 		return
 	}
 
+	uid := ownerID(c)
 	app := models.VaccineApplication{
 		HealthRecordID:  payload.HealthRecordID,
 		ApplicationDate: appDate,
 		Notes:           payload.Notes,
 	}
 
-	created, err := h.repo.Create(c.Request.Context(), app)
+	created, err := h.repo.Create(c.Request.Context(), uid, app)
+	if errors.Is(err, ErrNotFound) {
+		c.JSON(http.StatusNotFound, gin.H{"error": "registro de salud no encontrado"})
+		return
+	}
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al crear aplicación"})
 		return
 	}
 
 	// Actualizar last_dose_date, applied_doses_count y next_dose_date en health_record
-	if err := h.repo.UpdateHealthRecordAfterApplication(c.Request.Context(), payload.HealthRecordID, payload.ApplicationDate, payload.NextDoseDate); err != nil {
+	if err := h.repo.UpdateHealthRecordAfterApplication(c.Request.Context(), payload.HealthRecordID, uid, payload.ApplicationDate, payload.NextDoseDate); err != nil {
 		// Log error but don't fail the request
 	}
 
+	c.Header("Location", "/api/v1/vaccine-applications/"+created.ID)
 	c.JSON(http.StatusCreated, gin.H{"data": created})
 }
 
 // UpdateApplication maneja PUT /api/v1/vaccine-applications/:id
-// Actualiza una aplicación existente.
+// Actualiza una aplicación existente del usuario autenticado.
 //
 //	@Summary	Actualizar una aplicación de vacuna
-//	@Description	Actualiza la fecha y/o nota de una aplicación existente.
+//	@Description	Actualiza la fecha y/o nota de una aplicación existente del usuario.
 //	@Tags		vaccine-applications
 //	@Accept		json
 //	@Produce	json
@@ -175,7 +182,8 @@ func (h *Handler) UpdateApplication(c *gin.Context) {
 		return
 	}
 
-	app, err := h.repo.GetByID(c.Request.Context(), id)
+	uid := ownerID(c)
+	app, err := h.repo.GetByID(c.Request.Context(), id, uid)
 	if errors.Is(err, ErrNotFound) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "aplicación no encontrada"})
 		return
@@ -198,7 +206,11 @@ func (h *Handler) UpdateApplication(c *gin.Context) {
 		app.Notes = payload.Notes
 	}
 
-	updated, err := h.repo.Update(c.Request.Context(), app)
+	updated, err := h.repo.Update(c.Request.Context(), uid, app)
+	if errors.Is(err, ErrNotFound) {
+		c.JSON(http.StatusNotFound, gin.H{"error": "aplicación no encontrada"})
+		return
+	}
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "error al actualizar aplicación"})
 		return
@@ -208,15 +220,15 @@ func (h *Handler) UpdateApplication(c *gin.Context) {
 }
 
 // DeleteApplication maneja DELETE /api/v1/vaccine-applications/:id
-// Elimina una aplicación de vacuna.
+// Elimina una aplicación de vacuna del usuario autenticado.
 //
 //	@Summary	Eliminar una aplicación de vacuna
-//	@Description	Elimina una aplicación de vacuna o desparasitación.
+//	@Description	Elimina una aplicación de vacuna o desparasitación del usuario autenticado.
 //	@Tags		vaccine-applications
 //	@Produce	json
 //	@Security	CookieAuth
 //	@Param		id	path		string	true	"ID de la aplicación"
-//	@Success	200	{object}	map[string]string	"message: aplicación eliminada"
+//	@Success	204	"sin contenido"
 //	@Failure	400	{object}	map[string]string	"id inválido"
 //	@Failure	401	{object}	map[string]string	"autenticación requerida"
 //	@Failure	404	{object}	map[string]string	"aplicación no encontrada"
@@ -228,7 +240,7 @@ func (h *Handler) DeleteApplication(c *gin.Context) {
 		return
 	}
 
-	err := h.repo.Delete(c.Request.Context(), id)
+	err := h.repo.Delete(c.Request.Context(), id, ownerID(c))
 	if errors.Is(err, ErrNotFound) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "aplicación no encontrada"})
 		return
@@ -238,5 +250,5 @@ func (h *Handler) DeleteApplication(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "aplicación eliminada"})
+	c.Status(http.StatusNoContent)
 }

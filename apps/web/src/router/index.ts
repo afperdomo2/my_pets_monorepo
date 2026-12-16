@@ -47,6 +47,16 @@ const router = createRouter({
           component: HomeView,
         },
         {
+          path: 'today',
+          name: 'today',
+          component: () => import('../views/TodayView.vue'),
+        },
+        {
+          path: 'activity',
+          name: 'activity',
+          component: () => import('../views/ActivityView.vue'),
+        },
+        {
           path: 'pets',
           name: 'pets',
           component: () => import('../views/PetsView.vue'),
@@ -76,6 +86,21 @@ const router = createRouter({
               name: 'pet-detail-exams',
               component: () => import('../views/pet-detail/PetExamsView.vue'),
             },
+            {
+              path: 'medications',
+              name: 'pet-detail-medications',
+              component: () => import('../views/pet-detail/PetMedicationsView.vue'),
+            },
+            {
+              path: 'weight',
+              name: 'pet-detail-weight',
+              component: () => import('../views/pet-detail/PetWeightView.vue'),
+            },
+            {
+              path: 'routine',
+              name: 'pet-detail-routine',
+              component: () => import('../views/pet-detail/PetRoutineView.vue'),
+            },
           ],
         },
         {
@@ -84,14 +109,19 @@ const router = createRouter({
           component: () => import('../views/VaccinesView.vue'),
         },
         {
+          path: 'expenses',
+          name: 'expenses',
+          component: () => import('../views/ExpensesView.vue'),
+        },
+        {
+          path: 'appointments',
+          name: 'appointments',
+          component: () => import('../views/AppointmentsView.vue'),
+        },
+        {
           path: 'reports',
           name: 'reports',
           component: () => import('../views/ReportsView.vue'),
-        },
-        {
-          path: 'settings',
-          name: 'settings',
-          component: () => import('../views/SettingsView.vue'),
         },
         {
           path: 'profile',
@@ -121,6 +151,34 @@ const router = createRouter({
           ],
         },
       ],
+    },
+
+    // Informe de salud imprimible (sin AppLayout, protegido por JWT)
+    {
+      path: '/reports/pets/:petId',
+      name: 'report-pet',
+      component: () => import('../views/PetReportView.vue'),
+      meta: { requiresAuth: true },
+    },
+    // Certificado de vacunación imprimible (sin AppLayout, protegido por JWT)
+    {
+      path: '/reports/pets/:petId/certificate',
+      name: 'report-pet-certificate',
+      component: () => import('../views/PetVaccinationCertificateView.vue'),
+      meta: { requiresAuth: true },
+    },
+    // Ficha de emergencia imprimible (sin AppLayout, protegido por JWT)
+    {
+      path: '/pets/:id/emergency-card',
+      name: 'pet-emergency-card',
+      component: () => import('../views/PetEmergencyCardView.vue'),
+      meta: { requiresAuth: true },
+    },
+
+    // Configuración eliminada: redirigir enlaces guardados al inicio
+    {
+      path: '/settings',
+      redirect: '/',
     },
 
     // Catch-all → login
@@ -176,6 +234,15 @@ router.beforeEach(async (to) => {
   if ((to.name === 'login' || to.name === 'register') && authStore.isAuthenticated) {
     return { name: 'home' }
   }
+})
+
+router.afterEach(() => {
+  window.requestAnimationFrame(() => {
+    const target = document.querySelector<HTMLElement>('#main-content, main, h1')
+    if (!target) return
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+    target.focus({ preventScroll: true })
+  })
 })
 
 export default router

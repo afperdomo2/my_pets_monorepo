@@ -1,5 +1,137 @@
 basePath: /
 definitions:
+  activity.ActivityItem:
+    properties:
+      action:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      occurred_at:
+        type: string
+      pet_id:
+        type: string
+      pet_name:
+        type: string
+      title:
+        type: string
+      type:
+        type: string
+    type: object
+  activity.ActivityReport:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/activity.ActivityItem'
+        type: array
+      page:
+        type: integer
+      per_page:
+        type: integer
+      total:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
+  appointment.CreatePayload:
+    properties:
+      address:
+        maxLength: 200
+        type: string
+      clinic:
+        maxLength: 150
+        type: string
+      duration_minutes:
+        maximum: 1440
+        minimum: 5
+        type: integer
+      notes:
+        maxLength: 1000
+        type: string
+      pet_id:
+        type: string
+      phone:
+        maxLength: 30
+        type: string
+      reason:
+        maxLength: 1000
+        type: string
+      starts_at:
+        type: string
+      status:
+        enum:
+        - scheduled
+        - completed
+        - cancelled
+        type: string
+      title:
+        maxLength: 150
+        minLength: 1
+        type: string
+      vet_name:
+        maxLength: 100
+        type: string
+    required:
+    - pet_id
+    - starts_at
+    - title
+    type: object
+  appointment.StatusPayload:
+    properties:
+      status:
+        enum:
+        - scheduled
+        - completed
+        - cancelled
+        type: string
+    required:
+    - status
+    type: object
+  appointment.UpdatePayload:
+    properties:
+      address:
+        maxLength: 200
+        type: string
+      clinic:
+        maxLength: 150
+        type: string
+      duration_minutes:
+        maximum: 1440
+        minimum: 5
+        type: integer
+      notes:
+        maxLength: 1000
+        type: string
+      pet_id:
+        type: string
+      phone:
+        maxLength: 30
+        type: string
+      reason:
+        maxLength: 1000
+        type: string
+      starts_at:
+        type: string
+      status:
+        enum:
+        - scheduled
+        - completed
+        - cancelled
+        type: string
+      title:
+        maxLength: 150
+        minLength: 1
+        type: string
+      vet_name:
+        maxLength: 100
+        type: string
+    required:
+    - pet_id
+    - starts_at
+    - status
+    - title
+    type: object
   auth.ChangePasswordPayload:
     properties:
       confirm_password:
@@ -40,6 +172,115 @@ definitions:
     required:
     - email
     - name
+    type: object
+  care.CreateTaskPayload:
+    properties:
+      category:
+        enum:
+        - feeding
+        - walk
+        - hygiene
+        - grooming
+        - training
+        - other
+        type: string
+      frequency_type:
+        enum:
+        - daily
+        - every_days
+        - weekly
+        type: string
+      interval_value:
+        maximum: 365
+        minimum: 1
+        type: integer
+      notes:
+        maxLength: 1000
+        type: string
+      pet_id:
+        type: string
+      times:
+        items:
+          type: string
+        type: array
+      title:
+        maxLength: 100
+        minLength: 1
+        type: string
+      weekdays:
+        items:
+          type: integer
+        type: array
+    required:
+    - frequency_type
+    - pet_id
+    - times
+    - title
+    type: object
+  care.LogPayload:
+    properties:
+      notes:
+        maxLength: 500
+        type: string
+      scheduled_date:
+        type: string
+      scheduled_time:
+        type: string
+      status:
+        enum:
+        - done
+        - skipped
+        type: string
+      task_id:
+        type: string
+    required:
+    - scheduled_date
+    - scheduled_time
+    - status
+    - task_id
+    type: object
+  care.UpdateTaskPayload:
+    properties:
+      active:
+        type: boolean
+      category:
+        enum:
+        - feeding
+        - walk
+        - hygiene
+        - grooming
+        - training
+        - other
+        type: string
+      frequency_type:
+        enum:
+        - daily
+        - every_days
+        - weekly
+        type: string
+      interval_value:
+        maximum: 365
+        minimum: 1
+        type: integer
+      notes:
+        maxLength: 1000
+        type: string
+      times:
+        items:
+          type: string
+        type: array
+      title:
+        maxLength: 100
+        minLength: 1
+        type: string
+      weekdays:
+        items:
+          type: integer
+        type: array
+    required:
+    - frequency_type
+    - times
+    - title
     type: object
   exam.CompletePayload:
     properties:
@@ -121,6 +362,68 @@ definitions:
         type: string
       scheduled_date:
         type: string
+    type: object
+  expense.CreatePayload:
+    properties:
+      amount_cents:
+        minimum: 1
+        type: integer
+      category:
+        enum:
+        - vet
+        - food
+        - medicine
+        - grooming
+        - insurance
+        - accessories
+        - other
+        type: string
+      currency:
+        type: string
+      date:
+        type: string
+      description:
+        maxLength: 200
+        minLength: 1
+        type: string
+      pet_id:
+        type: string
+    required:
+    - amount_cents
+    - category
+    - date
+    - description
+    type: object
+  expense.UpdatePayload:
+    properties:
+      amount_cents:
+        minimum: 1
+        type: integer
+      category:
+        enum:
+        - vet
+        - food
+        - medicine
+        - grooming
+        - insurance
+        - accessories
+        - other
+        type: string
+      currency:
+        type: string
+      date:
+        type: string
+      description:
+        maxLength: 200
+        minLength: 1
+        type: string
+      pet_id:
+        type: string
+    required:
+    - amount_cents
+    - category
+    - date
+    - description
     type: object
   health_catalog.CreateHealthCatalogPayload:
     properties:
@@ -237,8 +540,144 @@ definitions:
     - category
     - name
     type: object
+  medication.CreatePayload:
+    properties:
+      dose:
+        maxLength: 100
+        minLength: 1
+        type: string
+      end_date:
+        type: string
+      frequency_type:
+        enum:
+        - daily
+        - every_days
+        - as_needed
+        type: string
+      instructions:
+        maxLength: 1000
+        type: string
+      interval_value:
+        maximum: 365
+        minimum: 1
+        type: integer
+      name:
+        maxLength: 100
+        minLength: 1
+        type: string
+      pet_id:
+        type: string
+      prescriber:
+        maxLength: 100
+        type: string
+      reason:
+        maxLength: 1000
+        type: string
+      route:
+        enum:
+        - oral
+        - topical
+        - injection
+        - other
+        type: string
+      start_date:
+        type: string
+      times:
+        items:
+          type: string
+        type: array
+    required:
+    - dose
+    - frequency_type
+    - name
+    - pet_id
+    - start_date
+    type: object
+  medication.LogPayload:
+    properties:
+      notes:
+        maxLength: 500
+        type: string
+      scheduled_date:
+        type: string
+      scheduled_time:
+        type: string
+      status:
+        enum:
+        - given
+        - skipped
+        type: string
+    required:
+    - scheduled_date
+    - scheduled_time
+    - status
+    type: object
+  medication.StatusPayload:
+    properties:
+      status:
+        enum:
+        - active
+        - paused
+        - finished
+        type: string
+    required:
+    - status
+    type: object
+  medication.UpdatePayload:
+    properties:
+      dose:
+        maxLength: 100
+        minLength: 1
+        type: string
+      end_date:
+        type: string
+      frequency_type:
+        enum:
+        - daily
+        - every_days
+        - as_needed
+        type: string
+      instructions:
+        maxLength: 1000
+        type: string
+      interval_value:
+        maximum: 365
+        minimum: 1
+        type: integer
+      name:
+        maxLength: 100
+        minLength: 1
+        type: string
+      prescriber:
+        maxLength: 100
+        type: string
+      reason:
+        maxLength: 1000
+        type: string
+      route:
+        enum:
+        - oral
+        - topical
+        - injection
+        - other
+        type: string
+      start_date:
+        type: string
+      times:
+        items:
+          type: string
+        type: array
+    required:
+    - dose
+    - frequency_type
+    - name
+    - start_date
+    type: object
   pet.CreatePetPayload:
     properties:
+      allergies:
+        maxLength: 2000
+        type: string
       birth_date:
         type: string
       birth_date_exact:
@@ -246,11 +685,44 @@ definitions:
       breed:
         maxLength: 100
         type: string
+      chronic_conditions:
+        maxLength: 2000
+        type: string
+      color:
+        maxLength: 50
+        type: string
+      emergency_contact_name:
+        maxLength: 100
+        type: string
+      emergency_contact_phone:
+        maxLength: 30
+        type: string
+      insurance_policy:
+        maxLength: 100
+        type: string
+      insurance_provider:
+        maxLength: 100
+        type: string
       life_stage:
+        type: string
+      microchip_date:
+        type: string
+      microchip_number:
+        maxLength: 50
         type: string
       name:
         maxLength: 100
         minLength: 1
+        type: string
+      notes:
+        maxLength: 2000
+        type: string
+      sex:
+        description: Perfil ampliado (opcional)
+        enum:
+        - male
+        - female
+        - unknown
         type: string
       size:
         type: string
@@ -263,7 +735,19 @@ definitions:
         - fish
         - other
         type: string
+      sterilized:
+        type: boolean
+      vet_clinic:
+        maxLength: 150
+        type: string
+      vet_name:
+        maxLength: 100
+        type: string
+      vet_phone:
+        maxLength: 30
+        type: string
       weight_grams:
+        maximum: 500000
         minimum: 1
         type: integer
     required:
@@ -273,6 +757,9 @@ definitions:
     type: object
   pet.UpdatePetPayload:
     properties:
+      allergies:
+        maxLength: 2000
+        type: string
       birth_date:
         type: string
       birth_date_exact:
@@ -280,11 +767,55 @@ definitions:
       breed:
         maxLength: 100
         type: string
+      chronic_conditions:
+        maxLength: 2000
+        type: string
+      color:
+        maxLength: 50
+        type: string
+      emergency_contact_name:
+        maxLength: 100
+        type: string
+      emergency_contact_phone:
+        maxLength: 30
+        type: string
+      insurance_policy:
+        maxLength: 100
+        type: string
+      insurance_provider:
+        maxLength: 100
+        type: string
+      microchip_date:
+        type: string
+      microchip_number:
+        maxLength: 50
+        type: string
       name:
         maxLength: 100
         minLength: 1
         type: string
+      notes:
+        maxLength: 2000
+        type: string
+      sex:
+        description: Perfil ampliado (opcional)
+        enum:
+        - male
+        - female
+        - unknown
+        type: string
       size:
+        type: string
+      sterilized:
+        type: boolean
+      vet_clinic:
+        maxLength: 150
+        type: string
+      vet_name:
+        maxLength: 100
+        type: string
+      vet_phone:
+        maxLength: 30
         type: string
     required:
     - birth_date
@@ -362,6 +893,36 @@ definitions:
         maxLength: 1000
         type: string
     type: object
+  weight.CreatePayload:
+    properties:
+      measured_at:
+        type: string
+      notes:
+        maxLength: 500
+        type: string
+      weight_grams:
+        maximum: 500000
+        minimum: 1
+        type: integer
+    required:
+    - measured_at
+    - weight_grams
+    type: object
+  weight.UpdatePayload:
+    properties:
+      measured_at:
+        type: string
+      notes:
+        maxLength: 500
+        type: string
+      weight_grams:
+        maximum: 500000
+        minimum: 1
+        type: integer
+    required:
+    - measured_at
+    - weight_grams
+    type: object
 host: localhost:8080
 info:
   contact: {}
@@ -369,6 +930,248 @@ info:
   title: My Pets API
   version: "1.0"
 paths:
+  /api/v1/activity:
+    get:
+      description: Devuelve una línea de tiempo paginada de la actividad del usuario
+        y sus mascotas.
+      parameters:
+      - description: Número de página (por defecto 1)
+        in: query
+        name: page
+        type: integer
+      - description: Elementos por página (por defecto 10)
+        in: query
+        name: per_page
+        type: integer
+      - description: Filtrar por mascota
+        in: query
+        name: pet_id
+        type: string
+      - description: Filtrar por tipo de evento
+        in: query
+        name: type
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/activity.ActivityReport'
+        "400":
+          description: parámetros inválidos
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Feed de actividad
+      tags:
+      - activity
+  /api/v1/appointments:
+    get:
+      description: Lista las citas del usuario autenticado con filtros de alcance
+        y paginación.
+      parameters:
+      - description: Número de página
+        in: query
+        name: page
+        type: integer
+      - description: Elementos por página
+        in: query
+        name: per_page
+        type: integer
+      - description: ID de mascota
+        in: query
+        name: pet_id
+        type: string
+      - description: upcoming, past o vacío
+        in: query
+        name: scope
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: data, total, page, per_page, total_pages
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: parámetro inválido
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Listar citas veterinarias
+      tags:
+      - appointments
+    post:
+      consumes:
+      - application/json
+      description: Registra una nueva cita para una mascota.
+      parameters:
+      - description: Datos de la cita
+        in: body
+        name: appointment
+        required: true
+        schema:
+          $ref: '#/definitions/appointment.CreatePayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 'data: Appointment'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: mascota no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Crear cita veterinaria
+      tags:
+      - appointments
+  /api/v1/appointments/{id}:
+    delete:
+      description: Elimina una cita veterinaria.
+      parameters:
+      - description: ID de la cita
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: mensaje de confirmación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Eliminar cita
+      tags:
+      - appointments
+    put:
+      consumes:
+      - application/json
+      description: Actualiza una cita existente.
+      parameters:
+      - description: ID de la cita
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Datos actualizados
+        in: body
+        name: appointment
+        required: true
+        schema:
+          $ref: '#/definitions/appointment.UpdatePayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: Appointment'
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Actualizar cita veterinaria
+      tags:
+      - appointments
+  /api/v1/appointments/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      description: Marca una cita como programada, completada o cancelada.
+      parameters:
+      - description: ID de la cita
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Nuevo estado
+        in: body
+        name: status
+        required: true
+        schema:
+          $ref: '#/definitions/appointment.StatusPayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: Appointment'
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Cambiar estado de cita
+      tags:
+      - appointments
+  /api/v1/appointments/upcoming:
+    get:
+      description: Devuelve las próximas citas programadas del usuario.
+      parameters:
+      - description: Cantidad máxima (por defecto 5)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: []Appointment'
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Próximas citas
+      tags:
+      - appointments
   /api/v1/auth/google:
     get:
       description: Inicia el flujo de autenticación OAuth con Google. Redirige a la
@@ -433,7 +1236,8 @@ paths:
       - auth
   /api/v1/auth/logout:
     post:
-      description: Cierra la sesión eliminando las cookies de autenticación.
+      description: Cierra la sesión eliminando las cookies de autenticación y revocando
+        el refresh token.
       produces:
       - application/json
       responses:
@@ -482,7 +1286,7 @@ paths:
       consumes:
       - application/json
       description: Cambia la contraseña del usuario autenticado. Requiere la contraseña
-        actual.
+        actual y revoca las sesiones activas.
       parameters:
       - description: Datos de cambio de contraseña
         in: body
@@ -562,7 +1366,8 @@ paths:
       - auth
   /api/v1/auth/refresh:
     post:
-      description: Renueva el token de acceso usando la cookie de refresh token.
+      description: Valida y rota el refresh token. Si detecta reutilización de un
+        token revocado, revoca todas las sesiones del usuario.
       produces:
       - application/json
       responses:
@@ -580,6 +1385,266 @@ paths:
       summary: Renovar token de acceso usando la cookie de refresh
       tags:
       - auth
+  /api/v1/care-logs:
+    get:
+      description: Lista los registros de cumplimiento de tareas de rutina.
+      parameters:
+      - description: ID de la mascota
+        in: query
+        name: pet_id
+        type: string
+      - description: Fecha desde YYYY-MM-DD
+        in: query
+        name: from
+        type: string
+      - description: Fecha hasta YYYY-MM-DD
+        in: query
+        name: to
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: []CareLog'
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Historial de rutina
+      tags:
+      - care
+    post:
+      consumes:
+      - application/json
+      description: Marca una tarea de rutina como hecha u omitida.
+      parameters:
+      - description: Datos del registro
+        in: body
+        name: log
+        required: true
+        schema:
+          $ref: '#/definitions/care.LogPayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 'data: CareLog'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: registro inválido
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: registro ya existente
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Registrar cumplimiento de tarea
+      tags:
+      - care
+  /api/v1/care-logs/{id}:
+    delete:
+      description: Elimina un registro de cumplimiento para corregir su estado.
+      parameters:
+      - description: ID del registro
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: mensaje de confirmación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Deshacer registro de rutina
+      tags:
+      - care
+  /api/v1/care-tasks:
+    get:
+      description: Lista las tareas de rutina del usuario autenticado, opcionalmente
+        filtradas por mascota y estado activo.
+      parameters:
+      - description: ID de la mascota
+        in: query
+        name: pet_id
+        type: string
+      - description: Filtrar por activas/inactivas
+        in: query
+        name: active
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: []CareTask'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: parámetro inválido
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Listar tareas de rutina
+      tags:
+      - care
+    post:
+      consumes:
+      - application/json
+      description: Crea una tarea recurrente de cuidado diario para una mascota.
+      parameters:
+      - description: Datos de la tarea
+        in: body
+        name: task
+        required: true
+        schema:
+          $ref: '#/definitions/care.CreateTaskPayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 'data: CareTask'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: mascota no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Crear tarea de rutina
+      tags:
+      - care
+  /api/v1/care-tasks/{id}:
+    delete:
+      description: Elimina una tarea y su historial de cumplimiento.
+      parameters:
+      - description: ID de la tarea
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: mensaje de confirmación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Eliminar tarea de rutina
+      tags:
+      - care
+    put:
+      consumes:
+      - application/json
+      description: Actualiza una tarea de rutina existente.
+      parameters:
+      - description: ID de la tarea
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Datos actualizados
+        in: body
+        name: task
+        required: true
+        schema:
+          $ref: '#/definitions/care.UpdateTaskPayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: CareTask'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Actualizar tarea de rutina
+      tags:
+      - care
+  /api/v1/care-tasks/today:
+    get:
+      description: Devuelve las ocurrencias de tareas de rutina para la fecha indicada
+        con su estado.
+      parameters:
+      - description: Fecha YYYY-MM-DD (por defecto hoy)
+        in: query
+        name: date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: TodayResponse'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: fecha inválida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Tareas de rutina del día
+      tags:
+      - care
   /api/v1/dashboard/summary:
     get:
       description: Obtiene un resumen de los principales indicadores del dashboard
@@ -707,12 +1772,8 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: 'message: examen eliminado'
-          schema:
-            additionalProperties:
-              type: string
-            type: object
+        "204":
+          description: sin contenido
         "400":
           description: id inválido
           schema:
@@ -997,6 +2058,183 @@ paths:
       summary: Listar exámenes de una mascota (paginado)
       tags:
       - exams
+  /api/v1/expenses:
+    get:
+      description: Lista los gastos del usuario autenticado con filtros y paginación.
+      parameters:
+      - description: Número de página
+        in: query
+        name: page
+        type: integer
+      - description: Elementos por página
+        in: query
+        name: per_page
+        type: integer
+      - description: ID de mascota
+        in: query
+        name: pet_id
+        type: string
+      - description: Categoría
+        in: query
+        name: category
+        type: string
+      - description: Fecha desde YYYY-MM-DD
+        in: query
+        name: from
+        type: string
+      - description: Fecha hasta YYYY-MM-DD
+        in: query
+        name: to
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: data, total, page, per_page, total_pages
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Listar gastos
+      tags:
+      - expenses
+    post:
+      consumes:
+      - application/json
+      description: Registra un gasto, opcionalmente asociado a una mascota.
+      parameters:
+      - description: Datos del gasto
+        in: body
+        name: expense
+        required: true
+        schema:
+          $ref: '#/definitions/expense.CreatePayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 'data: Expense'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: mascota no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Crear gasto
+      tags:
+      - expenses
+  /api/v1/expenses/{id}:
+    delete:
+      description: Elimina un gasto del usuario autenticado.
+      parameters:
+      - description: ID del gasto
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: mensaje de confirmación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Eliminar gasto
+      tags:
+      - expenses
+    put:
+      consumes:
+      - application/json
+      description: Actualiza un gasto existente.
+      parameters:
+      - description: ID del gasto
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Datos actualizados
+        in: body
+        name: expense
+        required: true
+        schema:
+          $ref: '#/definitions/expense.UpdatePayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: Expense'
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Actualizar gasto
+      tags:
+      - expenses
+  /api/v1/expenses/summary:
+    get:
+      description: Devuelve totales por moneda y categoría para el rango y mascota
+        indicados.
+      parameters:
+      - description: ID de mascota
+        in: query
+        name: pet_id
+        type: string
+      - description: Fecha desde YYYY-MM-DD
+        in: query
+        name: from
+        type: string
+      - description: Fecha hasta YYYY-MM-DD
+        in: query
+        name: to
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: SummaryReport'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: fecha inválida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Resumen de gastos
+      tags:
+      - expenses
   /api/v1/health-catalogs:
     post:
       consumes:
@@ -1060,12 +2298,8 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: 'message: health catalog deleted'
-          schema:
-            additionalProperties:
-              type: string
-            type: object
+        "204":
+          description: sin contenido
         "400":
           description: id inválido
           schema:
@@ -1406,12 +2640,8 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: 'message: registro eliminado'
-          schema:
-            additionalProperties:
-              type: string
-            type: object
+        "204":
+          description: sin contenido
         "400":
           description: id inválido
           schema:
@@ -1693,6 +2923,339 @@ paths:
       summary: Listar próximos registros pendientes
       tags:
       - health-records
+  /api/v1/medication-logs/{id}:
+    delete:
+      description: Elimina un registro de toma para permitir corregir el estado.
+      parameters:
+      - description: ID del registro de toma
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: mensaje de confirmación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Deshacer registro de toma
+      tags:
+      - medications
+  /api/v1/medications:
+    get:
+      description: Lista los medicamentos del usuario autenticado, opcionalmente filtrados
+        por mascota y estado.
+      parameters:
+      - description: ID de la mascota
+        in: query
+        name: pet_id
+        type: string
+      - description: Estado (active, paused, finished)
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: []Medication'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: mensaje de error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Listar medicamentos del usuario
+      tags:
+      - medications
+    post:
+      consumes:
+      - application/json
+      description: Crea un medicamento con su pauta de administración.
+      parameters:
+      - description: Datos del medicamento
+        in: body
+        name: medication
+        required: true
+        schema:
+          $ref: '#/definitions/medication.CreatePayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 'data: Medication'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: mascota no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Crear medicamento o tratamiento
+      tags:
+      - medications
+  /api/v1/medications/{id}:
+    delete:
+      description: Elimina un medicamento y su historial de tomas.
+      parameters:
+      - description: ID del medicamento
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: mensaje de confirmación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Eliminar medicamento
+      tags:
+      - medications
+    get:
+      description: Obtiene un medicamento del usuario autenticado.
+      parameters:
+      - description: ID del medicamento
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: Medication'
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Obtener medicamento por ID
+      tags:
+      - medications
+    put:
+      consumes:
+      - application/json
+      description: Actualiza los datos de un medicamento existente.
+      parameters:
+      - description: ID del medicamento
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Datos actualizados
+        in: body
+        name: medication
+        required: true
+        schema:
+          $ref: '#/definitions/medication.UpdatePayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: Medication'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Actualizar medicamento
+      tags:
+      - medications
+  /api/v1/medications/{id}/logs:
+    get:
+      description: Lista los registros de tomas administradas u omitidas.
+      parameters:
+      - description: ID del medicamento
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: []MedicationLog'
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Historial de tomas de un medicamento
+      tags:
+      - medications
+    post:
+      consumes:
+      - application/json
+      description: Registra una toma como administrada u omitida.
+      parameters:
+      - description: ID del medicamento
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Datos de la toma
+        in: body
+        name: log
+        required: true
+        schema:
+          $ref: '#/definitions/medication.LogPayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 'data: MedicationLog'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: toma inválida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "409":
+          description: toma ya registrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Registrar toma de medicamento
+      tags:
+      - medications
+  /api/v1/medications/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      description: Pausa, reanuda o finaliza un tratamiento.
+      parameters:
+      - description: ID del medicamento
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Nuevo estado
+        in: body
+        name: status
+        required: true
+        schema:
+          $ref: '#/definitions/medication.StatusPayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: Medication'
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Cambiar estado de un medicamento
+      tags:
+      - medications
+  /api/v1/medications/today:
+    get:
+      description: Devuelve las tomas programadas para la fecha indicada y los medicamentos
+        a demanda activos.
+      parameters:
+      - description: Fecha YYYY-MM-DD (por defecto hoy)
+        in: query
+        name: date
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: TodayResponse'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: fecha inválida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Agenda de medicamentos del día
+      tags:
+      - medications
   /api/v1/pets:
     get:
       description: Obtiene todas las mascotas del usuario autenticado con paginación.
@@ -1793,12 +3356,8 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: 'message: pet deleted'
-          schema:
-            additionalProperties:
-              type: string
-            type: object
+        "204":
+          description: sin contenido
         "400":
           description: id inválido
           schema:
@@ -1928,6 +3487,182 @@ paths:
       summary: Actualizar una mascota (debe pertenecer al usuario autenticado)
       tags:
       - pets
+  /api/v1/pets/{id}/weights:
+    get:
+      description: Devuelve las mediciones de peso de una mascota ordenadas cronológicamente.
+      parameters:
+      - description: ID de la mascota
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: []WeightEntry'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: id inválido
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: mascota no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: mensaje de error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Listar historial de peso de una mascota
+      tags:
+      - weights
+    post:
+      consumes:
+      - application/json
+      description: Registra una medición de peso y actualiza el peso actual de la
+        mascota.
+      parameters:
+      - description: ID de la mascota
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Datos de la medición
+        in: body
+        name: weight
+        required: true
+        schema:
+          $ref: '#/definitions/weight.CreatePayload'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: 'data: WeightEntry'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: mascota no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: mensaje de error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Registrar una medición de peso
+      tags:
+      - weights
+  /api/v1/reports/coverage:
+    get:
+      description: Calcula la cobertura del esquema obligatorio de vacunas y desparasitaciones
+        para las mascotas del usuario autenticado.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: CoverageReport'
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: mensaje de error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Obtener cobertura preventiva
+      tags:
+      - report
+  /api/v1/reports/pets/{pet_id}:
+    get:
+      description: Devuelve datos de la mascota, cobertura preventiva, registros de
+        salud con aplicaciones y exámenes con resultados.
+      parameters:
+      - description: ID de la mascota
+        in: path
+        name: pet_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: PetHealthReport'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: pet_id inválido
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: mascota no encontrada o no pertenece al usuario
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: mensaje de error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Obtener informe de salud de una mascota
+      tags:
+      - report
   /api/v1/setup:
     post:
       consumes:
@@ -2097,12 +3832,8 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: 'message: user deleted'
-          schema:
-            additionalProperties:
-              type: string
-            type: object
+        "204":
+          description: sin contenido
         "400":
           description: id inválido
           schema:
@@ -2288,6 +4019,12 @@ paths:
             additionalProperties:
               type: string
             type: object
+        "404":
+          description: registro de salud no encontrado
+          schema:
+            additionalProperties:
+              type: string
+            type: object
         "500":
           description: mensaje de error
           schema:
@@ -2301,7 +4038,8 @@ paths:
       - vaccine-applications
   /api/v1/vaccine-applications/{id}:
     delete:
-      description: Elimina una aplicación de vacuna o desparasitación.
+      description: Elimina una aplicación de vacuna o desparasitación del usuario
+        autenticado.
       parameters:
       - description: ID de la aplicación
         in: path
@@ -2311,12 +4049,8 @@ paths:
       produces:
       - application/json
       responses:
-        "200":
-          description: 'message: aplicación eliminada'
-          schema:
-            additionalProperties:
-              type: string
-            type: object
+        "204":
+          description: sin contenido
         "400":
           description: id inválido
           schema:
@@ -2347,7 +4081,8 @@ paths:
       tags:
       - vaccine-applications
     get:
-      description: Obtiene una aplicación específica por su ID.
+      description: Obtiene una aplicación específica por su ID si pertenece al usuario
+        autenticado.
       parameters:
       - description: ID de la aplicación
         in: path
@@ -2394,7 +4129,7 @@ paths:
     put:
       consumes:
       - application/json
-      description: Actualiza la fecha y/o nota de una aplicación existente.
+      description: Actualiza la fecha y/o nota de una aplicación existente del usuario.
       parameters:
       - description: ID de la aplicación
         in: path
@@ -2446,7 +4181,8 @@ paths:
       - vaccine-applications
   /api/v1/vaccine-applications/health-record/{id}:
     get:
-      description: Obtiene todas las aplicaciones de un registro de salud específico.
+      description: Obtiene todas las aplicaciones de un registro de salud del usuario
+        autenticado.
       parameters:
       - description: ID del health_record
         in: path
@@ -2484,6 +4220,100 @@ paths:
       summary: Listar aplicaciones de un registro de salud
       tags:
       - vaccine-applications
+  /api/v1/weights/{id}:
+    delete:
+      description: Elimina una medición de peso y recalcula el peso actual de la mascota.
+      parameters:
+      - description: ID de la medición
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: mensaje de confirmación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: medición no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: mensaje de error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Eliminar una medición de peso
+      tags:
+      - weights
+    put:
+      consumes:
+      - application/json
+      description: Actualiza una medición de peso existente.
+      parameters:
+      - description: ID de la medición
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Datos de la medición
+        in: body
+        name: weight
+        required: true
+        schema:
+          $ref: '#/definitions/weight.UpdatePayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 'data: WeightEntry'
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: error de validación
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: autenticación requerida
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: medición no encontrada
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: mensaje de error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      security:
+      - CookieAuth: []
+      summary: Actualizar una medición de peso
+      tags:
+      - weights
   /health:
     get:
       description: Endpoint de verificación de salud (liveness) del servicio.
@@ -2497,6 +4327,28 @@ paths:
               type: string
             type: object
       summary: Verificación de salud del servicio
+      tags:
+      - health
+  /ready:
+    get:
+      description: 'Endpoint de readiness: comprueba la conexión a la base de datos
+        con SELECT 1.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: ok
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: servicio no disponible
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Verificación de disponibilidad del servicio
       tags:
       - health
 securityDefinitions:

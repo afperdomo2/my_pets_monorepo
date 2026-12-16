@@ -366,7 +366,7 @@ const handleEdit = handleEditSubmit(async (values) => {
 .submit-error {
   font-size: var(--text-sm);
   color: var(--color-error);
-  background: #fef2f2;
+  background: var(--color-error-light);
   border: 1px solid #fecaca;
   border-radius: var(--radius-md);
   padding: var(--space-2) var(--space-3);

@@ -15,6 +15,382 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/api/v1/activity": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Devuelve una línea de tiempo paginada de la actividad del usuario y sus mascotas.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "activity"
+                ],
+                "summary": "Feed de actividad",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Número de página (por defecto 1)",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Elementos por página (por defecto 10)",
+                        "name": "per_page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filtrar por mascota",
+                        "name": "pet_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filtrar por tipo de evento",
+                        "name": "type",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/activity.ActivityReport"
+                        }
+                    },
+                    "400": {
+                        "description": "parámetros inválidos",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "autenticación requerida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/appointments": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Lista las citas del usuario autenticado con filtros de alcance y paginación.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "appointments"
+                ],
+                "summary": "Listar citas veterinarias",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Número de página",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Elementos por página",
+                        "name": "per_page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "ID de mascota",
+                        "name": "pet_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "upcoming, past o vacío",
+                        "name": "scope",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data, total, page, per_page, total_pages",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "parámetro inválido",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Registra una nueva cita para una mascota.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "appointments"
+                ],
+                "summary": "Crear cita veterinaria",
+                "parameters": [
+                    {
+                        "description": "Datos de la cita",
+                        "name": "appointment",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/appointment.CreatePayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "data: Appointment",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "error de validación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "mascota no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/appointments/upcoming": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Devuelve las próximas citas programadas del usuario.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "appointments"
+                ],
+                "summary": "Próximas citas",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Cantidad máxima (por defecto 5)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: []Appointment",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/appointments/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Actualiza una cita existente.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "appointments"
+                ],
+                "summary": "Actualizar cita veterinaria",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la cita",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Datos actualizados",
+                        "name": "appointment",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/appointment.UpdatePayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: Appointment",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Elimina una cita veterinaria.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "appointments"
+                ],
+                "summary": "Eliminar cita",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la cita",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "mensaje de confirmación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/appointments/{id}/status": {
+            "patch": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Marca una cita como programada, completada o cancelada.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "appointments"
+                ],
+                "summary": "Cambiar estado de cita",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la cita",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Nuevo estado",
+                        "name": "status",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/appointment.StatusPayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: Appointment",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/auth/google": {
             "get": {
                 "description": "Inicia el flujo de autenticación OAuth con Google. Redirige a la pantalla de consentimiento de Google.",
@@ -112,7 +488,7 @@ const docTemplate = `{
                         "CookieAuth": []
                     }
                 ],
-                "description": "Cierra la sesión eliminando las cookies de autenticación.",
+                "description": "Cierra la sesión eliminando las cookies de autenticación y revocando el refresh token.",
                 "produces": [
                     "application/json"
                 ],
@@ -184,7 +560,7 @@ const docTemplate = `{
                         "CookieAuth": []
                     }
                 ],
-                "description": "Cambia la contraseña del usuario autenticado. Requiere la contraseña actual.",
+                "description": "Cambia la contraseña del usuario autenticado. Requiere la contraseña actual y revoca las sesiones activas.",
                 "consumes": [
                     "application/json"
                 ],
@@ -306,7 +682,7 @@ const docTemplate = `{
         },
         "/api/v1/auth/refresh": {
             "post": {
-                "description": "Renueva el token de acceso usando la cookie de refresh token.",
+                "description": "Valida y rota el refresh token. Si detecta reutilización de un token revocado, revoca todas las sesiones del usuario.",
                 "produces": [
                     "application/json"
                 ],
@@ -324,6 +700,411 @@ const docTemplate = `{
                     },
                     "401": {
                         "description": "token de refresh inválido o expirado",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/care-logs": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Lista los registros de cumplimiento de tareas de rutina.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "care"
+                ],
+                "summary": "Historial de rutina",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la mascota",
+                        "name": "pet_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Fecha desde YYYY-MM-DD",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Fecha hasta YYYY-MM-DD",
+                        "name": "to",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: []CareLog",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Marca una tarea de rutina como hecha u omitida.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "care"
+                ],
+                "summary": "Registrar cumplimiento de tarea",
+                "parameters": [
+                    {
+                        "description": "Datos del registro",
+                        "name": "log",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/care.LogPayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "data: CareLog",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "registro inválido",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "registro ya existente",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/care-logs/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Elimina un registro de cumplimiento para corregir su estado.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "care"
+                ],
+                "summary": "Deshacer registro de rutina",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID del registro",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "mensaje de confirmación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "no encontrado",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/care-tasks": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Lista las tareas de rutina del usuario autenticado, opcionalmente filtradas por mascota y estado activo.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "care"
+                ],
+                "summary": "Listar tareas de rutina",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la mascota",
+                        "name": "pet_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Filtrar por activas/inactivas",
+                        "name": "active",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: []CareTask",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "parámetro inválido",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Crea una tarea recurrente de cuidado diario para una mascota.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "care"
+                ],
+                "summary": "Crear tarea de rutina",
+                "parameters": [
+                    {
+                        "description": "Datos de la tarea",
+                        "name": "task",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/care.CreateTaskPayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "data: CareTask",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "error de validación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "mascota no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/care-tasks/today": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Devuelve las ocurrencias de tareas de rutina para la fecha indicada con su estado.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "care"
+                ],
+                "summary": "Tareas de rutina del día",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fecha YYYY-MM-DD (por defecto hoy)",
+                        "name": "date",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: TodayResponse",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "fecha inválida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/care-tasks/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Actualiza una tarea de rutina existente.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "care"
+                ],
+                "summary": "Actualizar tarea de rutina",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la tarea",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Datos actualizados",
+                        "name": "task",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/care.UpdateTaskPayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: CareTask",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "error de validación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Elimina una tarea y su historial de cumplimiento.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "care"
+                ],
+                "summary": "Eliminar tarea de rutina",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la tarea",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "mensaje de confirmación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "no encontrada",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -759,14 +1540,8 @@ const docTemplate = `{
                     }
                 ],
                 "responses": {
-                    "200": {
-                        "description": "message: examen eliminado",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
+                    "204": {
+                        "description": "sin contenido"
                     },
                     "400": {
                         "description": "id inválido",
@@ -963,6 +1738,281 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "mensaje de error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/expenses": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Lista los gastos del usuario autenticado con filtros y paginación.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "expenses"
+                ],
+                "summary": "Listar gastos",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Número de página",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Elementos por página",
+                        "name": "per_page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "ID de mascota",
+                        "name": "pet_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Categoría",
+                        "name": "category",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Fecha desde YYYY-MM-DD",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Fecha hasta YYYY-MM-DD",
+                        "name": "to",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data, total, page, per_page, total_pages",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Registra un gasto, opcionalmente asociado a una mascota.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "expenses"
+                ],
+                "summary": "Crear gasto",
+                "parameters": [
+                    {
+                        "description": "Datos del gasto",
+                        "name": "expense",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/expense.CreatePayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "data: Expense",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "error de validación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "mascota no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/expenses/summary": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Devuelve totales por moneda y categoría para el rango y mascota indicados.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "expenses"
+                ],
+                "summary": "Resumen de gastos",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de mascota",
+                        "name": "pet_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Fecha desde YYYY-MM-DD",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Fecha hasta YYYY-MM-DD",
+                        "name": "to",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: SummaryReport",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "fecha inválida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/expenses/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Actualiza un gasto existente.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "expenses"
+                ],
+                "summary": "Actualizar gasto",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID del gasto",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Datos actualizados",
+                        "name": "expense",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/expense.UpdatePayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: Expense",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "no encontrado",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Elimina un gasto del usuario autenticado.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "expenses"
+                ],
+                "summary": "Eliminar gasto",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID del gasto",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "mensaje de confirmación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "no encontrado",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -1382,14 +2432,8 @@ const docTemplate = `{
                     }
                 ],
                 "responses": {
-                    "200": {
-                        "description": "message: health catalog deleted",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
+                    "204": {
+                        "description": "sin contenido"
                     },
                     "400": {
                         "description": "id inválido",
@@ -1974,14 +3018,8 @@ const docTemplate = `{
                     }
                 ],
                 "responses": {
-                    "200": {
-                        "description": "message: registro eliminado",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
+                    "204": {
+                        "description": "sin contenido"
                     },
                     "400": {
                         "description": "id inválido",
@@ -2012,6 +3050,523 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "mensaje de error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/medication-logs/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Elimina un registro de toma para permitir corregir el estado.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "medications"
+                ],
+                "summary": "Deshacer registro de toma",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID del registro de toma",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "mensaje de confirmación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "no encontrado",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/medications": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Lista los medicamentos del usuario autenticado, opcionalmente filtrados por mascota y estado.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "medications"
+                ],
+                "summary": "Listar medicamentos del usuario",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la mascota",
+                        "name": "pet_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Estado (active, paused, finished)",
+                        "name": "status",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: []Medication",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "autenticación requerida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "mensaje de error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Crea un medicamento con su pauta de administración.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "medications"
+                ],
+                "summary": "Crear medicamento o tratamiento",
+                "parameters": [
+                    {
+                        "description": "Datos del medicamento",
+                        "name": "medication",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/medication.CreatePayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "data: Medication",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "error de validación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "mascota no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/medications/today": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Devuelve las tomas programadas para la fecha indicada y los medicamentos a demanda activos.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "medications"
+                ],
+                "summary": "Agenda de medicamentos del día",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Fecha YYYY-MM-DD (por defecto hoy)",
+                        "name": "date",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: TodayResponse",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "fecha inválida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/medications/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Obtiene un medicamento del usuario autenticado.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "medications"
+                ],
+                "summary": "Obtener medicamento por ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID del medicamento",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: Medication",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "no encontrado",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Actualiza los datos de un medicamento existente.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "medications"
+                ],
+                "summary": "Actualizar medicamento",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID del medicamento",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Datos actualizados",
+                        "name": "medication",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/medication.UpdatePayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: Medication",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "error de validación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "no encontrado",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Elimina un medicamento y su historial de tomas.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "medications"
+                ],
+                "summary": "Eliminar medicamento",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID del medicamento",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "mensaje de confirmación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "no encontrado",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/medications/{id}/logs": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Lista los registros de tomas administradas u omitidas.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "medications"
+                ],
+                "summary": "Historial de tomas de un medicamento",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID del medicamento",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: []MedicationLog",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "no encontrado",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Registra una toma como administrada u omitida.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "medications"
+                ],
+                "summary": "Registrar toma de medicamento",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID del medicamento",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Datos de la toma",
+                        "name": "log",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/medication.LogPayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "data: MedicationLog",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "toma inválida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "toma ya registrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/medications/{id}/status": {
+            "patch": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Pausa, reanuda o finaliza un tratamiento.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "medications"
+                ],
+                "summary": "Cambiar estado de un medicamento",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID del medicamento",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Nuevo estado",
+                        "name": "status",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/medication.StatusPayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: Medication",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "no encontrado",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -2329,13 +3884,78 @@ const docTemplate = `{
                     }
                 ],
                 "responses": {
-                    "200": {
-                        "description": "message: pet deleted",
+                    "204": {
+                        "description": "sin contenido"
+                    },
+                    "400": {
+                        "description": "id inválido",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
                                 "type": "string"
                             }
+                        }
+                    },
+                    "401": {
+                        "description": "autenticación requerida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "mascota no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "mensaje de error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/pets/{id}/weights": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Devuelve las mediciones de peso de una mascota ordenadas cronológicamente.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "weights"
+                ],
+                "summary": "Listar historial de peso de una mascota",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la mascota",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: []WeightEntry",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
                         }
                     },
                     "400": {
@@ -2358,6 +3978,202 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "mascota no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "mensaje de error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Registra una medición de peso y actualiza el peso actual de la mascota.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "weights"
+                ],
+                "summary": "Registrar una medición de peso",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la mascota",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Datos de la medición",
+                        "name": "weight",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/weight.CreatePayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "data: WeightEntry",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "error de validación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "autenticación requerida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "mascota no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "mensaje de error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/reports/coverage": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Calcula la cobertura del esquema obligatorio de vacunas y desparasitaciones para las mascotas del usuario autenticado.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "report"
+                ],
+                "summary": "Obtener cobertura preventiva",
+                "responses": {
+                    "200": {
+                        "description": "data: CoverageReport",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "autenticación requerida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "mensaje de error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/reports/pets/{pet_id}": {
+            "get": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Devuelve datos de la mascota, cobertura preventiva, registros de salud con aplicaciones y exámenes con resultados.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "report"
+                ],
+                "summary": "Obtener informe de salud de una mascota",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la mascota",
+                        "name": "pet_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: PetHealthReport",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "pet_id inválido",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "autenticación requerida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "mascota no encontrada o no pertenece al usuario",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -2814,14 +4630,8 @@ const docTemplate = `{
                     }
                 ],
                 "responses": {
-                    "200": {
-                        "description": "message: user deleted",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
+                    "204": {
+                        "description": "sin contenido"
                     },
                     "400": {
                         "description": "id inválido",
@@ -2926,6 +4736,15 @@ const docTemplate = `{
                             }
                         }
                     },
+                    "404": {
+                        "description": "registro de salud no encontrado",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
                     "500": {
                         "description": "mensaje de error",
                         "schema": {
@@ -2945,7 +4764,7 @@ const docTemplate = `{
                         "CookieAuth": []
                     }
                 ],
-                "description": "Obtiene todas las aplicaciones de un registro de salud específico.",
+                "description": "Obtiene todas las aplicaciones de un registro de salud del usuario autenticado.",
                 "produces": [
                     "application/json"
                 ],
@@ -3007,7 +4826,7 @@ const docTemplate = `{
                         "CookieAuth": []
                     }
                 ],
-                "description": "Obtiene una aplicación específica por su ID.",
+                "description": "Obtiene una aplicación específica por su ID si pertenece al usuario autenticado.",
                 "produces": [
                     "application/json"
                 ],
@@ -3076,7 +4895,7 @@ const docTemplate = `{
                         "CookieAuth": []
                     }
                 ],
-                "description": "Actualiza la fecha y/o nota de una aplicación existente.",
+                "description": "Actualiza la fecha y/o nota de una aplicación existente del usuario.",
                 "consumes": [
                     "application/json"
                 ],
@@ -3157,7 +4976,7 @@ const docTemplate = `{
                         "CookieAuth": []
                     }
                 ],
-                "description": "Elimina una aplicación de vacuna o desparasitación.",
+                "description": "Elimina una aplicación de vacuna o desparasitación del usuario autenticado.",
                 "produces": [
                     "application/json"
                 ],
@@ -3175,14 +4994,8 @@ const docTemplate = `{
                     }
                 ],
                 "responses": {
-                    "200": {
-                        "description": "message: aplicación eliminada",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
+                    "204": {
+                        "description": "sin contenido"
                     },
                     "400": {
                         "description": "id inválido",
@@ -3204,6 +5017,151 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "aplicación no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "mensaje de error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/weights/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Actualiza una medición de peso existente.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "weights"
+                ],
+                "summary": "Actualizar una medición de peso",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la medición",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Datos de la medición",
+                        "name": "weight",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/weight.UpdatePayload"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "data: WeightEntry",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "error de validación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "autenticación requerida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "medición no encontrada",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "mensaje de error",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "CookieAuth": []
+                    }
+                ],
+                "description": "Elimina una medición de peso y recalcula el peso actual de la mascota.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "weights"
+                ],
+                "summary": "Eliminar una medición de peso",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID de la medición",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "mensaje de confirmación",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "autenticación requerida",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "medición no encontrada",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -3245,9 +5203,226 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/ready": {
+            "get": {
+                "description": "Endpoint de readiness: comprueba la conexión a la base de datos con SELECT 1.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "health"
+                ],
+                "summary": "Verificación de disponibilidad del servicio",
+                "responses": {
+                    "200": {
+                        "description": "ok",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "servicio no disponible",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
+        "activity.ActivityItem": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "occurred_at": {
+                    "type": "string"
+                },
+                "pet_id": {
+                    "type": "string"
+                },
+                "pet_name": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "activity.ActivityReport": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/activity.ActivityItem"
+                    }
+                },
+                "page": {
+                    "type": "integer"
+                },
+                "per_page": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "total_pages": {
+                    "type": "integer"
+                }
+            }
+        },
+        "appointment.CreatePayload": {
+            "type": "object",
+            "required": [
+                "pet_id",
+                "starts_at",
+                "title"
+            ],
+            "properties": {
+                "address": {
+                    "type": "string",
+                    "maxLength": 200
+                },
+                "clinic": {
+                    "type": "string",
+                    "maxLength": 150
+                },
+                "duration_minutes": {
+                    "type": "integer",
+                    "maximum": 1440,
+                    "minimum": 5
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "pet_id": {
+                    "type": "string"
+                },
+                "phone": {
+                    "type": "string",
+                    "maxLength": 30
+                },
+                "reason": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "starts_at": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "scheduled",
+                        "completed",
+                        "cancelled"
+                    ]
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "minLength": 1
+                },
+                "vet_name": {
+                    "type": "string",
+                    "maxLength": 100
+                }
+            }
+        },
+        "appointment.StatusPayload": {
+            "type": "object",
+            "required": [
+                "status"
+            ],
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "scheduled",
+                        "completed",
+                        "cancelled"
+                    ]
+                }
+            }
+        },
+        "appointment.UpdatePayload": {
+            "type": "object",
+            "required": [
+                "pet_id",
+                "starts_at",
+                "status",
+                "title"
+            ],
+            "properties": {
+                "address": {
+                    "type": "string",
+                    "maxLength": 200
+                },
+                "clinic": {
+                    "type": "string",
+                    "maxLength": 150
+                },
+                "duration_minutes": {
+                    "type": "integer",
+                    "maximum": 1440,
+                    "minimum": 5
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "pet_id": {
+                    "type": "string"
+                },
+                "phone": {
+                    "type": "string",
+                    "maxLength": 30
+                },
+                "reason": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "starts_at": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "scheduled",
+                        "completed",
+                        "cancelled"
+                    ]
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "minLength": 1
+                },
+                "vet_name": {
+                    "type": "string",
+                    "maxLength": 100
+                }
+            }
+        },
         "auth.ChangePasswordPayload": {
             "type": "object",
             "required": [
@@ -3302,6 +5477,154 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 100,
                     "minLength": 2
+                }
+            }
+        },
+        "care.CreateTaskPayload": {
+            "type": "object",
+            "required": [
+                "frequency_type",
+                "pet_id",
+                "times",
+                "title"
+            ],
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "feeding",
+                        "walk",
+                        "hygiene",
+                        "grooming",
+                        "training",
+                        "other"
+                    ]
+                },
+                "frequency_type": {
+                    "type": "string",
+                    "enum": [
+                        "daily",
+                        "every_days",
+                        "weekly"
+                    ]
+                },
+                "interval_value": {
+                    "type": "integer",
+                    "maximum": 365,
+                    "minimum": 1
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "pet_id": {
+                    "type": "string"
+                },
+                "times": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 1
+                },
+                "weekdays": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                }
+            }
+        },
+        "care.LogPayload": {
+            "type": "object",
+            "required": [
+                "scheduled_date",
+                "scheduled_time",
+                "status",
+                "task_id"
+            ],
+            "properties": {
+                "notes": {
+                    "type": "string",
+                    "maxLength": 500
+                },
+                "scheduled_date": {
+                    "type": "string"
+                },
+                "scheduled_time": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "done",
+                        "skipped"
+                    ]
+                },
+                "task_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "care.UpdateTaskPayload": {
+            "type": "object",
+            "required": [
+                "frequency_type",
+                "times",
+                "title"
+            ],
+            "properties": {
+                "active": {
+                    "type": "boolean"
+                },
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "feeding",
+                        "walk",
+                        "hygiene",
+                        "grooming",
+                        "training",
+                        "other"
+                    ]
+                },
+                "frequency_type": {
+                    "type": "string",
+                    "enum": [
+                        "daily",
+                        "every_days",
+                        "weekly"
+                    ]
+                },
+                "interval_value": {
+                    "type": "integer",
+                    "maximum": 365,
+                    "minimum": 1
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "times": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 1
+                },
+                "weekdays": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
                 }
             }
         },
@@ -3417,6 +5740,88 @@ const docTemplate = `{
                     "maxLength": 1000
                 },
                 "scheduled_date": {
+                    "type": "string"
+                }
+            }
+        },
+        "expense.CreatePayload": {
+            "type": "object",
+            "required": [
+                "amount_cents",
+                "category",
+                "date",
+                "description"
+            ],
+            "properties": {
+                "amount_cents": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "vet",
+                        "food",
+                        "medicine",
+                        "grooming",
+                        "insurance",
+                        "accessories",
+                        "other"
+                    ]
+                },
+                "currency": {
+                    "type": "string"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 1
+                },
+                "pet_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "expense.UpdatePayload": {
+            "type": "object",
+            "required": [
+                "amount_cents",
+                "category",
+                "date",
+                "description"
+            ],
+            "properties": {
+                "amount_cents": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "vet",
+                        "food",
+                        "medicine",
+                        "grooming",
+                        "insurance",
+                        "accessories",
+                        "other"
+                    ]
+                },
+                "currency": {
+                    "type": "string"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 1
+                },
+                "pet_id": {
                     "type": "string"
                 }
             }
@@ -3580,6 +5985,187 @@ const docTemplate = `{
                 }
             }
         },
+        "medication.CreatePayload": {
+            "type": "object",
+            "required": [
+                "dose",
+                "frequency_type",
+                "name",
+                "pet_id",
+                "start_date"
+            ],
+            "properties": {
+                "dose": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 1
+                },
+                "end_date": {
+                    "type": "string"
+                },
+                "frequency_type": {
+                    "type": "string",
+                    "enum": [
+                        "daily",
+                        "every_days",
+                        "as_needed"
+                    ]
+                },
+                "instructions": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "interval_value": {
+                    "type": "integer",
+                    "maximum": 365,
+                    "minimum": 1
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 1
+                },
+                "pet_id": {
+                    "type": "string"
+                },
+                "prescriber": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "reason": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "route": {
+                    "type": "string",
+                    "enum": [
+                        "oral",
+                        "topical",
+                        "injection",
+                        "other"
+                    ]
+                },
+                "start_date": {
+                    "type": "string"
+                },
+                "times": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "medication.LogPayload": {
+            "type": "object",
+            "required": [
+                "scheduled_date",
+                "scheduled_time",
+                "status"
+            ],
+            "properties": {
+                "notes": {
+                    "type": "string",
+                    "maxLength": 500
+                },
+                "scheduled_date": {
+                    "type": "string"
+                },
+                "scheduled_time": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "given",
+                        "skipped"
+                    ]
+                }
+            }
+        },
+        "medication.StatusPayload": {
+            "type": "object",
+            "required": [
+                "status"
+            ],
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "active",
+                        "paused",
+                        "finished"
+                    ]
+                }
+            }
+        },
+        "medication.UpdatePayload": {
+            "type": "object",
+            "required": [
+                "dose",
+                "frequency_type",
+                "name",
+                "start_date"
+            ],
+            "properties": {
+                "dose": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 1
+                },
+                "end_date": {
+                    "type": "string"
+                },
+                "frequency_type": {
+                    "type": "string",
+                    "enum": [
+                        "daily",
+                        "every_days",
+                        "as_needed"
+                    ]
+                },
+                "instructions": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "interval_value": {
+                    "type": "integer",
+                    "maximum": 365,
+                    "minimum": 1
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 1
+                },
+                "prescriber": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "reason": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "route": {
+                    "type": "string",
+                    "enum": [
+                        "oral",
+                        "topical",
+                        "injection",
+                        "other"
+                    ]
+                },
+                "start_date": {
+                    "type": "string"
+                },
+                "times": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
         "pet.CreatePetPayload": {
             "type": "object",
             "required": [
@@ -3588,6 +6174,10 @@ const docTemplate = `{
                 "species"
             ],
             "properties": {
+                "allergies": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
                 "birth_date": {
                     "type": "string"
                 },
@@ -3598,13 +6188,57 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 100
                 },
+                "chronic_conditions": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "color": {
+                    "type": "string",
+                    "maxLength": 50
+                },
+                "emergency_contact_name": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "emergency_contact_phone": {
+                    "type": "string",
+                    "maxLength": 30
+                },
+                "insurance_policy": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "insurance_provider": {
+                    "type": "string",
+                    "maxLength": 100
+                },
                 "life_stage": {
                     "type": "string"
+                },
+                "microchip_date": {
+                    "type": "string"
+                },
+                "microchip_number": {
+                    "type": "string",
+                    "maxLength": 50
                 },
                 "name": {
                     "type": "string",
                     "maxLength": 100,
                     "minLength": 1
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "sex": {
+                    "description": "Perfil ampliado (opcional)",
+                    "type": "string",
+                    "enum": [
+                        "male",
+                        "female",
+                        "unknown"
+                    ]
                 },
                 "size": {
                     "type": "string"
@@ -3620,8 +6254,24 @@ const docTemplate = `{
                         "other"
                     ]
                 },
+                "sterilized": {
+                    "type": "boolean"
+                },
+                "vet_clinic": {
+                    "type": "string",
+                    "maxLength": 150
+                },
+                "vet_name": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "vet_phone": {
+                    "type": "string",
+                    "maxLength": 30
+                },
                 "weight_grams": {
                     "type": "integer",
+                    "maximum": 500000,
                     "minimum": 1
                 }
             }
@@ -3633,6 +6283,10 @@ const docTemplate = `{
                 "name"
             ],
             "properties": {
+                "allergies": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
                 "birth_date": {
                     "type": "string"
                 },
@@ -3643,13 +6297,72 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 100
                 },
+                "chronic_conditions": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "color": {
+                    "type": "string",
+                    "maxLength": 50
+                },
+                "emergency_contact_name": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "emergency_contact_phone": {
+                    "type": "string",
+                    "maxLength": 30
+                },
+                "insurance_policy": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "insurance_provider": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "microchip_date": {
+                    "type": "string"
+                },
+                "microchip_number": {
+                    "type": "string",
+                    "maxLength": 50
+                },
                 "name": {
                     "type": "string",
                     "maxLength": 100,
                     "minLength": 1
                 },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 2000
+                },
+                "sex": {
+                    "description": "Perfil ampliado (opcional)",
+                    "type": "string",
+                    "enum": [
+                        "male",
+                        "female",
+                        "unknown"
+                    ]
+                },
                 "size": {
                     "type": "string"
+                },
+                "sterilized": {
+                    "type": "boolean"
+                },
+                "vet_clinic": {
+                    "type": "string",
+                    "maxLength": 150
+                },
+                "vet_name": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "vet_phone": {
+                    "type": "string",
+                    "maxLength": 30
                 }
             }
         },
@@ -3752,6 +6465,48 @@ const docTemplate = `{
                 "notes": {
                     "type": "string",
                     "maxLength": 1000
+                }
+            }
+        },
+        "weight.CreatePayload": {
+            "type": "object",
+            "required": [
+                "measured_at",
+                "weight_grams"
+            ],
+            "properties": {
+                "measured_at": {
+                    "type": "string"
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 500
+                },
+                "weight_grams": {
+                    "type": "integer",
+                    "maximum": 500000,
+                    "minimum": 1
+                }
+            }
+        },
+        "weight.UpdatePayload": {
+            "type": "object",
+            "required": [
+                "measured_at",
+                "weight_grams"
+            ],
+            "properties": {
+                "measured_at": {
+                    "type": "string"
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 500
+                },
+                "weight_grams": {
+                    "type": "integer",
+                    "maximum": 500000,
+                    "minimum": 1
                 }
             }
         }

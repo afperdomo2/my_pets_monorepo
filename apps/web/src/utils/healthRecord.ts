@@ -7,6 +7,7 @@
  */
 
 import type { HealthCatalogCategoryType } from '@/constants/healthRecord'
+import type { HealthRecord } from '@/types'
 import {
   HEALTH_CATALOG_CATEGORY_LABELS,
   HEALTH_CATALOG_CATEGORY_ICONS,
@@ -117,4 +118,158 @@ export function getNextDoseDateStatusMessage(nextDoseDate: string | null, applic
     day: 'numeric',
     month: 'short',
   })}`
+}
+
+// ── Utilidades para las cards de registros de salud ──────────────────
+
+type DoseFields = Pick<HealthRecord, 'total_doses' | 'applied_doses_count'>
+
+/** Días de anticipación para considerar una próxima dosis como "próxima". */
+const UPCOMING_DOSE_DAYS = 30
+
+/** Máximo de dosis para las que se dibuja el indicador visual de puntos. */
+const MAX_DOSE_DOTS = 10
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000
+
+const INTERNAL_DEWORMING_KEYWORDS = [
+  'pastilla',
+  'oral',
+  'giardia',
+  'nematodos',
+  'céstodos',
+  'cestodos',
+]
+
+/** Estados posibles del cálculo de la próxima dosis. */
+export const NextDoseStatus = {
+  Overdue: 'overdue',
+  Upcoming: 'upcoming',
+  UpToDate: 'up-to-date',
+  None: 'none',
+} as const
+
+export type NextDoseStatusType = (typeof NextDoseStatus)[keyof typeof NextDoseStatus]
+
+export type NextDoseTone = 'success' | 'warning' | 'danger' | 'neutral'
+
+export interface NextDoseStatusInfo {
+  status: NextDoseStatusType
+  tone: NextDoseTone
+  label: string
+  hint: string | null
+}
+
+/**
+ * Devuelve el texto de dosis aplicadas/totales.
+ * Ej: "Única" | "2 de 3" | "1"
+ */
+export function formatDosesText(record: DoseFields): string {
+  if (record.total_doses === 1) return 'Única'
+  const applied = record.applied_doses_count ?? 0
+  if (record.total_doses) {
+    return `${applied} de ${record.total_doses}`
+  }
+  return String(applied)
+}
+
+/**
+ * Indica si se puede registrar una nueva aplicación de dosis.
+ */
+export function canApplyDose(record: DoseFields): boolean {
+  if (record.total_doses === 1) return false
+  if (record.total_doses && record.applied_doses_count >= record.total_doses) return false
+  return true
+}
+
+/**
+ * Genera la secuencia visual de dosis (true = aplicada).
+ * No dibuja puntos si la pauta es única, no tiene total o es demasiado larga.
+ */
+export function getDoseProgress(record: DoseFields): boolean[] {
+  const total = record.total_doses
+  if (!total || total <= 1 || total > MAX_DOSE_DOTS) return []
+  const applied = Math.min(Math.max(record.applied_doses_count ?? 0, 0), total)
+  return Array.from({ length: total }, (_, index) => index < applied)
+}
+
+/**
+ * Heurística para distinguir desparasitación interna de externa por nombre.
+ */
+export function isInternalDeworming(name: string): boolean {
+  const lower = name.toLowerCase()
+  return INTERNAL_DEWORMING_KEYWORDS.some(keyword => lower.includes(keyword))
+}
+
+function parseDateOnlyUtc(dateStr: string): number | null {
+  const datePart = dateStr.split('T')[0] ?? ''
+  const [year, month, day] = datePart.split('-').map(Number)
+  if (!year || !month || !day) return null
+  return Date.UTC(year, month - 1, day)
+}
+
+function formatDayCount(days: number): string {
+  return days === 1 ? '1 día' : `${days} días`
+}
+
+/**
+ * Calcula el estado de la próxima dosis comparando con la fecha local actual.
+ * - Vencida: la fecha pasó
+ * - Próxima: vence hoy o dentro de los próximos 30 días
+ * - Al día: vence en más de 30 días
+ * - Sin próxima dosis: no hay fecha válida
+ */
+export function getNextDoseStatus(
+  nextDoseDate: string | null,
+  now: Date = new Date(),
+): NextDoseStatusInfo {
+  const empty: NextDoseStatusInfo = {
+    status: NextDoseStatus.None,
+    tone: 'neutral',
+    label: 'Sin próxima dosis',
+    hint: null,
+  }
+
+  if (!nextDoseDate) return empty
+
+  const target = parseDateOnlyUtc(nextDoseDate)
+  if (target === null) return empty
+
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  const diffDays = Math.round((target - today) / MS_PER_DAY)
+
+  if (diffDays < 0) {
+    const overdueDays = Math.abs(diffDays)
+    return {
+      status: NextDoseStatus.Overdue,
+      tone: 'danger',
+      label: 'Vencida',
+      hint: `hace ${formatDayCount(overdueDays)}`,
+    }
+  }
+
+  if (diffDays === 0) {
+    return {
+      status: NextDoseStatus.Upcoming,
+      tone: 'warning',
+      label: 'Próxima',
+      hint: 'hoy',
+    }
+  }
+
+  if (diffDays <= UPCOMING_DOSE_DAYS) {
+    return {
+      status: NextDoseStatus.Upcoming,
+      tone: 'warning',
+      label: 'Próxima',
+      hint: diffDays === 1 ? 'mañana' : `en ${formatDayCount(diffDays)}`,
+    }
+  }
+
+  return {
+    status: NextDoseStatus.UpToDate,
+    tone: 'success',
+    label: 'Al día',
+    hint: null,
+  }
 }

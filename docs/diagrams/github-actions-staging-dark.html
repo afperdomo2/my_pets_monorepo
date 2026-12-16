@@ -61,7 +61,7 @@
     <div class="diagram-container">
       <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="github-actions-staging-dark-title github-actions-staging-dark-desc">
         <title id="github-actions-staging-dark-title">CI/CD de staging de My Pets</title>
-        <desc id="github-actions-staging-dark-desc">Un push a develop dispara deploy-staging.yml: build y push de imágenes de API y web a ECR con tag SHA usando el usuario my-pets-ci. El despliegue a ECS queda para la Fase 4; el PR exige checks de backend y frontend.</desc>
+        <desc id="github-actions-staging-dark-desc">Un push a develop dispara deploy-staging.yml: build y push de imágenes de API y web a ECR con tag SHA usando el usuario my-pets-ci, y deploy a ECS con una nueva revisión de task definition; el PR exige checks de backend y frontend.</desc>
 
         <defs>
           <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
@@ -79,7 +79,7 @@
         <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/>
 
         <!-- Section labels -->
-        <text x="48" y="54" fill="#aab3c2" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.16em">FLUJO ACTUAL · 2.6</text>
+        <text x="48" y="54" fill="#aab3c2" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.16em">FLUJO ACTUAL · ECR + ECS</text>
         <line x1="48" y1="66" x2="1232" y2="66" stroke="rgba(243,245,249,0.12)" stroke-width="1"/>
 
         <!-- Trigger -->
@@ -87,7 +87,7 @@
         <text x="66" y="122" fill="#f3f5f9" font-size="15" font-family="'Geist', sans-serif" font-weight="600">Trigger</text>
         <text x="66" y="144" fill="#aab3c2" font-size="10.5" font-family="'Geist Mono', monospace">push a develop</text>
         <text x="66" y="162" fill="#8f99aa" font-size="10" font-family="'Geist Mono', monospace">paths: apps/api, apps/web</text>
-        <text x="66" y="177" fill="#8f99aa" font-size="10" font-family="'Geist Mono', monospace">package.json, lockfiles</text>
+        <text x="66" y="177" fill="#8f99aa" font-size="10" font-family="'Geist Mono', monospace">package.json, lockfiles, script</text>
         <text x="66" y="199" fill="#aab3c2" font-size="10.5" font-family="'Geist Mono', monospace">o workflow_dispatch</text>
         <rect x="66" y="212" width="132" height="18" rx="3" fill="rgba(111,157,255,0.12)" stroke="#6f9dff" stroke-width="1"/>
         <text x="132" y="224" fill="#6f9dff" font-size="9.5" font-family="'Geist Mono', monospace" font-weight="600" text-anchor="middle">staging automático</text>
@@ -95,24 +95,24 @@
         <!-- Workflow -->
         <rect x="302" y="82" width="318" height="238" rx="6" fill="#171c26" stroke="#6f9dff" stroke-width="1.5"/>
         <text x="322" y="112" fill="#f3f5f9" font-size="15" font-family="'Geist', sans-serif" font-weight="600">deploy-staging.yml</text>
-        <text x="322" y="131" fill="#aab3c2" font-size="10" font-family="'Geist Mono', monospace">job: build-push-staging · ubuntu-latest · 30 min</text>
+        <text x="322" y="131" fill="#aab3c2" font-size="10" font-family="'Geist Mono', monospace">jobs: build-push → deploy · environment staging</text>
         <line x1="322" y1="145" x2="600" y2="145" stroke="rgba(243,245,249,0.12)" stroke-width="1"/>
         <g font-size="10.5" font-family="'Geist Mono', monospace">
           <text x="322" y="169" fill="#f3f5f9">01  checkout</text>
           <text x="322" y="193" fill="#f3f5f9">02  configure AWS credentials</text>
-          <text x="322" y="217" fill="#f3f5f9">03  amazon-ecr-login</text>
-          <text x="322" y="241" fill="#f3f5f9">04  IMAGE_TAG = GITHUB_SHA[0:7]</text>
-          <text x="322" y="265" fill="#f3f5f9">05  build &amp; push api + web</text>
+          <text x="322" y="217" fill="#f3f5f9">03  login ECR + IMAGE_TAG SHA</text>
+          <text x="322" y="241" fill="#f3f5f9">04  build &amp; push api + web</text>
+          <text x="322" y="265" fill="#f3f5f9">05  deploy ECS api + web</text>
         </g>
         <text x="322" y="295" fill="#8f99aa" font-size="9.5" font-family="'Geist Mono', monospace">permissions: contents: read</text>
-        <text x="322" y="309" fill="#8f99aa" font-size="9.5" font-family="'Geist Mono', monospace">concurrency: cancel-in-progress</text>
+        <text x="322" y="309" fill="#8f99aa" font-size="9.5" font-family="'Geist Mono', monospace">concurrency: cancel-in-progress: false</text>
 
         <!-- IAM user note -->
         <rect x="302" y="354" width="318" height="94" rx="6" fill="#202634" stroke="rgba(197,203,214,0.30)" stroke-width="1"/>
         <text x="322" y="384" fill="#f3f5f9" font-size="13" font-family="'Geist', sans-serif" font-weight="600">usuario IAM · my-pets-ci</text>
         <text x="322" y="405" fill="#aab3c2" font-size="10" font-family="'Geist Mono', monospace">GitHub secrets: AWS_ACCESS_KEY_ID</text>
         <text x="322" y="420" fill="#aab3c2" font-size="10" font-family="'Geist Mono', monospace">AWS_SECRET_ACCESS_KEY · AWS_REGION</text>
-        <text x="322" y="438" fill="#8f99aa" font-size="9.5" font-family="'Geist Mono', monospace">permisos acotados a ECR staging/prod</text>
+        <text x="322" y="438" fill="#8f99aa" font-size="9.5" font-family="'Geist Mono', monospace">permisos ECR + ECS staging/prod</text>
 
         <!-- ECR group -->
         <rect x="696" y="72" width="536" height="292" rx="6" fill="#171c26" stroke="rgba(197,203,214,0.30)" stroke-width="1"/>
@@ -130,11 +130,11 @@
         <text x="1192" y="292" fill="#6f9dff" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="end">:&lt;sha&gt;</text>
 
         <!-- Future phase -->
-        <rect x="696" y="414" width="536" height="104" rx="6" fill="none" stroke="rgba(197,203,214,0.30)" stroke-width="1" stroke-dasharray="5 5"/>
-        <text x="718" y="444" fill="#aab3c2" font-size="13" font-family="'Geist', sans-serif" font-weight="600">Fase 4 · pendiente</text>
+        <rect x="696" y="414" width="536" height="104" rx="6" fill="#171c26" stroke="#6f9dff" stroke-width="1.5"/>
+        <text x="718" y="444" fill="#6f9dff" font-size="13" font-family="'Geist', sans-serif" font-weight="600">Fase 4 · deploy ECS</text>
         <text x="718" y="466" fill="#8f99aa" font-size="10" font-family="'Geist Mono', monospace">register task definition con nuevo SHA</text>
-        <text x="718" y="482" fill="#8f99aa" font-size="10" font-family="'Geist Mono', monospace">update service ECS → wait stable → smoke test</text>
-        <text x="1210" y="500" fill="#6f9dff" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="end">hoy NO actualiza ECS</text>
+        <text x="718" y="482" fill="#8f99aa" font-size="10" font-family="'Geist Mono', monospace">update service ECS → wait stable</text>
+        <text x="1210" y="500" fill="#6f9dff" font-size="9.5" font-family="'Geist Mono', monospace" text-anchor="end">deploy automático activo</text>
 
         <!-- PR checks panel -->
         <text x="48" y="542" fill="#aab3c2" font-size="10" font-family="'Geist Mono', monospace" letter-spacing="0.16em">CHECKS EN PR · ANTES DE MERGEAR</text>
@@ -163,11 +163,11 @@
         <path d="M456 320 V346" fill="none" stroke="#aab3c2" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
         <rect x="391" y="326" width="130" height="14" rx="3" fill="#171c26"/>
         <text x="456" y="336" fill="#aab3c2" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">access keys</text>
-        <path d="M964 364 V406" fill="none" stroke="#aab3c2" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+        <path d="M964 364 V406" fill="none" stroke="#6f9dff" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
         <rect x="892" y="374" width="144" height="14" rx="3" fill="#171c26"/>
-        <text x="964" y="384" fill="#aab3c2" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">futuro deploy ECS</text>
+        <text x="964" y="384" fill="#aab3c2" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">deploy ECS</text>
 
-        <text x="48" y="692" fill="#8f99aa" font-size="9.5" font-family="'Geist', sans-serif" font-style="italic">El workflow de staging solo publica imágenes en ECR. El contenedor en ECS se crea/actualiza en Fase 4.</text>
+        <text x="48" y="692" fill="#8f99aa" font-size="9.5" font-family="'Geist', sans-serif" font-style="italic">El workflow de staging publica imágenes en ECR y actualiza task definitions y servicios ECS con el SHA del commit.</text>
       </svg>
     </div>
   </div>

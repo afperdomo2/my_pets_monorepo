@@ -10,9 +10,9 @@ import (
 // Public routes are registered directly on the given group (no JWT middleware).
 // Protected auth routes (e.g. /logout, /me) must be wrapped by the caller with
 // the JWT middleware after calling this function.
-func RegisterRoutes(rg *gin.RouterGroup, cfg *config.Config, userRepo user.Repository) *Handler {
-	h := NewHandler(cfg, userRepo)
-	gh := NewGoogleHandler(cfg, userRepo)
+func RegisterRoutes(rg *gin.RouterGroup, cfg *config.Config, userRepo user.Repository, refreshRepo RefreshTokenRepository) *Handler {
+	h := NewHandler(cfg, userRepo, refreshRepo)
+	gh := NewGoogleHandler(cfg, userRepo, refreshRepo)
 
 	auth := rg.Group("/auth")
 	{

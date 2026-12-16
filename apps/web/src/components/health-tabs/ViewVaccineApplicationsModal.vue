@@ -72,7 +72,7 @@ const { data: applications, isLoading } = useGetVaccineApplicationsByHealthRecor
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(26, 26, 24, 0.5);
+  background: var(--color-overlay);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;

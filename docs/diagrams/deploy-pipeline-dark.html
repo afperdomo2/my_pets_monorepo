@@ -60,7 +60,7 @@
     <div class="diagram-container">
       <svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="deploy-pipeline-dark-title deploy-pipeline-dark-desc">
         <title id="deploy-pipeline-dark-title">Pipeline de despliegue de My Pets</title>
-        <desc id="deploy-pipeline-dark-desc">Flujo desde el desarrollo local y el pull request a develop, build y push a ECR, Terraform staging y verificación; luego promoción a main, aprobación de production, Terraform prod y build a ECR. Las fases 4 y 5 quedan pendientes.</desc>
+        <desc id="deploy-pipeline-dark-desc">Flujo desde el desarrollo local y el pull request a develop, build y push a ECR, deploy a ECS, Terraform staging y verificación; luego promoción a main, aprobación de production, Terraform prod, deploy a ECS y build a ECR. La Fase 5 queda pendiente.</desc>
         <defs>
       <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
         <circle cx="1" cy="1" r="0.9" fill="rgba(243,245,249,0.08)"/>
@@ -106,7 +106,7 @@
 <text x="513" y="160" fill="#6f9dff" font-size="8.5" font-family="'Geist Mono', monospace" font-weight="600" letter-spacing="0.06em">03 · DEVELOP</text>
 <text x="504" y="194" fill="#f3f5f9" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Merge → develop</text>
 <text x="504" y="224" fill="#aab3c2" font-size="9.6" font-family="'Geist Mono', monospace">deploy-staging</text>
-<text x="504" y="246" fill="#aab3c2" font-size="9.6" font-family="'Geist Mono', monospace">→ ECR · SHA</text>
+<text x="504" y="246" fill="#aab3c2" font-size="9.6" font-family="'Geist Mono', monospace">→ ECR + ECS · SHA</text>
 <text x="504" y="268" fill="#aab3c2" font-size="9.6" font-family="'Geist Mono', monospace">terraform-staging</text>
 <text x="504" y="290" fill="#aab3c2" font-size="9.6" font-family="'Geist Mono', monospace">→ AWS staging</text>
 <text x="504" y="312" fill="#6f9dff" font-size="9.6" font-family="'Geist Mono', monospace">environment: staging</text>
@@ -142,22 +142,22 @@
 <text x="1393" y="160" fill="#aab3c2" font-size="8.5" font-family="'Geist Mono', monospace" font-weight="600" letter-spacing="0.06em">07 · PROD</text>
 <text x="1384" y="194" fill="#f3f5f9" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Prod</text>
 <text x="1384" y="224" fill="#aab3c2" font-size="9.6" font-family="'Geist Mono', monospace">Terraform apply</text>
-<text x="1384" y="246" fill="#aab3c2" font-size="9.6" font-family="'Geist Mono', monospace">imágenes ECR</text>
+<text x="1384" y="246" fill="#aab3c2" font-size="9.6" font-family="'Geist Mono', monospace">deploy-prod ECR+ECS</text>
 <text x="1384" y="268" fill="#aab3c2" font-size="9.6" font-family="'Geist Mono', monospace">CloudFront*</text>
-<text x="1384" y="290" fill="#aab3c2" font-size="9.6" font-family="'Geist Mono', monospace">2.6 pendiente</text>
+<text x="1384" y="290" fill="#aab3c2" font-size="9.6" font-family="'Geist Mono', monospace">aprobación production</text>
 <text x="1384" y="312" fill="#aab3c2" font-size="9.6" font-family="'Geist Mono', monospace">Fase 5</text>
 <rect x="48" y="510" width="720" height="190" rx="6" fill="#171c26" stroke="rgba(197,203,214,0.30)" stroke-width="1"/>
 <text x="68" y="540" fill="#aab3c2" font-size="8.5" font-family="'Geist Mono', monospace" letter-spacing="0.10em">HOY</text>
 <text x="68" y="566" fill="#f3f5f9" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Qué ocurre al mergear</text>
-<text x="68" y="592" fill="#aab3c2" font-size="10" font-family="'Geist', sans-serif">develop: deploy-staging publica imágenes en ECR; terraform-staging aplica infraestructura.</text>
-<text x="68" y="615" fill="#aab3c2" font-size="10" font-family="'Geist', sans-serif">main: deploy-prod publica imágenes; terraform-prod espera aprobación del environment production.</text>
+<text x="68" y="592" fill="#aab3c2" font-size="10" font-family="'Geist', sans-serif">develop: deploy-staging publica imágenes en ECR y actualiza ECS; terraform-staging aplica infraestructura.</text>
+<text x="68" y="615" fill="#aab3c2" font-size="10" font-family="'Geist', sans-serif">main: deploy-prod publica en ECR y actualiza ECS con aprobación; terraform-prod espera aprobación.</text>
 <text x="68" y="638" fill="#aab3c2" font-size="10" font-family="'Geist', sans-serif">Terraform Plan corre en PR solo si cambia infra/terraform/**; no es required check todavía.</text>
-<text x="68" y="661" fill="#aab3c2" font-size="10" font-family="'Geist', sans-serif">El deploy a ECS no está automatizado: llega en Fase 4.</text>
+<text x="68" y="661" fill="#aab3c2" font-size="10" font-family="'Geist', sans-serif">Fase 4 implementada: el job deploy registra task definition y actualiza el servicio ECS.</text>
 <rect x="792" y="510" width="760" height="190" rx="6" fill="#171c26" stroke="rgba(197,203,214,0.30)" stroke-width="1"/>
 <text x="812" y="540" fill="#aab3c2" font-size="8.5" font-family="'Geist Mono', monospace" letter-spacing="0.10em">PENDIENTE / ALCANCE</text>
 <text x="812" y="566" fill="#f3f5f9" font-size="14" font-weight="600" font-family="'Geist', sans-serif">Fases y estado</text>
-<text x="812" y="592" fill="#aab3c2" font-size="10" font-family="'Geist', sans-serif">2.6: ALB, ECS, roles IAM, secretos de app y logs de staging están implementados, pendientes de apply.</text>
-<text x="812" y="615" fill="#aab3c2" font-size="10" font-family="'Geist', sans-serif">Fase 4: registrar task definition y actualizar el servicio ECS después del push a ECR.</text>
+<text x="812" y="592" fill="#aab3c2" font-size="10" font-family="'Geist', sans-serif">Fase 4: implementada en deploy-staging y deploy-prod con .github/scripts/deploy-ecs-service.sh.</text>
+<text x="812" y="615" fill="#aab3c2" font-size="10" font-family="'Geist', sans-serif">2.7: alarmas y presupuesto pendientes; validar staging/prod al recrear la infraestructura.</text>
 <text x="812" y="638" fill="#aab3c2" font-size="10" font-family="'Geist', sans-serif">Fase 5: CloudFront HTTPS en prod, endurecimiento y alarmas de producción.</text>
 <text x="812" y="661" fill="#aab3c2" font-size="10" font-family="'Geist', sans-serif">Los workflows de app y Terraform corren en paralelo; si se requiere orden, usar needs o workflow_run.</text>
 <text x="48" y="858" fill="#8f99aa" font-size="9.8" font-family="'Geist', sans-serif" font-style="italic">Guía completa: docs/deploy.md · detalle AWS: docs/architecture-staging.md · operación: RUNBOOK.md</text>

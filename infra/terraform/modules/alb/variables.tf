@@ -33,3 +33,9 @@ variable "deletion_protection" {
   type        = bool
   default     = false
 }
+
+variable "drop_invalid_header_fields" {
+  description = "Eliminar headers HTTP inválidos antes de reenviarlos a los targets."
+  type        = bool
+  default     = false
+}

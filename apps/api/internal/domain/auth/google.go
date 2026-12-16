@@ -3,8 +3,9 @@ package auth
 import (
 	"context"
 	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
-	"fmt"
+	"io"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -21,13 +22,14 @@ const oauthStateCookieName = "oauth_state"
 
 // GoogleHandler handles the Google OAuth flow.
 type GoogleHandler struct {
-	cfg      *config.Config
-	userRepo user.Repository
-	oauth    *oauth2.Config
+	cfg         *config.Config
+	userRepo    user.Repository
+	refreshRepo RefreshTokenRepository
+	oauth       *oauth2.Config
 }
 
 // NewGoogleHandler creates a GoogleHandler with a configured OAuth2 client.
-func NewGoogleHandler(cfg *config.Config, userRepo user.Repository) *GoogleHandler {
+func NewGoogleHandler(cfg *config.Config, userRepo user.Repository, refreshRepo RefreshTokenRepository) *GoogleHandler {
 	oauthCfg := &oauth2.Config{
 		ClientID:     cfg.GoogleClientID,
 		ClientSecret: cfg.GoogleClientSecret,
@@ -38,7 +40,7 @@ func NewGoogleHandler(cfg *config.Config, userRepo user.Repository) *GoogleHandl
 		},
 		Endpoint: google.Endpoint,
 	}
-	return &GoogleHandler{cfg: cfg, userRepo: userRepo, oauth: oauthCfg}
+	return &GoogleHandler{cfg: cfg, userRepo: userRepo, refreshRepo: refreshRepo, oauth: oauthCfg}
 }
 
 // Initiate handles GET /api/v1/auth/google
@@ -50,14 +52,18 @@ func NewGoogleHandler(cfg *config.Config, userRepo user.Repository) *GoogleHandl
 //	@Success	302	"Redirect to Google"
 //	@Router		/api/v1/auth/google [get]
 func (h *GoogleHandler) Initiate(c *gin.Context) {
-	state := generateState()
+	state, err := generateState()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to initialize oauth state"})
+		return
+	}
 	http.SetCookie(c.Writer, &http.Cookie{
 		Name:     oauthStateCookieName,
 		Value:    state,
 		Path:     "/",
 		MaxAge:   300, // 5 minutes
 		HttpOnly: true,
-		Secure:   h.cfg.GinMode == "release",
+		Secure:   isSecureRequest(c, h.cfg),
 		SameSite: http.SameSiteLaxMode,
 	})
 	url := h.oauth.AuthCodeURL(state, oauth2.AccessTypeOnline)
@@ -82,7 +88,13 @@ func (h *GoogleHandler) Callback(c *gin.Context) {
 	}
 	// Clear state cookie.
 	http.SetCookie(c.Writer, &http.Cookie{
-		Name: oauthStateCookieName, Value: "", Path: "/", MaxAge: -1, HttpOnly: true,
+		Name:     oauthStateCookieName,
+		Value:    "",
+		Path:     "/",
+		MaxAge:   -1,
+		HttpOnly: true,
+		Secure:   isSecureRequest(c, h.cfg),
+		SameSite: http.SameSiteLaxMode,
 	})
 
 	code := c.Query("code")
@@ -123,18 +135,13 @@ func (h *GoogleHandler) Callback(c *gin.Context) {
 	}
 
 	// Issue our own JWT cookies and redirect to the frontend.
-	access, err := GenerateAccessToken(h.cfg, u)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate token"})
-		return
-	}
-	refresh, err := GenerateRefreshToken(h.cfg, u)
+	access, refresh, err := issueTokenPair(c.Request.Context(), h.cfg, h.refreshRepo, u, "")
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to generate token"})
 		return
 	}
 
-	secure := h.cfg.GinMode == "release"
+	secure := isSecureRequest(c, h.cfg)
 	setAuthCookies(c, access, refresh, secure)
 
 	c.Redirect(http.StatusTemporaryRedirect, h.cfg.FrontendURL+"/")
@@ -163,10 +170,15 @@ func fetchGoogleUserInfo(ctx context.Context, cfg *oauth2.Config, token *oauth2.
 }
 
 // generateState creates a random hex state string for CSRF protection.
-func generateState() string {
+// Si el sistema no puede obtener entropía, devuelve error y el flujo OAuth no continúa.
+func generateState() (string, error) {
+	return generateStateFrom(rand.Reader)
+}
+
+func generateStateFrom(r io.Reader) (string, error) {
 	b := make([]byte, 16)
-	if _, err := rand.Read(b); err != nil {
-		return "fallback-state"
+	if _, err := io.ReadFull(r, b); err != nil {
+		return "", err
 	}
-	return fmt.Sprintf("%x", b)
+	return hex.EncodeToString(b), nil
 }

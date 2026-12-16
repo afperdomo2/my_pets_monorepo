@@ -12,7 +12,7 @@ las task definitions y los servicios Fargate de API y web.
 - `aws_iam_role` `${var.name}-ecs-task` sin permisos adicionales.
 - Log groups `/ecs/${var.name}-api` y `/ecs/${var.name}-web`.
 - Secreto `${var.name}-app-secrets` con `JWT_SECRET`, `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
-- Task definitions Fargate de API (puerto 8080) y web (puerto 80).
+- Task definitions Fargate de API (puerto 8080, `readonlyRootFilesystem`) y web (puerto 8080, nginx sin root).
 - Servicios ECS Fargate en las subredes privadas, conectados a sus target groups del ALB.
 
 ## Uso
@@ -72,8 +72,9 @@ module "ecs" {
 ## Notas
 
 - `container_definitions` de las task definitions y `task_definition` de los servicios tienen
-  `ignore_changes` para que, desde Fase 4, el CI pueda registrar nuevas revisiones con el nuevo SHA
-  y actualizar el servicio sin que Terraform las revierta.
+  `ignore_changes` para que el CI pueda registrar nuevas revisiones con el nuevo SHA y actualizar
+  el servicio sin que Terraform las revierta. `image_tag` es el valor de bootstrap para la
+  creación inicial.
 - `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` se crean vacíos; el `secret_string` tiene
   `ignore_changes` para poder completarlos después en Secrets Manager sin que Terraform los pise.
 - Los nombres de cluster (`var.name`), servicios (`${var.name}-api`, `${var.name}-web`) y roles

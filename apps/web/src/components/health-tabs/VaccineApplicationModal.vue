@@ -222,7 +222,7 @@ const notePlaceholder = computed(() => {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(26, 26, 24, 0.5);
+  background: var(--color-overlay);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -306,7 +306,7 @@ const notePlaceholder = computed(() => {
 }
 
 .required {
-  color: #dc2626;
+  color: var(--color-error);
   font-weight: 700;
 }
 
@@ -385,7 +385,7 @@ const notePlaceholder = computed(() => {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-md);
-  background: #dbeafe;
+  background: var(--color-species-fish-bg);
   color: #2563eb;
   display: flex;
   align-items: center;
@@ -410,7 +410,7 @@ const notePlaceholder = computed(() => {
 
 .suggestion-text {
   font-size: var(--text-sm);
-  color: #1e40af;
+  color: var(--color-species-fish-text);
   line-height: 1.5;
   margin: 0;
 }
@@ -461,7 +461,7 @@ const notePlaceholder = computed(() => {
 .toggle-label {
   font-size: var(--text-xs);
   font-weight: 600;
-  color: #1e40af;
+  color: var(--color-species-fish-text);
 }
 
 .next-date-wrapper {
@@ -514,7 +514,7 @@ const notePlaceholder = computed(() => {
   gap: var(--space-2);
   padding: var(--space-2) var(--space-5);
   min-height: 44px;
-  background: #2e7d52;
+  background: var(--color-success);
   color: #fff;
   border: none;
   border-radius: var(--radius-md);

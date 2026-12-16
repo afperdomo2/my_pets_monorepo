@@ -1,0 +1,6 @@
+{
+  "release-type": "simple",
+  "package-name": "my-pets-monorepo",
+  "include-component-in-tag": false,
+  "bump-minor-pre-major": true
+}

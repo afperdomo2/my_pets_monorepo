@@ -1,0 +1,17 @@
+# Contexto raíz del monorepo — usado por apps/web/Dockerfile.prod y apps/api/Dockerfile.aws
+.git
+.github
+.agents
+.turbo
+node_modules
+**/node_modules
+**/dist
+**/.vite
+**/.env
+**/.env.*
+!**/.env.example
+docs
+infra
+*.md
+docker-compose*.yml
+Makefile

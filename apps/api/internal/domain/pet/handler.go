@@ -203,6 +203,7 @@ func (h *Handler) CreatePet(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to create pet"})
 		return
 	}
+	c.Header("Location", "/api/v1/pets/"+created.ID)
 	c.JSON(http.StatusCreated, gin.H{"data": created})
 }
 
@@ -299,7 +300,7 @@ func (h *Handler) UpdatePet(c *gin.Context) {
 //	@Produce	json
 //	@Security	CookieAuth
 //	@Param		id	path		string				true	"ID de la mascota"
-//	@Success	200	{object}	map[string]string	"message: pet deleted"
+//	@Success	204	"sin contenido"
 //	@Failure	400	{object}	map[string]string	"id inválido"
 //	@Failure	401	{object}	map[string]string	"autenticación requerida"
 //	@Failure	404	{object}	map[string]string	"mascota no encontrada"
@@ -319,5 +320,5 @@ func (h *Handler) DeletePet(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to delete pet"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"message": "pet deleted"})
+	c.Status(http.StatusNoContent)
 }

@@ -18,7 +18,12 @@
 ![AWS](https://img.shields.io/badge/AWS-FF9900?style=flat-square)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
 
-> Gestión de mascotas — API REST con Go + Gin y frontend Vue 3 + TypeScript.
+[![Backend CI](https://github.com/afperdomo2/my_pets_monorepo/actions/workflows/backend.yml/badge.svg?branch=develop)](https://github.com/afperdomo2/my_pets_monorepo/actions/workflows/backend.yml)
+[![Frontend CI](https://github.com/afperdomo2/my_pets_monorepo/actions/workflows/frontend.yml/badge.svg?branch=develop)](https://github.com/afperdomo2/my_pets_monorepo/actions/workflows/frontend.yml)
+[![Security scan](https://github.com/afperdomo2/my_pets_monorepo/actions/workflows/security.yml/badge.svg?branch=develop)](https://github.com/afperdomo2/my_pets_monorepo/actions/workflows/security.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+> Gestión de mascotas — API REST con Go + Gin y frontend Vue 3 + TypeScript. · [English README](README.en.md)
 
 ---
 
@@ -28,23 +33,43 @@ Vistas principales de la aplicación en local (datos de prueba, tema claro).
 
 | Login | Inicio |
 |---|---|
-| <img src="docs/screenshots/login.webp" alt="Pantalla de inicio de sesión con el panel de marca de My Pets"> | <img src="docs/screenshots/inicio.webp" alt="Dashboard con mascotas registradas, tareas pendientes y próximas tareas de salud"> |
-| Acceso con correo o Google. | Resumen de mascotas, salud y tareas pendientes. |
+| <img src="docs/screenshots/login.webp" alt="Pantalla de inicio de sesión con el panel de marca de My Pets"> | <img src="docs/screenshots/inicio.webp" alt="Dashboard con mascotas registradas, tareas pendientes, tomas de medicamentos y próximas tareas de salud"> |
+| Acceso con correo o Google. | Resumen de mascotas, salud, medicamentos y tareas pendientes. |
 
-| Mascotas | Vacunas |
+| Hoy | Mascotas |
 |---|---|
-| <img src="docs/screenshots/mascotas.webp" alt="Listado de mascotas en tarjetas con búsqueda y límite de mascotas"> | <img src="docs/screenshots/vacunas.webp" alt="Vacunas: próximas aplicaciones e historial de vacunación"> |
-| Registro de mascotas con búsqueda y edición. | Próximas aplicaciones e historial de vacunación. |
+| <img src="docs/screenshots/hoy.webp" alt="Vista Hoy con la rutina diaria, tomas de medicamentos, próximos eventos de salud y citas"> | <img src="docs/screenshots/mascotas.webp" alt="Listado de mascotas en tarjetas con búsqueda, filtros y límite de mascotas"> |
+| Rutina y medicamentos del día, eventos y citas próximas. | Registro de mascotas con búsqueda y edición. |
 
-| Detalle de mascota · Vacunas | Detalle de mascota · Exámenes |
+| Vacunas | Detalle de mascota · Vacunas |
 |---|---|
-| <img src="docs/screenshots/mascota-vacunas.webp" alt="Detalle de la mascota Nala en la pestaña de vacunas con su carnet de vacunación"> | <img src="docs/screenshots/mascota-examenes.webp" alt="Detalle de la mascota Nala en la pestaña de exámenes con su historial"> |
-| Carnet de vacunación y datos de la mascota. | Historial de exámenes con estados programado y completado. |
+| <img src="docs/screenshots/vacunas.webp" alt="Vacunas: próximas aplicaciones e historial de vacunación de todas las mascotas"> | <img src="docs/screenshots/mascota-vacunas.webp" alt="Detalle de la mascota Nala en la pestaña de vacunas con su carnet de vacunación"> |
+| Próximas aplicaciones e historial de vacunación. | Carnet de vacunación y datos de la mascota. |
 
-| Guía de salud | Usuarios |
+| Detalle de mascota · Exámenes | Detalle de mascota · Medicamentos |
 |---|---|
-| <img src="docs/screenshots/guia-salud.webp" alt="Guía de salud con el catálogo de vacunas, frecuencias y especies"> | <img src="docs/screenshots/usuarios.webp" alt="Gestión de usuarios con roles, mascotas asignadas y acceso"> |
-| Catálogo de esquemas preventivos por especie. | Gestión de accesos, roles y límite de mascotas. |
+| <img src="docs/screenshots/mascota-examenes.webp" alt="Detalle de la mascota Nala en la pestaña de exámenes con su historial"> | <img src="docs/screenshots/mascota-medicamentos.webp" alt="Detalle de la mascota Nala en la pestaña de medicamentos con tratamientos activos y registro de tomas"> |
+| Historial de exámenes con estados programado y completado. | Tratamientos, dosis, horarios y registro de tomas. |
+
+| Detalle de mascota · Rutina | Detalle de mascota · Peso |
+|---|---|
+| <img src="docs/screenshots/mascota-rutina.webp" alt="Detalle de la mascota Nala en la pestaña de rutina con tareas recurrentes y últimos registros"> | <img src="docs/screenshots/mascota-peso.webp" alt="Detalle de la mascota Nala en la pestaña de peso con gráfica de evolución e historial"> |
+| Tareas recurrentes de cuidado y últimos registros. | Evolución de peso con gráfica e historial. |
+
+| Gastos | Citas |
+|---|---|
+| <img src="docs/screenshots/gastos.webp" alt="Vista de gastos por mascota y categoría con resumen mensual y movimientos"> | <img src="docs/screenshots/citas.webp" alt="Agenda de citas veterinarias con próximas citas, estados y acciones"> |
+| Gastos por mascota y categoría con resumen mensual. | Agenda de visitas, controles y vacunación. |
+
+| Reportes | Guía de salud |
+|---|---|
+| <img src="docs/screenshots/reportes.webp" alt="Reportes con cobertura preventiva, estado sanitario por mascota e informes y certificados"> | <img src="docs/screenshots/guia-salud.webp" alt="Guía de salud con el catálogo de vacunas, frecuencias y especies"> |
+| Cobertura preventiva por mascota, informes y certificados. | Catálogo de esquemas preventivos por especie. |
+
+| Usuarios | Ficha de emergencia |
+|---|---|
+| <img src="docs/screenshots/usuarios.webp" alt="Gestión de usuarios con roles, mascotas asignadas y acceso"> | <img src="docs/screenshots/ficha-emergencia.webp" alt="Ficha de emergencia de la mascota Nala con identificación, alertas médicas, medicamentos y contactos"> |
+| Gestión de accesos, roles y límite de mascotas. | Ficha imprimible con datos críticos y contactos. |
 
 ---
 
@@ -73,10 +98,9 @@ my_pets_monorepo/
 │   ├── library-vetting.md   # Checklist para nuevas librerías
 │   └── rules.md             # Reglas del proyecto
 ├── infra/terraform/         # Terraform: staging y prod
-├── scripts/                 # build-and-push.sh
+├── scripts/                 # Utilidades de CI (check-bundle-size.mjs)
 ├── AGENTS.md                # Guía para agentes IA
 ├── docker-compose.prod.yml  # Producción local (build multi-stage)
-├── docker-compose.aws.yml   # AWS EC2 (imágenes desde ECR)
 ├── lefthook.yml             # Pre-commit hooks
 ├── Makefile                 # Comandos de backend y Docker
 ├── .env.example             # Variables de entorno
@@ -103,10 +127,10 @@ my_pets_monorepo/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-prod-detail-dark.png">
-  <img src="docs/diagrams/architecture-prod-detail.png" alt="Detalle de producción: usuario → CloudFront HTTPS → ALB HTTP origin en subred pública con NAT Gateway; subred privada con ECS Fargate web/api (2 tareas cada uno) y RDS PostgreSQL; Internet Gateway, VPC Endpoint S3, ECR, Secrets Manager, CloudWatch Logs, roles IAM de ECS y GitHub Actions publicando imágenes en ECR.">
+  <img src="docs/diagrams/architecture-prod-detail.png" alt="Detalle de producción: usuario → CloudFront HTTPS → ALB HTTP origin en subred pública con NAT Gateway; subred privada con ECS Fargate web/api (2 tareas cada uno) y RDS PostgreSQL; Internet Gateway, VPC Endpoint S3, ECR, Secrets Manager, roles IAM de ECS, bloque punteado de observabilidad y costos (CloudWatch logs · alarmas · dashboard → SNS → email y AWS Budgets → email) y GitHub Actions publicando imágenes en ECR.">
 </picture>
 
-En **prod**, CloudFront entrega HTTPS sin dominio propio y reenvía por HTTP al ALB; el ALB enruta `/` a ECS web y `/api/*` a ECS api. La API habla con RDS PostgreSQL en subred privada, ECS sale a internet por NAT Gateway, usa Secrets Manager para sus secretos, escribe logs en CloudWatch y el tráfico a S3 usa un Gateway Endpoint. GitHub Actions publica las imágenes en ECR.
+En **prod**, CloudFront entrega HTTPS sin dominio propio y reenvía por HTTP al ALB; el ALB solo acepta tráfico del prefix list de CloudFront y enruta `/` a ECS web y `/api/*` a ECS api. La API habla con RDS PostgreSQL en subred privada, ECS sale a internet por NAT Gateway, usa Secrets Manager para sus secretos, escribe logs en CloudWatch y el tráfico a S3 usa un Gateway Endpoint. `APP_URL` y `FRONTEND_URL` usan la URL HTTPS de CloudFront y las cookies de sesión se marcan `Secure` detrás del proxy. Un bloque punteado de observabilidad y costos muestra CloudWatch, SNS y email, más AWS Budgets hacia email. GitHub Actions publica las imágenes en ECR.
 
 En **local** con `pnpm dev`, Vite sirve la SPA en `:3000` y hace proxy de `/api/*` a la API en `:8080`; con `make docker-dev`, el stack completo se levanta en Docker Compose. En **staging** se usa la misma topología que prod pero con ALB HTTP directo, sin CloudFront.
 
@@ -167,89 +191,17 @@ docker compose -f docker-compose.prod.yml down
 
 ---
 
-## ☁️ AWS EC2 con ECR
+## ☁️ AWS (Terraform + ECS Fargate + RDS)
 
-> **Nota:** esta sección describe el despliegue anterior en EC2. El proyecto está migrando a
-> **Terraform + ECS Fargate + RDS**; la infraestructura nueva vive en
-> [`infra/terraform/`](infra/terraform/) y se implementa por fases. La sección queda como referencia
-> del flujo manual anterior hasta completar la Fase 4.
+El despliegue en AWS usa **Terraform + ECS Fargate + RDS**, no Docker Compose ni EC2. Los
+workflows de GitHub Actions publican las imágenes por SHA en ECR y actualizan las task definitions
+y servicios ECS: staging desde `develop` y prod desde `main` con aprobación del environment
+`production`. En prod, CloudFront publica por HTTPS delante del ALB.
 
-Deploy en un EC2 usando imágenes pre-construidas desde Amazon ECR.
-**No se compila en el servidor** — se evita el OOM por RAM limitada (t3.micro).
-
-### 📋 Prerrequisitos
-
-| Recurso | Descripción |
-|---|---|
-| Repos ECR | `my-pets-api` y `my-pets-web` creados en AWS |
-| GitHub Secrets | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` |
-| EC2 | Docker instalado y autenticado contra ECR |
-
-**Ruta:** Settings → Secrets and variables → Actions → Repository secrets (la pestaña por defecto, no "Environment secrets").
-
-```bash
-# Crear repos en ECR (una vez)
-aws ecr create-repository --repository-name my-pets-api
-aws ecr create-repository --repository-name my-pets-web
-```
-
-### 🏗️ Build & push manual
-
-Desde tu máquina local (no en EC2):
-
-```bash
-export AWS_ACCOUNT_ID=123456789012
-export AWS_REGION=us-east-1
-export IMAGE_TAG=$(git rev-parse --short HEAD)
-
-bash scripts/build-and-push.sh
-```
-
-Esto construye las imágenes, las tagea con el SHA del commit + `latest`, y las sube a ECR.
-
-### 🤖 CI/CD automático
-
-Los workflows [`deploy-staging.yml`](.github/workflows/deploy-staging.yml) y
-[`deploy-prod.yml`](.github/workflows/deploy-prod.yml) construyen y publican imágenes con tag SHA en
-ECR: staging desde `develop` y prod desde `main`. Todavía no actualizan ECS.
-
-### 🚀 Deploy en EC2
-
-```bash
-# 1. Configurar variables
-cp .env.example .env
-# Editar POSTGRES_PASSWORD, JWT_SECRET, APP_URL, FRONTEND_URL
-# y AWS_ACCOUNT_ID, AWS_REGION
-# APP_URL=http://<ip-publica-ec2>
-# FRONTEND_URL=http://<ip-publica-ec2>
-
-# 2. Cargar variables y autenticar contra ECR
-set -a; . ./.env; set +a
-aws ecr get-login-password --region "$AWS_REGION" \
-  | docker login --username AWS --password-stdin \
-      "$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
-
-# 3. Descargar última versión y levantar
-docker compose -f docker-compose.aws.yml pull
-docker compose -f docker-compose.aws.yml up -d
-```
-
-### ⏪ Rollback
-
-Si una versión falla, volvés al SHA anterior:
-
-```bash
-IMAGE_TAG=sha-anterior docker compose -f docker-compose.aws.yml pull
-IMAGE_TAG=sha-anterior docker compose -f docker-compose.aws.yml up -d
-```
-
-### 📦 Servicios
-
-| Servicio | Imagen | Expuesto |
-|---|---|---|
-| `db` | `postgres:16-alpine` (Docker Hub) | Solo red interna |
-| `api` | ECR `my-pets-api` | Solo red interna |
-| `web` | ECR `my-pets-web` | Puerto `80` en el host |
+- Arquitectura: [`docs/architecture.md`](docs/architecture.md)
+- Pipeline de despliegue: [`docs/deploy.md`](docs/deploy.md)
+- Infraestructura: [`infra/terraform/README.md`](infra/terraform/README.md)
+- Operación y rollback: [`RUNBOOK.md`](RUNBOOK.md)
 
 ---
 
@@ -267,6 +219,7 @@ Ejecutar `make` sin argumentos muestra la ayuda agrupada por secciones.
 | `make test-api` | Tests handler + unit (~2s) | ❌ |
 | `make test-api-integration` | Tests handler + unit + repo (~5 min) | ✅ |
 | `make lint-api` | `go vet ./...` | ❌ |
+| `make seed-dev` | Cargar datos falsos en el Postgres de desarrollo (`demo@mypets.local` / `Password123!`) | ❌ |
 | `make tidy` | `go mod tidy` | ❌ |
 | `make swag` | Regenerar Swagger docs | ❌ |
 | `make clean` | Eliminar binarios y temporales | ❌ |
@@ -281,8 +234,7 @@ Ver detalle en [`docs/api/commands.md`](docs/api/commands.md).
 | `make docker-down` | Detener y eliminar los contenedores |
 | `make docker-logs` | Seguir logs de los servicios |
 
-Se puede usar otro compose con `COMPOSE_FILE`, por ejemplo:
-`make docker-dev COMPOSE_FILE=docker-compose.aws.yml`.
+El compose por defecto es `docker-compose.prod.yml`; se puede cambiar con `COMPOSE_FILE`.
 
 ### ☁️ Terraform (desde la raíz)
 
@@ -309,9 +261,10 @@ Detalle de state remoto, credenciales y buenas prácticas: [`infra/terraform/REA
 | `pnpm build` | Build producción |
 | `pnpm lint` | Oxlint + ESLint |
 | `pnpm type-check` | `vue-tsc --build` |
+| `pnpm test` | Vitest (lógica pura, sin jsdom) |
 
 También disponible desde la raíz vía Makefile: `make dev-web`, `make build-web`,
-`make lint-web` y `make type-check-web` (delegan en `pnpm --filter web`).
+`make lint-web`, `make type-check-web` y `make test-web` (delegan en `pnpm --filter web`).
 
 ### 📦 Raíz del monorepo
 
@@ -372,20 +325,23 @@ protección: [`docs/github/workflows.md`](docs/github/workflows.md).
 |---|---|---|
 | [`backend.yml`](.github/workflows/backend.yml) | Push/PR a `develop` o `main` | push: `apps/api/**`; PR: siempre |
 | [`frontend.yml`](.github/workflows/frontend.yml) | Push/PR a `develop` o `main` | push: `apps/web/**` y lockfiles; PR: siempre |
+| [`security.yml`](.github/workflows/security.yml) | Push/PR a `develop` o `main` | siempre (gitleaks sobre el historial) |
 | [`branch-guard.yml`](.github/workflows/branch-guard.yml) | PR a `main` | siempre |
-| [`deploy-staging.yml`](.github/workflows/deploy-staging.yml) | Push a `develop` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow |
-| [`deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Push a `main` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow |
+| [`deploy-staging.yml`](.github/workflows/deploy-staging.yml) | Push a `develop` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow, scripts de deploy ECS y smoke test |
+| [`deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Push a `main` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow, scripts de deploy ECS y smoke test |
 | [`terraform-plan.yml`](.github/workflows/terraform-plan.yml) | PR a `develop`/`main` o manual | `infra/terraform/**`, workflows de Terraform |
 | [`terraform-staging.yml`](.github/workflows/terraform-staging.yml) | Push a `develop` o manual | `infra/terraform/**`, workflow |
 | [`terraform-prod.yml`](.github/workflows/terraform-prod.yml) | Push a `main` o manual | `infra/terraform/**`, workflow |
 
-- Backend: `go vet` + `go test` (handler + unit, sin Docker).
-- Frontend: `pnpm install` → `lint` → `type-check` → `build`.
+- Backend: `go vet` + `go test -race` (handler + unit, sin Docker) + `govulncheck` informativo.
+- Frontend: `pnpm install` → `lint` → `type-check` → `test` → `build` → presupuesto de bundle (300 KB gzip).
+- Security: `gitleaks` escanea secretos en el historial de git.
 - Branch guard: un PR a `main` solo puede venir de `develop`.
 - Dependabot: **solo alertas de seguridad**. No abre PRs ni ramas; las correcciones se hacen a mano
   en una rama normal. Ver `Security → Dependabot alerts`.
-- Deploy: build y push de imágenes a ECR (`develop` → staging, `main` → prod); el despliegue en
-  ECS se implementa en la siguiente fase.
+- Deploy: build, push de imágenes a ECR, actualización de task definitions y servicios ECS
+  (`develop` → staging, `main` → prod con aprobación del environment `production`) y smoke test
+  post-deploy contra la web y la API.
 - Terraform: plan en PR; apply de staging al mergear a `develop`; apply de prod con aprobación del
   environment `production`. El flujo completo está en [`docs/deploy.md`](docs/deploy.md).
 - Los repo tests con Docker solo se ejecutan localmente bajo pedido.
@@ -403,6 +359,7 @@ Al hacer `git commit`, se ejecutan validaciones según los archivos modificados:
 | `test-api-integration` | `apps/api/**/gorm_repo.go` |
 | `lint-web` | `apps/web/**/*.{ts,vue}` |
 | `type-check` | `apps/web/**/*.{ts,vue}` |
+| `test-web` | `apps/web/**/*.{ts,vue}` |
 | `lint-terraform` | `infra/terraform/**/*.{tf,tfvars}` |
 
 Config: [`lefthook.yml`](lefthook.yml)
@@ -415,8 +372,10 @@ Config: [`lefthook.yml`](lefthook.yml)
 |---|---|
 | [`docs/api/commands.md`](docs/api/commands.md) | Comandos de desarrollo y testing del backend |
 | [`docs/api/conventions.md`](docs/api/conventions.md) | Convenciones de código Go |
-| [`docs/api/testing.md`](docs/api/testing.md) | Guía completa de testing (256 tests) |
+| [`docs/api/testing.md`](docs/api/testing.md) | Guía completa de testing (277 tests) |
+| [`docs/api/requests.http`](docs/api/requests.http) | Colección HTTP de endpoints con variables |
 | [`docs/web/commands.md`](docs/web/commands.md) | Comandos del frontend |
+| [`docs/web/architecture.md`](docs/web/architecture.md) | Diagrama de componentes, capas y rutas del frontend |
 | [`docs/web/conventions.md`](docs/web/conventions.md) | Convenciones Vue/TS |
 | [`docs/web/pitfalls.md`](docs/web/pitfalls.md) | Pitfalls del frontend |
 | [`docs/architecture.md`](docs/architecture.md) | Arquitectura por entorno (local, staging, prod) |
@@ -428,15 +387,16 @@ Config: [`lefthook.yml`](lefthook.yml)
 | [`docs/diagrams/style.md`](docs/diagrams/style.md) | Paleta y tipografía de los diagramas |
 | [`docs/adr/0001-flujo-de-ramas-develop-main.md`](docs/adr/0001-flujo-de-ramas-develop-main.md) | Decisión: `develop` → `main` |
 | [`docs/adr/0002-dependabot-solo-alertas.md`](docs/adr/0002-dependabot-solo-alertas.md) | Decisión: Dependabot solo con alertas |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Ramas, commits, tests y checklist de PR |
+| [`docs/adr/0003-frontend-vue-pinia-tanstack-vue-router.md`](docs/adr/0003-frontend-vue-pinia-tanstack-vue-router.md) | Decisión: stack de frontend (Vue, Pinia, TanStack Query, Router) |
+| [`SECURITY.md`](SECURITY.md) | Política de reporte de vulnerabilidades y SLA |
+| [`LICENSE`](LICENSE) | Licencia MIT |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Ramas, commits, tests, Definition of Done y checklist de PR |
 | [`RUNBOOK.md`](RUNBOOK.md) | Deploy, rollback, incidentes y backups |
 | [`docs/rules.md`](docs/rules.md) | Reglas del proyecto |
 | [`docs/library-vetting.md`](docs/library-vetting.md) | Checklist para nuevas librerías |
 | [`AGENTS.md`](AGENTS.md) | Guía para agentes IA |
-| [`docker-compose.aws.yml`](docker-compose.aws.yml) | Deploy EC2 con ECR |
-| [`scripts/build-and-push.sh`](scripts/build-and-push.sh) | Build + push local a ECR |
-| [`.github/workflows/deploy-staging.yml`](.github/workflows/deploy-staging.yml) | Build + push de staging a ECR |
-| [`.github/workflows/deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Build + push de prod a ECR |
+| [`.github/workflows/deploy-staging.yml`](.github/workflows/deploy-staging.yml) | Build + push a ECR y deploy a ECS de staging |
+| [`.github/workflows/deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Build + push a ECR y deploy a ECS de prod |
 
 ---
 
@@ -450,6 +410,23 @@ Regenerar tras cambios:
 
 ```bash
 make swag
+```
+
+### Flujo API por CLI
+
+```bash
+# 1. Login (guarda cookies de sesión)
+curl -i -c cookies.txt -X POST http://localhost:8080/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"demo@mypets.local","password":"Password123!"}'
+
+# 2. Listar mascotas
+curl -s -b cookies.txt 'http://localhost:8080/api/v1/pets?page=1&per_page=10'
+
+# 3. Crear mascota (devuelve 201 + Location)
+curl -i -b cookies.txt -X POST http://localhost:8080/api/v1/pets \
+  -H 'Content-Type: application/json' -H 'Idempotency-Key: demo-1' \
+  -d '{"name":"Nala","species":"dog","size":"medium","birth_date":"2024-01-01"}'
 ```
 
 ---

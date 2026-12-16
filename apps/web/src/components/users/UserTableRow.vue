@@ -158,7 +158,7 @@ function formatDate(iso: string): string {
   flex-shrink: 0;
 }
 
-.avatar--admin { background: #fef3c7; color: #d97706; }
+.avatar--admin { background: var(--color-species-dog-bg); color: #d97706; }
 .avatar--regular { background: var(--color-accent-light); color: var(--color-accent); }
 
 .user-info {
@@ -193,7 +193,7 @@ function formatDate(iso: string): string {
   font-weight: 600;
 }
 
-.badge--admin { background: #fef3c7; color: #b45309; }
+.badge--admin { background: var(--color-species-dog-bg); color: #b45309; }
 .badge--user { background: #f0fdf4; color: #15803d; }
 
 .provider {
@@ -237,7 +237,7 @@ function formatDate(iso: string): string {
 
 .action-btn--delete { color: var(--color-text-tertiary); margin-left: var(--space-1); }
 .action-btn--delete:hover:not(:disabled) {
-  background: #fef2f2;
+  background: var(--color-error-light);
   border-color: #fecaca;
   color: var(--color-error);
 }

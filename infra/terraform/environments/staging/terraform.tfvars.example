@@ -4,3 +4,4 @@ project_name   = "my-pets"
 environment    = "staging"
 owner          = "afperdomo2"
 repository     = "afperdomo2/my_pets_monorepo"
+alarm_emails   = ["alertas@example.com"]

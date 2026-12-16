@@ -37,5 +37,7 @@ func main() {
 	}
 	log.Println("Connected to PostgreSQL")
 
-	server.Run(cfg, db)
+	if err := server.Run(cfg, db); err != nil {
+		log.Fatalf("Server error: %v", err)
+	}
 }

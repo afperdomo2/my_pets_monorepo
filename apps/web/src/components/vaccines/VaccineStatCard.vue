@@ -61,16 +61,16 @@ defineProps<{
 }
 
 .stat-card--green .stat-card__icon {
-  background: #E8F5EE;
-  color: #2E7D52;
+  background: var(--color-success-soft);
+  color: var(--color-success);
 }
 .stat-card--amber .stat-card__icon {
-  background: #FEF3E2;
-  color: #C4714A;
+  background: var(--color-secondary-light);
+  color: var(--color-secondary);
 }
 .stat-card--red .stat-card__icon {
-  background: #FEF2F2;
-  color: #DC2626;
+  background: var(--color-error-light);
+  color: var(--color-error);
 }
 
 /* ── Body ──────────────────────────── */
@@ -104,16 +104,16 @@ defineProps<{
 }
 
 .stat-card__badge--green {
-  background: #E8F5EE;
-  color: #2E7D52;
+  background: var(--color-success-soft);
+  color: var(--color-success);
 }
 .stat-card__badge--amber {
-  background: #FEF3E2;
-  color: #C4714A;
+  background: var(--color-secondary-light);
+  color: var(--color-secondary);
 }
 .stat-card__badge--red {
-  background: #FEF2F2;
-  color: #DC2626;
+  background: var(--color-error-light);
+  color: var(--color-error);
 }
 
 /* ── Container query: layout horizontal cuando la card es ancha ── */

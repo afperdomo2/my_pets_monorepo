@@ -97,28 +97,28 @@ func (m *mockHealthCatalogRepo) Delete(ctx context.Context, id string) error {
 
 type mockVaccineAppRepo struct{ mock.Mock }
 
-func (m *mockVaccineAppRepo) GetByHealthRecordID(ctx context.Context, healthRecordID string) ([]models.VaccineApplication, error) {
-	args := m.Called(ctx, healthRecordID)
+func (m *mockVaccineAppRepo) GetByHealthRecordID(ctx context.Context, healthRecordID, ownerID string) ([]models.VaccineApplication, error) {
+	args := m.Called(ctx, healthRecordID, ownerID)
 	return args.Get(0).([]models.VaccineApplication), args.Error(1)
 }
-func (m *mockVaccineAppRepo) GetByID(ctx context.Context, id string) (models.VaccineApplication, error) {
-	args := m.Called(ctx, id)
+func (m *mockVaccineAppRepo) GetByID(ctx context.Context, id, ownerID string) (models.VaccineApplication, error) {
+	args := m.Called(ctx, id, ownerID)
 	return args.Get(0).(models.VaccineApplication), args.Error(1)
 }
-func (m *mockVaccineAppRepo) Create(ctx context.Context, app models.VaccineApplication) (models.VaccineApplication, error) {
-	args := m.Called(ctx, app)
+func (m *mockVaccineAppRepo) Create(ctx context.Context, ownerID string, app models.VaccineApplication) (models.VaccineApplication, error) {
+	args := m.Called(ctx, ownerID, app)
 	return args.Get(0).(models.VaccineApplication), args.Error(1)
 }
-func (m *mockVaccineAppRepo) Update(ctx context.Context, app models.VaccineApplication) (models.VaccineApplication, error) {
-	args := m.Called(ctx, app)
+func (m *mockVaccineAppRepo) Update(ctx context.Context, ownerID string, app models.VaccineApplication) (models.VaccineApplication, error) {
+	args := m.Called(ctx, ownerID, app)
 	return args.Get(0).(models.VaccineApplication), args.Error(1)
 }
-func (m *mockVaccineAppRepo) Delete(ctx context.Context, id string) error {
-	args := m.Called(ctx, id)
+func (m *mockVaccineAppRepo) Delete(ctx context.Context, id, ownerID string) error {
+	args := m.Called(ctx, id, ownerID)
 	return args.Error(0)
 }
-func (m *mockVaccineAppRepo) UpdateHealthRecordAfterApplication(ctx context.Context, healthRecordID, applicationDate string, nextDoseDate *string) error {
-	args := m.Called(ctx, healthRecordID, applicationDate, nextDoseDate)
+func (m *mockVaccineAppRepo) UpdateHealthRecordAfterApplication(ctx context.Context, healthRecordID, ownerID, applicationDate string, nextDoseDate *string) error {
+	args := m.Called(ctx, healthRecordID, ownerID, applicationDate, nextDoseDate)
 	return args.Error(0)
 }
 
@@ -130,16 +130,16 @@ func setupGin() (*gin.Context, *httptest.ResponseRecorder) {
 }
 
 type hrTestCase struct {
-	name       string
-	method     string
-	path       string
-	body       string
-	ownerID    string
-	urlParams  gin.Params
-	setupRepo  func(*mockRepo)
-	setupHC    func(*mockHealthCatalogRepo)
-	setupVA    func(*mockVaccineAppRepo)
-	check      func(*testing.T, *httptest.ResponseRecorder)
+	name      string
+	method    string
+	path      string
+	body      string
+	ownerID   string
+	urlParams gin.Params
+	setupRepo func(*mockRepo)
+	setupHC   func(*mockHealthCatalogRepo)
+	setupVA   func(*mockVaccineAppRepo)
+	check     func(*testing.T, *httptest.ResponseRecorder)
 }
 
 func routeFromPath(path string) string {
@@ -313,7 +313,7 @@ func TestHealthRecordHandler(t *testing.T) {
 				})).Return(models.HealthRecord{ID: recordID, Name: "Rabies"}, nil)
 			},
 			setupVA: func(m *mockVaccineAppRepo) {
-				m.On("Create", mock.Anything, mock.Anything).Return(models.VaccineApplication{}, nil)
+				m.On("Create", mock.Anything, userID, mock.Anything).Return(models.VaccineApplication{}, nil)
 			},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
 				require.Equal(t, http.StatusCreated, w.Code)
@@ -339,7 +339,7 @@ func TestHealthRecordHandler(t *testing.T) {
 				m.On("Create", mock.Anything, userID, mock.Anything).Return(models.HealthRecord{ID: recordID}, nil)
 			},
 			setupVA: func(m *mockVaccineAppRepo) {
-				m.On("Create", mock.Anything, mock.Anything).Return(models.VaccineApplication{}, nil)
+				m.On("Create", mock.Anything, userID, mock.Anything).Return(models.VaccineApplication{}, nil)
 			},
 			check: func(t *testing.T, w *httptest.ResponseRecorder) {
 				require.Equal(t, http.StatusCreated, w.Code)

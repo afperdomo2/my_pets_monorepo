@@ -1,4 +1,4 @@
-name: Build & Push Prod a ECR
+name: Deploy Prod (ECR + ECS)
 
 on:
   push:
@@ -10,20 +10,24 @@ on:
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - ".github/workflows/deploy-prod.yml"
+      - ".github/scripts/deploy-ecs-service.sh"
+      - ".github/scripts/smoke-test.sh"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: build-push-prod-${{ github.ref }}
-  cancel-in-progress: true
+  group: deploy-prod-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-push:
     name: build-push-prod
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      image_tag: ${{ steps.image-tag.outputs.value }}
     env:
       ECR_API_REPOSITORY: my-pets-prod-api
       ECR_WEB_REPOSITORY: my-pets-prod-web
@@ -44,7 +48,11 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Set IMAGE_TAG
-        run: echo "IMAGE_TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+        id: image-tag
+        run: |
+          tag="${GITHUB_SHA::7}"
+          echo "IMAGE_TAG=${tag}" >> "$GITHUB_ENV"
+          echo "value=${tag}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -55,6 +63,8 @@ jobs:
           context: .
           file: apps/api/Dockerfile.aws
           push: true
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
           tags: |
             ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_API_REPOSITORY }}:${{ env.IMAGE_TAG }}
 
@@ -64,5 +74,50 @@ jobs:
           context: .
           file: apps/web/Dockerfile.prod
           push: true
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
           tags: |
             ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_WEB_REPOSITORY }}:${{ env.IMAGE_TAG }}
+
+  deploy:
+    name: deploy-prod
+    needs: build-push
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: production
+    env:
+      AWS_PAGER: ""
+      ECS_CLUSTER: my-pets-prod
+      REGISTRY: ${{ vars.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com
+      IMAGE_TAG: ${{ needs.build-push.outputs.image_tag }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Deploy API to ECS
+        env:
+          ECS_SERVICE: my-pets-prod-api
+          CONTAINER_NAME: api
+          ECR_REPOSITORY: my-pets-prod-api
+        run: bash .github/scripts/deploy-ecs-service.sh
+
+      - name: Deploy web to ECS
+        env:
+          ECS_SERVICE: my-pets-prod-web
+          CONTAINER_NAME: web
+          ECR_REPOSITORY: my-pets-prod-web
+        run: bash .github/scripts/deploy-ecs-service.sh
+
+      - name: Smoke test post-deploy
+        env:
+          ENVIRONMENT: prod
+        run: bash .github/scripts/smoke-test.sh

@@ -234,13 +234,13 @@ const urgencyClass = computed(() => {
 }
 
 .status-badge--pending {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--color-species-dog-bg);
+  color: var(--color-species-dog-text);
 }
 
 .status-badge--overdue {
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--color-error-light);
+  color: var(--color-error);
 }
 
 /* ── Due date info ───────────────── */

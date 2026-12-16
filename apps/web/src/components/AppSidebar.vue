@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   IconDroplet,
@@ -8,11 +8,16 @@ import {
   IconVaccine,
   IconChartBar,
   IconUsers,
-  IconSettings,
   IconLogout,
   IconListCheck,
+  IconDownload,
+  IconCalendarEvent,
+  IconCash,
+  IconClock,
+  IconX,
 } from '@tabler/icons-vue'
 import { useAuthStore } from '@/stores/auth'
+import { useInstallPrompt } from '@/composables/useInstallPrompt'
 
 const props = defineProps<{ open?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
@@ -20,6 +25,17 @@ const emit = defineEmits<{ close: [] }>()
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const { canInstall, isIos, promptInstall } = useInstallPrompt()
+
+const showIosInstallHelp = shallowRef(false)
+
+async function handleInstallClick() {
+  if (isIos.value) {
+    showIosInstallHelp.value = true
+    return
+  }
+  await promptInstall()
+}
 
 // Close drawer when route changes (mobile nav)
 watch(
@@ -50,9 +66,12 @@ const userRole = computed(() =>
 
 const navItems = [
   { to: '/',         name: 'home',     label: 'Inicio',    icon: IconHome },
+  { to: '/today',    name: 'today',    label: 'Hoy',       icon: IconCalendarEvent },
   { to: '/pets',     name: 'pets',     label: 'Mascotas',  icon: IconPaw },
   { to: '/vaccines', name: 'vaccines', label: 'Vacunas',   icon: IconVaccine },
   { to: '/reports',  name: 'reports',  label: 'Reportes',  icon: IconChartBar },
+  { to: '/expenses', name: 'expenses', label: 'Gastos',    icon: IconCash },
+  { to: '/appointments', name: 'appointments', label: 'Citas', icon: IconClock },
 ]
 
 const adminNavItems = [
@@ -60,12 +79,9 @@ const adminNavItems = [
   { to: '/health-catalog', name: 'health-catalog', label: 'Guía de salud', icon: IconListCheck },
 ]
 
-const bottomItems = [
-  { to: '/settings', name: 'settings', label: 'Configuración', icon: IconSettings },
-]
-
 function isActive(itemName: string): boolean {
-  return route.name === itemName
+  if (route.name === itemName) return true
+  return itemName === 'reports' && route.path.startsWith('/reports')
 }
 </script>
 
@@ -99,6 +115,7 @@ function isActive(itemName: string): boolean {
         :to="item.to"
         class="nav-item"
         :class="{ 'nav-item--active': isActive(item.name) }"
+        :aria-current="isActive(item.name) ? 'page' : undefined"
       >
         <span class="nav-icon"><component :is="item.icon" :size="20" :stroke-width="1.75" /></span>
         <span class="nav-label">{{ item.label }}</span>
@@ -115,6 +132,7 @@ function isActive(itemName: string): boolean {
         :to="item.to"
         class="nav-item"
         :class="{ 'nav-item--active': isActive(item.name) }"
+        :aria-current="isActive(item.name) ? 'page' : undefined"
       >
         <span class="nav-icon"><component :is="item.icon" :size="20" :stroke-width="1.75" /></span>
         <span class="nav-label">{{ item.label }}</span>
@@ -125,35 +143,87 @@ function isActive(itemName: string): boolean {
     <!-- Spacer -->
     <div class="sidebar-spacer" />
 
-    <!-- Bottom: settings + user -->
+    <!-- Bottom: user -->
     <div class="sidebar-bottom">
+      <template v-if="canInstall">
+        <div class="sidebar-divider" />
+        <button type="button" class="sidebar-install" @click="handleInstallClick">
+          <span class="install-icon"><IconDownload :size="18" :stroke-width="1.75" /></span>
+          <span class="install-label">Instalar app</span>
+        </button>
+      </template>
+
       <div class="sidebar-divider" />
-      <nav class="sidebar-nav sidebar-nav--bottom">
-        <RouterLink
-          v-for="item in bottomItems"
-          :key="item.name"
-          :to="item.to"
-          class="nav-item"
-          :class="{ 'nav-item--active': isActive(item.name) }"
-        >
-          <span class="nav-icon"><component :is="item.icon" :size="20" :stroke-width="1.75" /></span>
-          <span class="nav-label">{{ item.label }}</span>
-        </RouterLink>
-      </nav>
 
       <!-- User profile -->
-      <RouterLink to="/profile" class="sidebar-user" :class="{ 'sidebar-user--active': isActive('profile') }">
-        <div class="user-avatar">{{ userInitials }}</div>
-        <div class="user-info">
-          <span class="user-name">{{ authStore.user?.name ?? '—' }}</span>
-          <span class="user-role">{{ userRole }}</span>
-        </div>
-        <button class="user-logout" title="Cerrar sesión" @click.prevent="handleLogout">
+      <div class="sidebar-user-row">
+        <RouterLink
+          to="/profile"
+          class="sidebar-user"
+          :class="{ 'sidebar-user--active': isActive('profile') }"
+          :aria-current="isActive('profile') ? 'page' : undefined"
+        >
+          <div class="user-avatar">{{ userInitials }}</div>
+          <div class="user-info">
+            <span class="user-name">{{ authStore.user?.name ?? '—' }}</span>
+            <span class="user-role">{{ userRole }}</span>
+          </div>
+        </RouterLink>
+        <button type="button" class="user-logout" title="Cerrar sesión" aria-label="Cerrar sesión" @click="handleLogout">
           <IconLogout :size="16" :stroke-width="1.75" />
         </button>
-      </RouterLink>
+      </div>
     </div>
   </aside>
+
+  <!-- Instrucciones de instalación manual en iOS (no existe beforeinstallprompt) -->
+  <Teleport to="body">
+    <Transition name="install-modal">
+      <div
+        v-if="showIosInstallHelp"
+        class="install-modal-backdrop"
+        @click.self="showIosInstallHelp = false"
+      >
+        <div
+          class="install-modal"
+          v-focus-trap
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="install-modal-title"
+        >
+          <button
+            type="button"
+            class="install-modal-close"
+            aria-label="Cerrar"
+            @click="showIosInstallHelp = false"
+          >
+            <IconX :size="16" :stroke-width="2.5" />
+          </button>
+
+          <div class="install-modal-icon">
+            <IconDownload :size="26" :stroke-width="1.75" />
+          </div>
+
+          <h2 id="install-modal-title" class="install-modal-title">Instalar My Pets</h2>
+          <p class="install-modal-desc">Para instalar la aplicación en tu iPhone o iPad:</p>
+
+          <ol class="install-steps">
+            <li>Toca el botón <strong>Compartir</strong> en la barra del navegador.</li>
+            <li>Desliza y elige <strong>Añadir a pantalla de inicio</strong>.</li>
+            <li>Toca <strong>Añadir</strong> para confirmar.</li>
+          </ol>
+
+          <button
+            type="button"
+            class="install-modal-btn"
+            @click="showIosInstallHelp = false"
+          >
+            Entendido
+          </button>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -304,17 +374,57 @@ function isActive(itemName: string): boolean {
   gap: 0;
 }
 
-.sidebar-nav--bottom {
-  padding-bottom: var(--space-2);
+/* ── Install button ───────────────────────────────────────── */
+.sidebar-install {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-light);
+  color: var(--color-accent-dark);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-align: left;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.sidebar-install:hover {
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+}
+
+.install-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.install-icon :deep(svg) {
+  display: block;
+}
+
+.install-label {
+  flex: 1;
 }
 
 /* ── User card ────────────────────────────────────────────── */
+.sidebar-user-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 var(--space-3);
+}
+
 .sidebar-user {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  margin: 0 var(--space-3);
+  flex: 1;
+  min-width: 0;
   border-radius: var(--radius-md);
   transition: background var(--transition-fast);
   text-decoration: none;
@@ -390,7 +500,7 @@ function isActive(itemName: string): boolean {
 
 .user-logout:hover {
   color: var(--color-error);
-  background: #FEF2F2;
+  background: var(--color-error-light);
 }
 
 /* ── Mobile: drawer behavior ──────────────────────────────── */
@@ -428,6 +538,113 @@ function isActive(itemName: string): boolean {
 }
 .overlay-enter-from,
 .overlay-leave-to {
+  opacity: 0;
+}
+
+/* ── iOS install instructions modal ───────────────────────── */
+.install-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgba(26, 26, 24, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.install-modal {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-xl);
+  text-align: center;
+}
+
+.install-modal-close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-1);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-tertiary);
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.install-modal-close:hover {
+  background: var(--color-bg-alt);
+  color: var(--color-text-primary);
+}
+
+.install-modal-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-light);
+  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.install-modal-title {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-2);
+}
+
+.install-modal-desc {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-4);
+}
+
+.install-steps {
+  list-style: decimal;
+  text-align: left;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-5);
+}
+
+.install-steps strong {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.install-modal-btn {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: background var(--transition-fast);
+}
+
+.install-modal-btn:hover {
+  background: var(--color-accent-hover);
+}
+
+.install-modal-enter-active,
+.install-modal-leave-active {
+  transition: opacity var(--transition-base);
+}
+.install-modal-enter-from,
+.install-modal-leave-to {
   opacity: 0;
 }
 </style>

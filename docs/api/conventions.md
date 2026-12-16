@@ -115,3 +115,15 @@ gin.H{"message": "registro eliminado"}
 // Error:
 gin.H{"error": "descripción"}
 ```
+
+
+## Versionado y deprecación
+
+- Todos los endpoints funcionales viven bajo `/api/v1`; `/health`, `/ready` y `/swagger` quedan
+  fuera del prefijo por ser infraestructura.
+- Cambios compatibles (agregar campos opcionales, nuevos endpoints) se hacen dentro de `v1`.
+- Cambios incompatibles (renombrar/eliminar campos, cambiar status o semántica) requieren `/api/v2`.
+- Un endpoint a deprecar se marca en Swagger con `@Deprecated`, se documenta en el README con su
+  reemplazo y se mantiene al menos un ciclo de release antes de eliminarlo.
+- El frontend debe consumir una sola versión mayor a la vez; el cambio de base URL se hace en
+  `apps/web/src/services/http.ts`.

@@ -38,8 +38,29 @@ func Migrate(db *gorm.DB) error {
 		&models.VaccineApplication{},
 		&models.Exam{},
 		&models.ExamResult{},
+		&models.WeightEntry{},
+		&models.Medication{},
+		&models.MedicationLog{},
+		&models.CareTask{},
+		&models.CareLog{},
+		&models.Expense{},
+		&models.Appointment{},
+		&models.RefreshToken{},
 	); err != nil {
 		return fmt.Errorf("database.Migrate: %w", err)
+	}
+
+	// Backfill idempotente: quienes ya tenían peso registrado en pets sin historial
+	// reciben una primera medición con la fecha de creación de la mascota.
+	if err := db.Exec(`
+		INSERT INTO weight_entries (id, pet_id, user_id, weight_grams, measured_at, created_at, updated_at)
+		SELECT gen_random_uuid(), p.id, p.user_id, p.weight_grams,
+		       (p.created_at AT TIME ZONE 'UTC')::date, NOW(), NOW()
+		FROM pets p
+		WHERE p.weight_grams IS NOT NULL
+		  AND NOT EXISTS (SELECT 1 FROM weight_entries w WHERE w.pet_id = p.id)
+	`).Error; err != nil {
+		return fmt.Errorf("database.Migrate backfill weight_entries: %w", err)
 	}
 	return nil
 }

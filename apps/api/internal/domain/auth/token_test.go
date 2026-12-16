@@ -70,3 +70,21 @@ func TestValidateClaims_RefreshToken(t *testing.T) {
 	require.Equal(t, "user-1", claims.UserID)
 	require.True(t, claims.IsSystemUser)
 }
+
+func TestValidateAccessToken_RejectsRefreshToken(t *testing.T) {
+	u := models.User{ID: "user-1", Email: "test@test.com"}
+	token, err := GenerateRefreshToken(testCfg(), u)
+	require.NoError(t, err)
+
+	_, err = ValidateAccessToken(testCfg(), token)
+	require.Error(t, err)
+}
+
+func TestValidateRefreshToken_RejectsAccessToken(t *testing.T) {
+	u := models.User{ID: "user-1", Email: "test@test.com"}
+	token, err := GenerateAccessToken(testCfg(), u)
+	require.NoError(t, err)
+
+	_, err = ValidateRefreshToken(testCfg(), token)
+	require.Error(t, err)
+}

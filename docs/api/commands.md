@@ -13,6 +13,7 @@ Los comandos `make` se ejecutan desde la **raíz del monorepo**. Los comandos `g
 | `make test-api-integration` | Handler + unit + repo tests (~5 min) | ✅ |
 | `make lint-api` | `go vet ./...` | ❌ |
 | `make swag` | Regenerar Swagger docs (`apps/api/docs/`) | ❌ |
+| `make seed-dev` | Cargar datos falsos en el Postgres local | ❌ |
 | `make tidy` | `go mod tidy` | ❌ |
 | `make clean` | Eliminar binarios y temporales | ❌ |
 
@@ -24,7 +25,7 @@ Los comandos `make` se ejecutan desde la **raíz del monorepo**. Los comandos `g
 | `make docker-down` | Detener y eliminar contenedores |
 | `make docker-logs` | Seguir logs de los servicios |
 
-Usar otro compose: `make docker-dev COMPOSE_FILE=docker-compose.aws.yml`.
+El compose por defecto es `docker-compose.prod.yml`; se puede cambiar con `COMPOSE_FILE`.
 
 ## Tests
 

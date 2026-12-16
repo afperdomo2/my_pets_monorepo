@@ -26,6 +26,7 @@ module "network" {
 | `azs` | Exactamente 2 AZs |
 | `public_subnet_cidrs` | Exactamente 2 CIDRs públicos |
 | `private_subnet_cidrs` | Exactamente 2 CIDRs privados |
+| `alb_ingress_prefix_list_id` | Prefix list opcional para el ingreso HTTP al ALB (default `null` = `0.0.0.0/0`) |
 
 ## Outputs
 
@@ -37,7 +38,7 @@ module "network" {
 
 | SG | Inbound | Outbound |
 |---|---|---|
-| `alb` | TCP 80 desde `0.0.0.0/0` | TCP 80/8080 hacia `ecs` |
+| `alb` | TCP 80 desde `0.0.0.0/0` (staging) o desde el prefix list de CloudFront (prod) | TCP 80/8080 hacia `ecs` |
 | `ecs` | TCP 80/8080 desde `alb` | TCP 443 a `0.0.0.0/0`; TCP 5432 hacia `rds`; DNS TCP/UDP 53 |
 | `rds` | TCP 5432 desde `ecs` | Sin salida |
 

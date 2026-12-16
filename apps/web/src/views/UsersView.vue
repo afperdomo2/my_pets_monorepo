@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { IconPlus, IconSearch, IconAlertCircle, IconRefresh } from '@tabler/icons-vue'
+import { IconPlus, IconSearch, IconAlertCircle, IconRefresh, IconUser } from '@tabler/icons-vue'
 import { useGetUsers, useDeleteUser } from '@/composables/useUsers'
 import { useUIStore } from '@/stores/ui'
 import type { UserWithPetCount } from '@/types/user'
@@ -146,6 +146,12 @@ watch(search, () => {
     <div v-else-if="users.length === 0 && search" class="empty-state">
       <IconSearch :size="40" :stroke-width="1.5" />
       <p>Sin resultados para "<strong>{{ search }}</strong>"</p>
+    </div>
+
+    <!-- Empty -->
+    <div v-else-if="users.length === 0" class="empty-state">
+      <IconUser :size="40" :stroke-width="1.5" />
+      <p>No hay usuarios registrados.</p>
     </div>
 
     <!-- Table -->
