@@ -3,7 +3,8 @@
 Crea un Application Load Balancer público en las subredes públicas con:
 
 - Listener HTTP en el puerto 80.
-- Regla por defecto: `/` y cualquier ruta no coincidente → target group `web` (puerto 80).
+- Regla por defecto: `/` y cualquier ruta no coincidente → target group `web` (puerto 8080,
+  contenedor nginx sin root).
 - Regla de prioridad 10: `/api/*` → target group `api` (puerto 8080).
 - Health checks: `web` en `/`, `api` en `/health` (ambos esperan HTTP 200).
 
@@ -43,3 +44,5 @@ module "alb" {
   reenvía por HTTP al ALB; el security group del ALB se restringe al prefix list de CloudFront.
 - En prod se habilita `drop_invalid_header_fields = true`.
 - Los target groups usan `target_type = "ip"` porque Fargate con `awsvpc` registra IPs privadas.
+- El target group web se llama `${var.name}-web-8080` y usa `create_before_destroy = true` para
+  permitir futuras migraciones sin quedar bloqueado por el listener.

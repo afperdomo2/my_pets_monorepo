@@ -107,8 +107,8 @@ completo (`DATABASE_URL`) en Secrets Manager. El detalle está en
 | staging | `my-pets-staging` | `my-pets-staging-api`, `my-pets-staging-web` | `256` / `512` | 1 por servicio | 7 días | `a17c624` |
 | prod | `my-pets-prod` | `my-pets-prod-api`, `my-pets-prod-web` | `512` / `1024` | 2 por servicio | 30 días | `a17c624` |
 
-- ALB HTTP :80 en subredes públicas: `/` → target group web (puerto 80) y `/api/*` → target group
-  api (puerto 8080). Health checks `/` y `/health`.
+- ALB HTTP :80 en subredes públicas: `/` → target group web (puerto 8080, `my-pets-<env>-web-8080`)
+  y `/api/*` → target group api (puerto 8080). Health checks `/` y `/health`.
 - Servicios Fargate en subredes privadas, `assign_public_ip = false`, conectados al SG `ecs`.
 - Roles `${name}-ecs-execution` (ECR, CloudWatch Logs y Secrets Manager) y `${name}-ecs-task`
   (sin permisos AWS por ahora). Coinciden con los permisos de `my-pets-ci`.
