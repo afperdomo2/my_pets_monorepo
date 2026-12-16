@@ -182,7 +182,7 @@ Los workflows `deploy-staging.yml` y `deploy-prod.yml` ejecutan dos jobs:
 1. `build-push`: construye y publica las imágenes de API y web en ECR con el tag SHA de 7
    caracteres del commit.
 2. `deploy`: usa `.github/scripts/deploy-ecs-service.sh` para cada servicio:
-   - obtiene la task definition actual del servicio;
+   - toma la última revisión `ACTIVE` de la familia de task definition como plantilla;
    - reemplaza la imagen del contenedor por `registry/repositorio:<sha>`;
    - registra una nueva revisión de la task definition;
    - actualiza el servicio ECS;

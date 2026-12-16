@@ -14,7 +14,9 @@ resource "aws_lb" "this" {
 }
 
 resource "aws_lb_target_group" "web" {
-  name        = "${var.name}-web"
+  # Nombre nuevo para permitir la migración del puerto 80 al 8080 sin bloquear el
+  # destroy del target group anterior, que sigue referenciado por el listener.
+  name        = "${var.name}-web-8080"
   port        = 8080
   protocol    = "HTTP"
   target_type = "ip"
@@ -33,6 +35,10 @@ resource "aws_lb_target_group" "web" {
 
   tags = {
     Name = "${var.name}-web"
+  }
+
+  lifecycle {
+    create_before_destroy = true
   }
 }
 

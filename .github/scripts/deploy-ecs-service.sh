@@ -22,7 +22,7 @@ IMAGE="${REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
-CURRENT_TASK_DEF_ARN="$(
+SERVICE_TASK_DEF_ARN="$(
   aws ecs describe-services \
     --cluster "$ECS_CLUSTER" \
     --services "$ECS_SERVICE" \
@@ -30,12 +30,29 @@ CURRENT_TASK_DEF_ARN="$(
     --output text
 )"
 
-if [[ -z "$CURRENT_TASK_DEF_ARN" || "$CURRENT_TASK_DEF_ARN" == "None" ]]; then
+if [[ -z "$SERVICE_TASK_DEF_ARN" || "$SERVICE_TASK_DEF_ARN" == "None" ]]; then
   echo "::error::No se encontró el servicio ${ECS_SERVICE} en el clúster ${ECS_CLUSTER}." >&2
   exit 1
 fi
 
-echo "Task definition actual de ${ECS_SERVICE}: ${CURRENT_TASK_DEF_ARN}"
+# Usar la última revisión ACTIVE de la familia como plantilla. Si Terraform creó una
+# revisión nueva (por ejemplo, cambio de puerto o filesystem read-only), el servicio
+# puede seguir apuntando a la revisión anterior; el deploy debe partir de la nueva.
+TASK_DEFINITION_FAMILY="${TASK_DEFINITION_FAMILY:-$ECS_SERVICE}"
+CURRENT_TASK_DEF_ARN="$(
+  aws ecs describe-task-definition \
+    --task-definition "$TASK_DEFINITION_FAMILY" \
+    --query 'taskDefinition.taskDefinitionArn' \
+    --output text
+)"
+
+if [[ -z "$CURRENT_TASK_DEF_ARN" || "$CURRENT_TASK_DEF_ARN" == "None" ]]; then
+  echo "::error::No se encontró una task definition activa para la familia ${TASK_DEFINITION_FAMILY}." >&2
+  exit 1
+fi
+
+echo "Task definition actual del servicio ${ECS_SERVICE}: ${SERVICE_TASK_DEF_ARN}"
+echo "Última revisión activa usada como plantilla: ${CURRENT_TASK_DEF_ARN}"
 
 aws ecs describe-task-definition \
   --task-definition "$CURRENT_TASK_DEF_ARN" \

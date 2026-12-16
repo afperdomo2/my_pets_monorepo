@@ -39,7 +39,7 @@ Design** (secuencia, flujograma y proceso).
 - El ALB escucha en el puerto 80 y su acción por defecto reenvía al target group `web`.
 - El target group valida salud con `GET /` (HTTP 200).
 - nginx sirve la SPA de Vue y aplica fallback a `index.html` para las rutas del frontend.
-- El contenedor web solo es accesible desde el security group `alb` por el puerto 80.
+- El contenedor web escucha en el puerto 8080 y solo es accesible desde el security group `alb`.
 
 ### 2. Usuario → API → RDS
 
@@ -211,7 +211,7 @@ Las reglas se definen con recursos independientes (`aws_vpc_security_group_ingre
 | ALB | Nombre `my-pets-staging`; tipo `application`; internet-facing; subredes públicas 1 y 2; SG `alb`; `deletion_protection = false` |
 | Listener | HTTP `:80`; acción por defecto → target group `web` |
 | Regla | Prioridad 10: path `/api/*` → target group `api` |
-| Target group web | `my-pets-staging-web`; puerto 80; protocolo HTTP; `target_type = ip`; health check `/` (200, intervalo 30s, timeout 5s) |
+| Target group web | `my-pets-staging-web-8080`; puerto 8080; protocolo HTTP; `target_type = ip`; health check `/` (200, intervalo 30s, timeout 5s) |
 | Target group api | `my-pets-staging-api`; puerto 8080; protocolo HTTP; `target_type = ip`; health check `/health` (200, intervalo 30s, timeout 5s) |
 
 #### ECS Fargate
@@ -227,7 +227,7 @@ Las reglas se definen con recursos independientes (`aws_vpc_security_group_ingre
 | Imagen API | `537695480579.dkr.ecr.us-east-2.amazonaws.com/my-pets-staging-api:a17c624` |
 | Imagen web | `537695480579.dkr.ecr.us-east-2.amazonaws.com/my-pets-staging-web:a17c624` |
 | Task definition API | Familia `my-pets-staging-api`; contenedor `api` puerto 8080 |
-| Task definition web | Familia `my-pets-staging-web`; contenedor `web` puerto 80 |
+| Task definition web | Familia `my-pets-staging-web`; contenedor `web` puerto 8080, `readonlyRootFilesystem = true` |
 | Log groups | `/ecs/my-pets-staging-api` y `/ecs/my-pets-staging-web`, retención 7 días |
 
 Variables y secretos de la tarea API:
@@ -243,7 +243,8 @@ Variables y secretos de la tarea API:
 | `GOOGLE_CLIENT_ID` | Secreto `my-pets-staging-app-secrets`, clave `GOOGLE_CLIENT_ID` (vacío por ahora) |
 | `GOOGLE_CLIENT_SECRET` | Secreto `my-pets-staging-app-secrets`, clave `GOOGLE_CLIENT_SECRET` (vacío por ahora) |
 
-La tarea web solo expone el puerto 80 y no necesita variables de entorno.
+La tarea web solo expone el puerto 8080, corre sin root con filesystem de solo lectura y no necesita
+variables de entorno.
 
 ### Datos y secretos (`module.rds` + `module.ecs`)
 
@@ -353,7 +354,7 @@ por lo que no hace falta modificar el usuario de CI para 2.6.
 | `ecr` | 2.3 | Repositorios ECR, lifecycle policy, scan on push, tags inmutables |
 | `network` | 2.4 | VPC, 2 subredes públicas, 2 privadas, IGW, NAT + EIP, route tables, S3 Gateway Endpoint, SGs `alb`, `ecs`, `rds` |
 | `rds` | 2.5 | DB subnet group, `random_password`, RDS PostgreSQL 16, secreto `DATABASE_URL` |
-| `alb` | 2.6 | ALB, target groups web/api, listener HTTP :80, regla `/api/*` |
+| `alb` | 2.6 | ALB, target groups web (`-web-8080`)/api, listener HTTP :80, regla `/api/*` |
 | `ecs` | 2.6 | Cluster, roles IAM, secreto de app, log groups, task definitions y servicios Fargate |
 | `observability` | 2.7 | Topic SNS, suscripciones de email, alarmas CloudWatch y dashboard (el presupuesto se crea en prod) |
 

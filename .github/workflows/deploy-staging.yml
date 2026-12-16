@@ -28,7 +28,6 @@ jobs:
     timeout-minutes: 30
     outputs:
       image_tag: ${{ steps.image-tag.outputs.value }}
-      registry: ${{ steps.login-ecr.outputs.registry }}
     env:
       ECR_API_REPOSITORY: my-pets-staging-api
       ECR_WEB_REPOSITORY: my-pets-staging-web
@@ -90,7 +89,7 @@ jobs:
     env:
       AWS_PAGER: ""
       ECS_CLUSTER: my-pets-staging
-      REGISTRY: ${{ needs.build-push.outputs.registry }}
+      REGISTRY: ${{ vars.AWS_ACCOUNT_ID }}.dkr.ecr.${{ secrets.AWS_REGION }}.amazonaws.com
       IMAGE_TAG: ${{ needs.build-push.outputs.image_tag }}
 
     steps:
