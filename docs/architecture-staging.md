@@ -227,7 +227,7 @@ Las reglas se definen con recursos independientes (`aws_vpc_security_group_ingre
 | Imagen API | `537695480579.dkr.ecr.us-east-2.amazonaws.com/my-pets-staging-api:a17c624` |
 | Imagen web | `537695480579.dkr.ecr.us-east-2.amazonaws.com/my-pets-staging-web:a17c624` |
 | Task definition API | Familia `my-pets-staging-api`; contenedor `api` puerto 8080 |
-| Task definition web | Familia `my-pets-staging-web`; contenedor `web` puerto 8080, `readonlyRootFilesystem = true` |
+| Task definition web | Familia `my-pets-staging-web`; contenedor `web` puerto 8080, nginx sin root |
 | Log groups | `/ecs/my-pets-staging-api` y `/ecs/my-pets-staging-web`, retención 7 días |
 
 Variables y secretos de la tarea API:
@@ -243,8 +243,7 @@ Variables y secretos de la tarea API:
 | `GOOGLE_CLIENT_ID` | Secreto `my-pets-staging-app-secrets`, clave `GOOGLE_CLIENT_ID` (vacío por ahora) |
 | `GOOGLE_CLIENT_SECRET` | Secreto `my-pets-staging-app-secrets`, clave `GOOGLE_CLIENT_SECRET` (vacío por ahora) |
 
-La tarea web solo expone el puerto 8080, corre sin root con filesystem de solo lectura y no necesita
-variables de entorno.
+La tarea web solo expone el puerto 8080, corre sin root y no necesita variables de entorno.
 
 ### Datos y secretos (`module.rds` + `module.ecs`)
 
