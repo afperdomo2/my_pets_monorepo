@@ -50,6 +50,7 @@ ejecutan los checks que correspondan según los archivos modificados:
 | `type-check` | `apps/web/**/*.{ts,vue}` |
 | `test-web` | `apps/web/**/*.{ts,vue}` |
 | `lint-terraform` | `infra/terraform/**/*.{tf,tfvars}` |
+| `commit-msg` | todos los commits (valida Conventional Commits) |
 
 Si un hook falla, corregí el problema antes de commitear. No uses `--no-verify` salvo una
 emergencia justificada.
@@ -138,6 +139,8 @@ Reglas:
 
 - Mensaje en español, imperativo y corto.
 - Un commit por cambio lógico; evitá commits gigantes.
+- El hook `commit-msg` valida el formato localmente; semantic-release calcula la próxima versión a
+  partir de los commits que llegan a `main`.
 - No commitees secretos, archivos `.env`, `*.tfvars` con valores reales ni dumps de base.
 
 ## ✅ Tests obligatorios
@@ -259,6 +262,28 @@ Este repositorio usa **Dependabot solo para alertas**:
 
 El pipeline completo —desde el commit local y Lefthook hasta staging y producción, incluyendo
 Terraform, GitHub Environments, secrets y variables— está en [`docs/deploy.md`](docs/deploy.md).
+
+### Releases
+
+Las releases son automáticas con [semantic-release](https://semantic-release.gitbook.io/) al
+mergear `develop → main`. **No se edita la versión a mano**: se calcula desde los Conventional
+Commits y queda como tag `vX.Y.Z` y GitHub Release con las notas.
+
+| Commits incluidos | Versión |
+|---|---|
+| `fix` | PATCH (`1.0.1`) |
+| `feat` | MINOR (`1.1.0`) |
+| `feat!` o `BREAKING CHANGE:` | MAJOR (`2.0.0`) |
+| `docs`, `test`, `ci`, `chore`, `refactor`, `perf`, `build`, `infra` | Sin release |
+
+- La release base `v1.0.0` se creó manualmente; las siguientes son automáticas.
+- El changelog vive en **GitHub Releases**; no se commitea `CHANGELOG.md`.
+- Si el workflow `Release` falla después del merge, revisá los logs y reintentá el job desde
+  GitHub Actions; ver [`RUNBOOK.md`](RUNBOOK.md) §3.12.
+- Decisión y alternativas en
+  [`docs/adr/0004-versionado-y-releases-con-semantic-release.md`](docs/adr/0004-versionado-y-releases-con-semantic-release.md).
+
+### Despliegue
 
 Resumen:
 

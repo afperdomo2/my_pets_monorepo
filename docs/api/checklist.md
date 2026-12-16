@@ -66,7 +66,7 @@
 - [ ] 🔵 OIDC del CI al cloud — credenciales temporales, sin claves fijas.
 - [x] 🔵 Aprobación manual en prod — staging va solo; prod espera.
 - [x] 🔵 Rollback documentado — volver atrás, y probarlo alguna vez. _(RUNBOOK §2.7 y docs/deploy §7; circuit breaker de ECS con rollback automático)_
-- [x] 🔵 Conventional Commits + releases — versión y changelog automáticos. _(release-please en release.yml)_
+- [x] 🔵 Conventional Commits + releases — versión y changelog automáticos. _(semantic-release en release.yml)_
 - [x] 🟣 Caché de dependencias y capas — CI más rápido. _(cache de Go/pnpm y cache GHA de capas Docker)_
 - [ ] 🟣 SBOM y firma de imagen — qué lleva y quién la construyó.
 
@@ -152,6 +152,6 @@
 - [x] 🟢 Historial limpio — sin secretos ni datos personales.
 - [x] 🔵 .editorconfig — mismo indentado y fin de línea.
 - [x] 🔵 Plantillas de issue y PR — qué información hace falta.
-- [ ] 🔵 Releases + CHANGELOG con SemVer — versión y notas generadas de los commits.
+- [x] 🔵 Releases + CHANGELOG con SemVer — versión y notas generadas de los commits. _(GitHub Releases vía semantic-release; tags `vX.Y.Z` sin `CHANGELOG.md` en el repo)_
 - [ ] 🟣 CODEOWNERS — quién revisa cada carpeta.
 - [x] 🟣 .gitattributes — saltos de línea iguales en todo SO.

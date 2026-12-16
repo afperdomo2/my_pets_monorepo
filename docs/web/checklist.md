@@ -90,7 +90,7 @@
 - [ ] 🔵 Preview deploy por PR — revisar la UI antes de mergear.
 - [x] 🔵 Variables por entorno — sin secretos en el repo ni en el bundle.
 - [x] 🔵 Rollback y cache invalidation — volver atrás sin usuarios con assets viejos. _(assets hasheados inmutables, index no-cache, CloudFront sin caché y rollback ECS documentado)_
-- [ ] 🔵 Release versionada con changelog — qué cambió y cuándo.
+- [x] 🔵 Release versionada con changelog — qué cambió y cuándo. _(GitHub Releases vía semantic-release; tags `vX.Y.Z`)_
 - [ ] 🟣 Canary o despliegue por porcentaje — validar con tráfico real.
 - [ ] 🟣 Monitoreo de errores de build y deploy — el pipeline avisa, no el usuario.
 

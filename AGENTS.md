@@ -150,6 +150,7 @@ State remoto: bucket dedicado `afperdomo-my-pets-tfstate`, keys `<env>/terraform
 | `lint-web` | `apps/web/**/*.{ts,vue}` |
 | `type-check` | `apps/web/**/*.{ts,vue}` |
 | `lint-terraform` | `infra/terraform/**/*.{tf,tfvars}` |
+| `commit-msg` | todos los commits (valida Conventional Commits) |
 
 Los repo tests solo se ejecutan si cambió algún `gorm_repo.go`. Config: `lefthook.yml`.
 
