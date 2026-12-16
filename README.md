@@ -319,6 +319,23 @@ Ambas están protegidas: **solo reciben cambios por Pull Request**.
 Guía completa: [`CONTRIBUTING.md`](CONTRIBUTING.md). Detalle técnico de checks, plantillas y
 protección: [`docs/github/workflows.md`](docs/github/workflows.md).
 
+## 🚀 Versiones y releases
+
+El proyecto usa **Semantic Versioning** (`vX.Y.Z`) y releases automáticas con **semantic-release**
+al mergear `develop` en `main`.
+
+| Commits | Versión |
+|---|---|
+| `fix` | PATCH |
+| `feat` | MINOR |
+| `feat!` / `BREAKING CHANGE` | MAJOR |
+| `docs`, `test`, `ci`, `chore`, `refactor`, `perf`, `build`, `infra` | Sin release |
+
+Cada release queda en [GitHub Releases](https://github.com/afperdomo2/my_pets_monorepo/releases) con
+el tag `vX.Y.Z` y las notas generadas desde los commits. No se versiona un `CHANGELOG.md` ni se
+edita la versión a mano; detalles en
+[ADR-0004](docs/adr/0004-versionado-y-releases-con-semantic-release.md).
+
 ## 🤖 CI — GitHub Actions
 
 | Workflow | Trigger | Se ejecuta si cambia |
@@ -327,6 +344,7 @@ protección: [`docs/github/workflows.md`](docs/github/workflows.md).
 | [`frontend.yml`](.github/workflows/frontend.yml) | Push/PR a `develop` o `main` | push: `apps/web/**` y lockfiles; PR: siempre |
 | [`security.yml`](.github/workflows/security.yml) | Push/PR a `develop` o `main` | siempre (gitleaks sobre el historial) |
 | [`branch-guard.yml`](.github/workflows/branch-guard.yml) | PR a `main` | siempre |
+| [`release.yml`](.github/workflows/release.yml) | Push a `main` | siempre (tag `vX.Y.Z` y GitHub Release; no usa AWS) |
 | [`deploy-staging.yml`](.github/workflows/deploy-staging.yml) | Push a `develop` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow, scripts de deploy ECS y smoke test |
 | [`deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Push a `main` o manual | `apps/api/**`, `apps/web/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, workflow, scripts de deploy ECS y smoke test |
 | [`terraform-plan.yml`](.github/workflows/terraform-plan.yml) | PR a `develop`/`main` o manual | `infra/terraform/**`, workflows de Terraform |
@@ -337,6 +355,8 @@ protección: [`docs/github/workflows.md`](docs/github/workflows.md).
 - Frontend: `pnpm install` → `lint` → `type-check` → `test` → `build` → presupuesto de bundle (300 KB gzip).
 - Security: `gitleaks` escanea secretos en el historial de git.
 - Branch guard: un PR a `main` solo puede venir de `develop`.
+- Release: semantic-release analiza los commits desde el último tag y crea la GitHub Release con
+  tag `vX.Y.Z`; no hace commits ni PRs.
 - Dependabot: **solo alertas de seguridad**. No abre PRs ni ramas; las correcciones se hacen a mano
   en una rama normal. Ver `Security → Dependabot alerts`.
 - Deploy: build, push de imágenes a ECR, actualización de task definitions y servicios ECS
@@ -361,6 +381,7 @@ Al hacer `git commit`, se ejecutan validaciones según los archivos modificados:
 | `type-check` | `apps/web/**/*.{ts,vue}` |
 | `test-web` | `apps/web/**/*.{ts,vue}` |
 | `lint-terraform` | `infra/terraform/**/*.{tf,tfvars}` |
+| `commit-msg` | todos los commits (valida Conventional Commits) |
 
 Config: [`lefthook.yml`](lefthook.yml)
 

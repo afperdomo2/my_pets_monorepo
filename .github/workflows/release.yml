@@ -6,15 +6,28 @@ on:
 
 permissions:
   contents: write
+  issues: write
   pull-requests: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-  release-please:
-    name: release-please
+  release:
+    name: semantic-release
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Ejecutar release-please
-        uses: googleapis/release-please-action@v4
+      - uses: actions/checkout@v4
         with:
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: semantic-release
+        run: npx --yes semantic-release@25.0.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

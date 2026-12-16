@@ -38,3 +38,8 @@ pre-commit:
     - name: lint-terraform
       run: terraform -chdir=infra/terraform fmt -check -recursive
       glob: "infra/terraform/**/*.{tf,tfvars}"
+
+commit-msg:
+  jobs:
+    - name: commit-msg
+      run: sh scripts/validate-commit-msg.sh {1}
