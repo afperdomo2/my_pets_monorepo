@@ -27,6 +27,11 @@ solo se usa cuando cambia infraestructura y tiene aprobación en prod.
 - Logs: lectura de log streams y eventos en `/ecs/my-pets-*`.
 - `sts:GetCallerIdentity`.
 
+Además tiene adjunta `my-pets-ci-read-policy` con permisos de solo lectura para
+`elasticloadbalancing:DescribeLoadBalancers`, `elasticloadbalancing:DescribeTargetGroups` y
+`cloudfront:ListDistributions`, necesarios para resolver el target group durante el deploy y para
+el smoke test post-deploy en staging y prod.
+
 ## Policies de `my-pets-tf-ci`
 
 Las políticas se separan porque una policy administrada de IAM tiene un límite de **6144

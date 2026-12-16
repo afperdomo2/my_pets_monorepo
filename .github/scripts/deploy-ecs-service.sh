@@ -22,16 +22,24 @@ IMAGE="${REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
-SERVICE_TASK_DEF_ARN="$(
+SERVICE_JSON="$(
   aws ecs describe-services \
     --cluster "$ECS_CLUSTER" \
     --services "$ECS_SERVICE" \
-    --query 'services[0].taskDefinition' \
-    --output text
+    --output json
 )"
+
+SERVICE_TASK_DEF_ARN="$(jq -r '.services[0].taskDefinition // empty' <<<"$SERVICE_JSON")"
+CURRENT_TARGET_GROUP_ARN="$(jq -r '.services[0].loadBalancers[0].targetGroupArn // empty' <<<"$SERVICE_JSON")"
+CURRENT_CONTAINER_PORT="$(jq -r '.services[0].loadBalancers[0].containerPort // empty' <<<"$SERVICE_JSON")"
 
 if [[ -z "$SERVICE_TASK_DEF_ARN" || "$SERVICE_TASK_DEF_ARN" == "None" ]]; then
   echo "::error::No se encontró el servicio ${ECS_SERVICE} en el clúster ${ECS_CLUSTER}." >&2
+  exit 1
+fi
+
+if [[ -z "$CURRENT_TARGET_GROUP_ARN" || -z "$CURRENT_CONTAINER_PORT" ]]; then
+  echo "::error::El servicio ${ECS_SERVICE} no tiene un load balancer/target group configurado." >&2
   exit 1
 fi
 
@@ -84,6 +92,36 @@ if ! jq -e --arg container "$CONTAINER_NAME" --arg image "$IMAGE" \
   exit 1
 fi
 
+DESIRED_CONTAINER_PORT="$(
+  jq -r --arg container "$CONTAINER_NAME" \
+    '.containerDefinitions[] | select(.name == $container) | .portMappings[0].containerPort // empty' \
+    "${TMP_DIR}/new.json"
+)"
+if [[ -z "$DESIRED_CONTAINER_PORT" ]]; then
+  echo "::error::No se encontró el puerto del contenedor ${CONTAINER_NAME} en la task definition de ${ECS_SERVICE}." >&2
+  exit 1
+fi
+
+# Si Terraform creó un target group nuevo para un cambio de puerto, su nombre sigue
+# la convención ${ECS_SERVICE}-${puerto}. Actualizar el servicio con task definition
+# y load balancer en la misma operación evita el error de container port mismatch.
+TARGET_GROUP_ARN="$CURRENT_TARGET_GROUP_ARN"
+CANDIDATE_TARGET_GROUP_NAME="${ECS_SERVICE}-${DESIRED_CONTAINER_PORT}"
+CANDIDATE_TARGET_GROUP_ARN="$(
+  aws elbv2 describe-target-groups \
+    --names "$CANDIDATE_TARGET_GROUP_NAME" \
+    --query 'TargetGroups[0].TargetGroupArn' \
+    --output text 2>/dev/null || true
+)"
+if [[ -n "$CANDIDATE_TARGET_GROUP_ARN" && "$CANDIDATE_TARGET_GROUP_ARN" != "None" ]]; then
+  TARGET_GROUP_ARN="$CANDIDATE_TARGET_GROUP_ARN"
+fi
+
+if [[ "$CURRENT_CONTAINER_PORT" != "$DESIRED_CONTAINER_PORT" && "$TARGET_GROUP_ARN" == "$CURRENT_TARGET_GROUP_ARN" ]]; then
+  echo "::error::El servicio ${ECS_SERVICE} usa el puerto ${CURRENT_CONTAINER_PORT}, la task definition define ${DESIRED_CONTAINER_PORT} y no se encontró el target group ${CANDIDATE_TARGET_GROUP_NAME}." >&2
+  exit 1
+fi
+
 NEW_TASK_DEF_ARN="$(
   aws ecs register-task-definition \
     --cli-input-json "file://${TMP_DIR}/new.json" \
@@ -96,12 +134,13 @@ if [[ -z "$NEW_TASK_DEF_ARN" || "$NEW_TASK_DEF_ARN" == "None" ]]; then
   exit 1
 fi
 
-echo "Actualizando servicio ${ECS_SERVICE} con ${IMAGE} (${NEW_TASK_DEF_ARN})"
+echo "Actualizando servicio ${ECS_SERVICE} con ${IMAGE} (${NEW_TASK_DEF_ARN}), target group ${TARGET_GROUP_ARN} y puerto ${DESIRED_CONTAINER_PORT}"
 
 aws ecs update-service \
   --cluster "$ECS_CLUSTER" \
   --service "$ECS_SERVICE" \
   --task-definition "$NEW_TASK_DEF_ARN" \
+  --load-balancers "targetGroupArn=${TARGET_GROUP_ARN},containerName=${CONTAINER_NAME},containerPort=${DESIRED_CONTAINER_PORT}" \
   --query 'service.serviceName' \
   --output text >/dev/null
 
