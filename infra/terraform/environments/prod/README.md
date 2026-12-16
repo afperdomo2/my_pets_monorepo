@@ -9,7 +9,7 @@ Entorno de producción de My Pets. Se despliega desde `main` con promoción desd
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../../../docs/diagrams/architecture-prod-detail-dark.png">
-  <img src="../../../../docs/diagrams/architecture-prod-detail.png" alt="Detalle de prod: usuario → CloudFront HTTPS → ALB HTTP origin en subred pública con NAT Gateway; subred privada con ECS Fargate web/api (2 tareas cada uno) y RDS PostgreSQL; Internet Gateway, VPC Endpoint S3, ECR, Secrets Manager, CloudWatch Logs, roles IAM de ECS y GitHub Actions publicando imágenes en ECR.">
+  <img src="../../../../docs/diagrams/architecture-prod-detail.png" alt="Detalle de prod: usuario → CloudFront HTTPS → ALB HTTP origin en subred pública con NAT Gateway; subred privada con ECS Fargate web/api (2 tareas cada uno) y RDS PostgreSQL; Internet Gateway, VPC Endpoint S3, ECR, Secrets Manager, Google OAuth (login externo vía NAT 443), CloudWatch Logs, roles IAM de ECS y GitHub Actions publicando imágenes en ECR.">
 </picture>
 
 Más entornos y la comparación completa: [`docs/architecture.md`](../../../../docs/architecture.md).
