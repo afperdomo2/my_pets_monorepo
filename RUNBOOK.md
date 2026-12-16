@@ -402,6 +402,25 @@ corrigen por este mismo flujo manual. Cuando el reporte quede limpio, quitale el
 - Ante una alarma, revisar el dashboard y los logs `/ecs/my-pets-<env>-api` y
   `/ecs/my-pets-<env>-web`; el presupuesto mensual se consulta en AWS Budgets.
 
+### 3.12 Releases y versionado
+
+- Al mergear `develop → main`, el workflow `Release` ejecuta `semantic-release` y crea el tag
+  `vX.Y.Z` más la GitHub Release con las notas; no commitea `CHANGELOG.md` ni requiere secretos de
+  AWS.
+- La release base `v1.0.0` se creó manualmente; no crear tags nuevos a mano salvo decisión
+  explícita.
+- Mapeo: `fix` → PATCH, `feat` → MINOR, `BREAKING CHANGE`/`!` → MAJOR; `docs`, `test`, `ci`,
+  `chore`, `refactor`, `perf`, `build` e `infra` no generan release.
+- Consultar releases:
+
+  ```bash
+  gh release list
+  gh release view vX.Y.Z
+  ```
+
+- Si el workflow `Release` falla después del merge, revisar los logs del job en GitHub Actions y
+  reintentarlo desde la UI o con `gh run rerun <run-id> --failed`.
+
 ## 4. Comandos de rescate
 
 ```bash
