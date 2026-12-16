@@ -185,7 +185,7 @@ Los workflows `deploy-staging.yml` y `deploy-prod.yml` ejecutan dos jobs:
    - toma la última revisión `ACTIVE` de la familia de task definition como plantilla;
    - reemplaza la imagen del contenedor por `registry/repositorio:<sha>`;
    - registra una nueva revisión de la task definition;
-   - actualiza el servicio ECS;
+   - actualiza el servicio ECS junto con su load balancer (`containerPort` y target group; si cambia el puerto usa el target group `${ECS_SERVICE}-${puerto}`);
    - espera hasta 15 minutos a que el deployment quede `COMPLETED` con las tareas en estado
      `running`; si el circuit breaker marca el rollout como `FAILED`, falla el workflow y muestra
      los eventos del servicio.

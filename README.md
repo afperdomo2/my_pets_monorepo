@@ -33,23 +33,43 @@ Vistas principales de la aplicación en local (datos de prueba, tema claro).
 
 | Login | Inicio |
 |---|---|
-| <img src="docs/screenshots/login.webp" alt="Pantalla de inicio de sesión con el panel de marca de My Pets"> | <img src="docs/screenshots/inicio.webp" alt="Dashboard con mascotas registradas, tareas pendientes y próximas tareas de salud"> |
-| Acceso con correo o Google. | Resumen de mascotas, salud y tareas pendientes. |
+| <img src="docs/screenshots/login.webp" alt="Pantalla de inicio de sesión con el panel de marca de My Pets"> | <img src="docs/screenshots/inicio.webp" alt="Dashboard con mascotas registradas, tareas pendientes, tomas de medicamentos y próximas tareas de salud"> |
+| Acceso con correo o Google. | Resumen de mascotas, salud, medicamentos y tareas pendientes. |
 
-| Mascotas | Vacunas |
+| Hoy | Mascotas |
 |---|---|
-| <img src="docs/screenshots/mascotas.webp" alt="Listado de mascotas en tarjetas con búsqueda y límite de mascotas"> | <img src="docs/screenshots/vacunas.webp" alt="Vacunas: próximas aplicaciones e historial de vacunación"> |
-| Registro de mascotas con búsqueda y edición. | Próximas aplicaciones e historial de vacunación. |
+| <img src="docs/screenshots/hoy.webp" alt="Vista Hoy con la rutina diaria, tomas de medicamentos, próximos eventos de salud y citas"> | <img src="docs/screenshots/mascotas.webp" alt="Listado de mascotas en tarjetas con búsqueda, filtros y límite de mascotas"> |
+| Rutina y medicamentos del día, eventos y citas próximas. | Registro de mascotas con búsqueda y edición. |
 
-| Detalle de mascota · Vacunas | Detalle de mascota · Exámenes |
+| Vacunas | Detalle de mascota · Vacunas |
 |---|---|
-| <img src="docs/screenshots/mascota-vacunas.webp" alt="Detalle de la mascota Nala en la pestaña de vacunas con su carnet de vacunación"> | <img src="docs/screenshots/mascota-examenes.webp" alt="Detalle de la mascota Nala en la pestaña de exámenes con su historial"> |
-| Carnet de vacunación y datos de la mascota. | Historial de exámenes con estados programado y completado. |
+| <img src="docs/screenshots/vacunas.webp" alt="Vacunas: próximas aplicaciones e historial de vacunación de todas las mascotas"> | <img src="docs/screenshots/mascota-vacunas.webp" alt="Detalle de la mascota Nala en la pestaña de vacunas con su carnet de vacunación"> |
+| Próximas aplicaciones e historial de vacunación. | Carnet de vacunación y datos de la mascota. |
 
-| Guía de salud | Usuarios |
+| Detalle de mascota · Exámenes | Detalle de mascota · Medicamentos |
 |---|---|
-| <img src="docs/screenshots/guia-salud.webp" alt="Guía de salud con el catálogo de vacunas, frecuencias y especies"> | <img src="docs/screenshots/usuarios.webp" alt="Gestión de usuarios con roles, mascotas asignadas y acceso"> |
-| Catálogo de esquemas preventivos por especie. | Gestión de accesos, roles y límite de mascotas. |
+| <img src="docs/screenshots/mascota-examenes.webp" alt="Detalle de la mascota Nala en la pestaña de exámenes con su historial"> | <img src="docs/screenshots/mascota-medicamentos.webp" alt="Detalle de la mascota Nala en la pestaña de medicamentos con tratamientos activos y registro de tomas"> |
+| Historial de exámenes con estados programado y completado. | Tratamientos, dosis, horarios y registro de tomas. |
+
+| Detalle de mascota · Rutina | Detalle de mascota · Peso |
+|---|---|
+| <img src="docs/screenshots/mascota-rutina.webp" alt="Detalle de la mascota Nala en la pestaña de rutina con tareas recurrentes y últimos registros"> | <img src="docs/screenshots/mascota-peso.webp" alt="Detalle de la mascota Nala en la pestaña de peso con gráfica de evolución e historial"> |
+| Tareas recurrentes de cuidado y últimos registros. | Evolución de peso con gráfica e historial. |
+
+| Gastos | Citas |
+|---|---|
+| <img src="docs/screenshots/gastos.webp" alt="Vista de gastos por mascota y categoría con resumen mensual y movimientos"> | <img src="docs/screenshots/citas.webp" alt="Agenda de citas veterinarias con próximas citas, estados y acciones"> |
+| Gastos por mascota y categoría con resumen mensual. | Agenda de visitas, controles y vacunación. |
+
+| Reportes | Guía de salud |
+|---|---|
+| <img src="docs/screenshots/reportes.webp" alt="Reportes con cobertura preventiva, estado sanitario por mascota e informes y certificados"> | <img src="docs/screenshots/guia-salud.webp" alt="Guía de salud con el catálogo de vacunas, frecuencias y especies"> |
+| Cobertura preventiva por mascota, informes y certificados. | Catálogo de esquemas preventivos por especie. |
+
+| Usuarios | Ficha de emergencia |
+|---|---|
+| <img src="docs/screenshots/usuarios.webp" alt="Gestión de usuarios con roles, mascotas asignadas y acceso"> | <img src="docs/screenshots/ficha-emergencia.webp" alt="Ficha de emergencia de la mascota Nala con identificación, alertas médicas, medicamentos y contactos"> |
+| Gestión de accesos, roles y límite de mascotas. | Ficha imprimible con datos críticos y contactos. |
 
 ---
 
